@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+/*
+  Design tokens lifted verbatim from the Pencil design (untitled.pen).
+  Exposed through @theme so they become Tailwind utilities, e.g. bg-canvas,
+  text-primary, border-subtle, fill-brand, etc.
+*/
+@theme {
+  /* ── Paleta MINIMALISTA monocromática (neutros zinc + acento tinta) ── */
+  /* surfaces — blanco neutro, sin tinte de color */
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f5;
+
+  /* sidebar */
+  --color-sidebar: #fafafa;
+  --color-sidebar-active: #ededee;
+  --color-sidebar-hover: #f4f4f5;
+
+  /* borders — hairlines neutras */
+  --color-border-subtle: #ececec;
+  --color-border-default: #e2e2e4;
+  --color-border-strong: #d4d4d8;
+  --color-border-focus: #18181b;
+
+  /* text — escala zinc */
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
+  --color-text-tertiary: #8a8a93;
+  --color-text-sidebar: #52525b;
+  --color-text-sidebar-muted: #9a9aa2;
+  --color-text-inverse: #ffffff;
+
+  /* brand — azul (acento principal) */
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-brand-soft: #dbeafe;
+  --color-accent: #2563eb;
+  --color-brand-secondary: #3b82f6;
+  --color-brand-gold: #d97706;
+  --color-brand-gold-soft: #fef3c7;
+  --color-brand-orange: #ea580c;
+  --color-brand-red: #b03b3b;
+
+  /* ai — acento neutro (gradiente gris tinta) */
+  --color-ai: #27272a;
+  --color-ai-soft: #f1f1f2;
+  --color-ai-grad-start: #52525b;
+  --color-ai-grad-end: #18181b;
+
+  /* semantic — discretos: legibles pero apagados, no saturados */
+  --color-success: #4d7c5a;
+  --color-success-soft: #eef3ef;
+  --color-success-text: #3f7050;
+  --color-error: #a85454;
+  --color-error-soft: #f6eded;
+  --color-error-text: #9a4444;
+  --color-warning: #9c7a3a;
+  --color-warning-soft: #f4f1ea;
+  --color-warning-text: #806326;
+  --color-info: #4a6076;
+  --color-info-soft: #eef0f3;
+  --color-info-text: #4a5d72;
+
+  /*
+    Serie de gráficos. Son pasos VALIDADOS con el verificador de paleta contra la
+    superficie real de la app (#ffffff en claro, #141416 en oscuro): banda de
+    luminosidad, piso de croma, separación para daltonismo (peor par adyacente
+    ΔE 9.1 protan) y visión normal (ΔE 22.9). No se tocan a ojo — cambiarlos
+    obliga a volver a pasar el verificador.
+
+    ⚠️ En claro, aqua y amarillo quedan por debajo de 3:1 contra el blanco: por
+    eso los gráficos que los usan llevan SIEMPRE etiqueta visible, no solo color.
+
+    ⚠️ La rampa secuencial se comprobó aparte (`--ordinal`): la primera versión
+    FALLÓ —el extremo claro no llegaba a 2:1 contra el blanco y en oscuro dos
+    pasos quedaban a ΔL 0.054—, así que estos son los valores que sí pasan.
+  */
+  --color-chart-1: #2a78d6;
+  --color-chart-2: #eb6834;
+  --color-chart-3: #1baf7a;
+  --color-chart-4: #eda100;
+  /* Rampa secuencial (una sola tinta, más = más oscuro) para magnitudes. */
+  --color-chart-seq-1: #8fb8e4;
+  --color-chart-seq-2: #66a0dc;
+  --color-chart-seq-3: #3f88d5;
+  --color-chart-seq-4: #2a6fc4;
+  --color-chart-seq-5: #1b5299;
+  /* Rejilla y ejes: recesivos a propósito, el dato manda. */
+  --color-chart-grid: #ececec;
+  --color-chart-axis: #8a8a93;
+  /* Serie de contexto (período anterior). Gris a propósito: el patrón es
+     ÉNFASIS —lo actual en color, lo de referencia apagado—, no dos categorías. */
+  --color-chart-muted: #b4b4bb;
+
+  /* radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+  Dark theme — overrides the same design tokens under html.dark.
+  These rules are unlayered, so they win over the @theme (layered) defaults
+  regardless of specificity. Toggled via the ThemeToggle button in the navbar.
+*/
+html.dark {
+  /* surfaces — carbón neutro */
+  --color-canvas: #0a0a0b;
+  --color-surface: #141416;
+  --color-surface-2: #1d1d20;
+
+  /* sidebar */
+  --color-sidebar: #09090a;
+  --color-sidebar-active: #26262a;
+  --color-sidebar-hover: #1d1d20;
+
+  /* borders */
+  --color-border-subtle: #232327;
+  --color-border-default: #2e2e33;
+  --color-border-strong: #3f3f46;
+  --color-border-focus: #fafafa;
+
+  /* text */
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #d4d4d8;
+  --color-text-tertiary: #8a8a93;
+  --color-text-sidebar: #d4d4d8;
+  --color-text-sidebar-muted: #71717a;
+  --color-text-inverse: #18181b;
+
+  /* brand — azul vivo sobre el carbón (texto blanco legible) */
+  --color-brand: #3b82f6;
+  --color-brand-hover: #60a5fa;
+  --color-brand-soft: #10233a;
+  --color-accent: #3b82f6;
+
+  /* ai */
+  --color-ai-soft: #26262a;
+  --color-ai-grad-start: #52525b;
+  --color-ai-grad-end: #27272a;
+
+  /* semantic — pills oscuros discretos con texto claro */
+  --color-success-soft: #15241a;
+  --color-success-text: #8fc7a1;
+  --color-error-soft: #281717;
+  --color-error-text: #d9a3a0;
+  --color-warning-soft: #251f13;
+  --color-warning-text: #cdb079;
+  --color-info-soft: #161c24;
+  --color-info-text: #9db1c6;
+
+  /* Mismos ocho tonos, re-escalonados para la superficie oscura (no es un
+     volteo automático: se validaron aparte contra #141416). */
+  --color-chart-1: #3987e5;
+  --color-chart-2: #d95926;
+  --color-chart-3: #199e70;
+  --color-chart-4: #c98500;
+  --color-chart-seq-1: #2f5f96;
+  --color-chart-seq-2: #3d78bd;
+  --color-chart-seq-3: #4b91d9;
+  --color-chart-seq-4: #6ba9ee;
+  --color-chart-seq-5: #96c6f5;
+  --color-chart-grid: #232327;
+  --color-chart-axis: #8a8a93;
+  --color-chart-muted: #5a5a63;
+}
+
+html,
+body {
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* thin custom scrollbars to match the dense dashboard look */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.dark * {
+  scrollbar-color: #3f3f46 transparent;
+}
+html.dark *::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+}
+
+/* Permite hacer scroll pero oculta la barra (usado en el sidebar) */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome / Safari / Edge */
+}
+
+.ai-gradient {
+  background: linear-gradient(135deg, var(--color-ai-grad-start) 0%, var(--color-ai-grad-end) 100%);
+}
+.brand-gradient {
+  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-hover) 100%);
+}
+/* sun rays of the BHDC emblem — gold → orange */
+.sun-gradient {
+  background: linear-gradient(160deg, var(--color-brand-gold) 0%, var(--color-brand-orange) 100%);
+}
+
+/* Controles de formulario reutilizables (usados en administración / modales). */
+.input {
+  @apply w-full rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] text-text-primary shadow-sm outline-none transition-colors placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-brand/25;
+}
+.btn-primary {
+  @apply rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60;
+}
+.btn-ghost {
+  @apply rounded-lg px-3.5 py-2 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2;
+}
+
+/* Escala tipográfica semántica — para reemplazar tamaños sueltos en px. */
+.heading-1 {
+  @apply text-[20px] font-bold text-text-primary;
+}
+.heading-2 {
+  @apply text-[15px] font-bold text-text-primary;
+}
+.heading-3 {
+  @apply text-[13px] font-semibold text-text-primary;
+}
+.body-text {
+  @apply text-[13px] text-text-primary;
+}
+.muted-text {
+  @apply text-[12px] text-text-secondary;
+}
+.caption-text {
+  @apply text-[11px] text-text-tertiary;
+}

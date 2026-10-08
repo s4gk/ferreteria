@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema de gestión para ferreterías · Presentación</title>
+<style>
+  @page {
+    size: letter; margin: 18mm 16mm 16mm;
+    @bottom-right { content: counter(page); font: 8.5pt Helvetica; color: #a1a1aa; }
+    @bottom-left  { content: "Sistema de gestión para ferreterías"; font: 8.5pt Helvetica; color: #a1a1aa; }
+  }
+  @page :first { @bottom-right { content: ""; } @bottom-left { content: ""; } }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.6 Helvetica, Arial, sans-serif; color: #18181b; margin: 0; }
+
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6pt; letter-spacing: -.6pt; }
+  h2 { font-size: 16pt; margin: 0 0 10pt; color: #1e3a8a; letter-spacing: -.2pt; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 0 0 3pt; color: #1e40af; page-break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul { margin: 4pt 0 8pt; padding-left: 15pt; }
+  li { margin-bottom: 3pt; }
+  .lead { font-size: 12pt; color: #3f3f46; }
+
+  .pagina { page-break-after: always; }
+  .pagina:last-child { page-break-after: auto; }
+
+  /* Portada */
+  .portada { padding-top: 42mm; }
+  .marca { display: inline-block; background: #2563eb; color: #fff; font-weight: 700;
+           padding: 7pt 15pt; border-radius: 7px; font-size: 12pt; letter-spacing: .8pt; }
+  .portada .sub { color: #52525b; font-size: 13pt; margin-top: 10pt; line-height: 1.5; }
+  .portada .franja { margin-top: 26mm; border-top: 3px solid #2563eb; padding-top: 9pt;
+                     color: #3f3f46; font-size: 10.5pt; }
+  .portada .pie { margin-top: 34mm; color: #71717a; font-size: 9.5pt; }
+
+  /* Encabezado de sección */
+  .titulo { border-bottom: 2px solid #2563eb; padding-bottom: 7pt; margin-bottom: 14pt; }
+  .titulo .kicker { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1.2pt;
+                    color: #2563eb; font-weight: 700; margin-bottom: 4pt; }
+
+  /* Rejilla de tarjetas */
+  .rejilla { display: table; width: 100%; border-spacing: 8pt 0; margin: 0 0 4pt; }
+  .fila { display: table-row; }
+  .celda { display: table-cell; width: 50%; vertical-align: top; padding-bottom: 8pt; }
+  .tarjeta { border: 1px solid #e4e4e7; border-left: 3px solid #2563eb; border-radius: 5px;
+             padding: 9pt 11pt; height: 100%; }
+  .tarjeta p { margin: 0; font-size: 9.8pt; color: #3f3f46; }
+  .tarjeta.dolor { border-left-color: #dc2626; }
+  .tarjeta.dolor h3 { color: #991b1b; }
+
+  /* Módulos */
+  .modulo { border-top: 1px solid #e4e4e7; padding: 9pt 0 3pt; page-break-inside: avoid; }
+  .modulo:first-of-type { border-top: 0; }
+  .modulo h3 { font-size: 12pt; }
+  .modulo ul { margin-top: 4pt; }
+  .modulo li { font-size: 10pt; }
+
+  .destacado { background: #eff6ff; border-left: 3px solid #2563eb; padding: 9pt 12pt;
+               margin: 10pt 0; font-size: 10pt; }
+  .nota { background: #fafafa; border: 1px solid #e4e4e7; border-radius: 5px;
+          padding: 9pt 12pt; margin: 10pt 0; font-size: 9.8pt; color: #3f3f46; }
+
+  ol.pasos { counter-reset: paso; list-style: none; padding-left: 0; margin: 10pt 0; }
+  ol.pasos li { counter-increment: paso; position: relative; padding-left: 26pt;
+                margin-bottom: 9pt; page-break-inside: avoid; }
+  ol.pasos li::before { content: counter(paso); position: absolute; left: 0; top: 1pt;
+                        background: #2563eb; color: #fff; width: 17pt; height: 17pt;
+                        border-radius: 50%; text-align: center; font-weight: 700;
+                        font-size: 9.5pt; line-height: 17pt; }
+  ol.pasos strong { color: #18181b; }
+
+  .cierre { text-align: center; padding-top: 30mm; }
+  .cierre .grande { font-size: 18pt; color: #1e3a8a; margin-bottom: 8pt; letter-spacing: -.3pt; }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── Portada ───────────────────────── -->
+<div class="pagina portada">
+  <div class="marca">SOFTWARE PARA FERRETERÍAS</div>
+  <h1 style="margin-top:12mm">Un solo sistema para<br>toda la ferretería</h1>
+  <div class="sub">
+    Mostrador, inventario, cartera, compras, taller<br>
+    y facturación electrónica — con varias sedes y varias cajas.
+  </div>
+  <div class="franja">
+    Hecho para ferreterías colombianas: multi-bodega, control de efectivo por caja,<br>
+    crédito a contratistas y numeración DIAN.
+  </div>
+  <div class="pie">Presentación comercial · agosto de 2026</div>
+</div>
+
+<!-- ───────────────────────── El problema ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">Por qué</div>
+    <h2>Lo que pasa cuando la ferretería se maneja de memoria</h2>
+  </div>
+
+  <p class="lead">Ninguno de estos problemas se resuelve trabajando más duro. Se resuelven
+  cuando el negocio queda registrado a medida que ocurre.</p>
+
+  <div class="rejilla">
+    <div class="fila">
+      <div class="celda"><div class="tarjeta dolor">
+        <h3>Se vende lo que no hay</h3>
+        <p>El cliente pide veinte metros de cable y nadie sabe si están, en cuál sede,
+        ni a qué precio se compraron.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta dolor">
+        <h3>La caja no cuadra</h3>
+        <p>Al final del día falta plata y no hay forma de saber si fue un vuelto, un
+        retiro sin anotar o un faltante real.</p>
+      </div></div>
+    </div>
+    <div class="fila">
+      <div class="celda"><div class="tarjeta dolor">
+        <h3>El crédito se pierde en un cuaderno</h3>
+        <p>Se fía al maestro de obra conocido y meses después nadie sabe cuánto debe,
+        desde cuándo, ni cuánto se le puede seguir fiando.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta dolor">
+        <h3>No se sabe en qué se gana</h3>
+        <p>Hay ventas, pero no se sabe qué producto deja margen, cuál está quieto hace
+        meses y cuál se está vendiendo por debajo del costo.</p>
+      </div></div>
+    </div>
+    <div class="fila">
+      <div class="celda"><div class="tarjeta dolor">
+        <h3>Facturar es un trámite aparte</h3>
+        <p>Se vende en el mostrador y después alguien vuelve a digitar todo en otro
+        lado para poder facturar.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta dolor">
+        <h3>El dueño no puede soltar</h3>
+        <p>Si el dueño no está, el negocio se frena: los precios, los cupos y las
+        decisiones viven en su cabeza.</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────── Qué es ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">Qué es</div>
+    <h2>Un sistema administrativo completo, no solo una caja registradora</h2>
+  </div>
+
+  <p>Es el software que lleva la operación diaria de la ferretería: la venta en el
+  mostrador, el inventario que se mueve con cada venta, el crédito de los clientes, las
+  compras a proveedores, el taller de reparaciones y la facturación. Todo dentro del
+  mismo sistema, sin pasar datos de un lado a otro.</p>
+
+  <div class="rejilla">
+    <div class="fila">
+      <div class="celda"><div class="tarjeta">
+        <h3>Varias sedes, un solo negocio</h3>
+        <p>Cada sede maneja su bodega y sus cajas, pero el dueño ve el consolidado y
+        puede trasladar mercancía entre sedes con su registro.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta">
+        <h3>Cada quien ve lo suyo</h3>
+        <p>El cajero ve su caja y el mostrador. El bodeguero ve inventario sin costos.
+        El administrador ve todo. No es una pantalla con clave de dueño.</p>
+      </div></div>
+    </div>
+    <div class="fila">
+      <div class="celda"><div class="tarjeta">
+        <h3>Se usa desde el navegador</h3>
+        <p>En el computador del mostrador, en la oficina o en el celular del dueño. No
+        hay que instalar programas en cada máquina.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta">
+        <h3>Instalación propia por cliente</h3>
+        <p>Cada ferretería tiene su instalación y su base de datos. Sus datos no
+        conviven con los de nadie más.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="destacado">
+    <strong>Está construido y funcionando.</strong> No es una idea ni una maqueta: se puede
+    ver operando en vivo — vender, descontar del inventario, cuadrar una caja y sacar los
+    reportes— antes de tomar cualquier decisión.
+  </div>
+</div>
+
+<!-- ───────────────────────── Módulos 1 ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">Qué incluye</div>
+    <h2>El día a día del mostrador</h2>
+  </div>
+
+  <div class="modulo">
+    <h3>Punto de venta</h3>
+    <ul>
+      <li>Buscador que sugiere desde las primeras letras, por nombre, código o referencia,
+          y muestra en el momento <strong>cuánto hay en esa sede</strong>.</li>
+      <li>Avisa antes de cobrar si no alcanza el inventario, no cuando ya está el cliente
+          esperando el recibo.</li>
+      <li>Lector de código de barras, venta por unidad o por empaque, descuentos y varias
+          formas de pago en el mismo tiquete (efectivo, transferencia, datáfono).</li>
+      <li>Cliente ocasional, cliente registrado o consumidor final, según lo que pida.</li>
+      <li>Imprime tirilla de 80 mm o factura en carta, y puede enviarla por WhatsApp o
+          correo.</li>
+      <li>Cotizaciones y pedidos que después se convierten en venta sin volver a digitar.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>Cajas y control del efectivo</h3>
+    <ul>
+      <li>Cada cajero abre su turno en su caja; <strong>la base la fija administración</strong>,
+          no el cajero.</li>
+      <li>Los retiros de efectivo se registran con motivo y responsable.</li>
+      <li>Cierre con <strong>arqueo ciego</strong>: el cajero cuenta y digita lo que hay sin
+          ver lo que debería haber; el sistema muestra la diferencia.</li>
+      <li>Historial de faltantes y sobrantes por cajero y por sede.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>Clientes y cartera</h3>
+    <ul>
+      <li>Cupo de crédito por cliente: al pasarse, el sistema no deja seguir fiando.</li>
+      <li>Estado de cuenta por cliente y cartera por edades (quién debe, cuánto y desde
+          cuándo).</li>
+      <li>Recibos de caja con abono a la deuda más antigua o a una factura puntual.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────────────────── Módulos 2 ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">Qué incluye</div>
+    <h2>Inventario, compras y taller</h2>
+  </div>
+
+  <div class="modulo">
+    <h3>Inventario</h3>
+    <ul>
+      <li>Existencias por sede y <strong>kardex de cada producto</strong>: cada entrada y cada
+          salida queda registrada con su fecha, su motivo y quién la hizo.</li>
+      <li>Costo promedio calculado por el sistema, con los fletes y descuentos de la compra
+          repartidos en el costo real.</li>
+      <li>Traslados entre sedes, ajustes, toma física (conteo) y mermas con su causa.</li>
+      <li>Alertas de reorden: qué se está agotando antes de que se agote.</li>
+      <li>Lotes con vencimiento y números de serie cuando el producto lo amerita.</li>
+      <li>Carga masiva del catálogo desde un archivo y ajuste de precios por porcentaje o
+          por margen sobre el costo.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>Compras y proveedores</h3>
+    <ul>
+      <li>Orden de compra, recepción parcial o total y cuentas por pagar.</li>
+      <li>Al recibir, el inventario y el costo se actualizan solos.</li>
+      <li>Devoluciones al proveedor con su registro.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>Taller y garantías</h3>
+    <ul>
+      <li>Orden de servicio desde que entra el equipo hasta que se entrega, con sus estados.</li>
+      <li>Los repuestos que se usan <strong>salen del inventario</strong>: el taller deja de ser
+          un hueco por donde se va la mercancía.</li>
+      <li>Mano de obra y repuestos se cobran desde el mostrador en una sola factura.</li>
+      <li>Garantías ligadas al número de serie: se sabe a quién se le vendió esa unidad y
+          cuándo.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────────────────── Módulos 3 ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">Qué incluye</div>
+    <h2>Facturación, reportes y bancos</h2>
+  </div>
+
+  <div class="modulo">
+    <h3>Facturación electrónica DIAN</h3>
+    <ul>
+      <li>El sistema numera con la resolución de la DIAN, liquida el IVA por producto
+          (19 %, 5 %, exento o excluido) y arma la factura con su representación gráfica
+          y su código QR.</li>
+      <li>La transmisión se hace a través del <strong>proveedor tecnológico autorizado que la
+          ferretería elija</strong>; la conexión se habilita durante la implantación.</li>
+      <li>Si el servicio de la DIAN está caído, la venta no se detiene: queda en
+          contingencia y el sistema la reintenta solo hasta legalizarla.</li>
+      <li>Notas crédito por devoluciones y anulación controlada de facturas.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>Reportes para decidir</h3>
+    <ul>
+      <li>Ventas por día, por sede y por cajero.</li>
+      <li><strong>Margen y rentabilidad</strong>: en qué se está ganando de verdad, ya restadas
+          las devoluciones.</li>
+      <li>Productos que más rotan y productos quietos.</li>
+      <li>Cartera por edades.</li>
+      <li>Todo se puede bajar a Excel.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>Conciliación bancaria</h3>
+    <ul>
+      <li>Se pega el extracto del banco y el sistema propone los cruces con los pagos
+          registrados.</li>
+      <li>Aplica solo los que son seguros y deja a la vista lo que no cuadra.</li>
+    </ul>
+  </div>
+
+  <div class="modulo">
+    <h3>WhatsApp</h3>
+    <ul>
+      <li>La factura le llega al cliente por WhatsApp al momento de pagar.</li>
+      <li>Un asistente automático responde consultas por el mismo número, con la
+          información real del sistema.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────────────────── Control ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">La diferencia</div>
+    <h2>Está diseñado para cuidar la plata del dueño</h2>
+  </div>
+
+  <p class="lead">La mayoría de los programas registran lo que pasó. Este además hace difícil
+  que pase lo que no debe pasar.</p>
+
+  <div class="rejilla">
+    <div class="fila">
+      <div class="celda"><div class="tarjeta">
+        <h3>La base de la caja no la pone el cajero</h3>
+        <p>La fija administración. El cajero solo confirma su caja y empieza a vender.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta">
+        <h3>El cajero cuenta a ciegas</h3>
+        <p>Al cerrar no ve cuánto debería haber, así que no puede "cuadrar" el conteo con
+        la cifra esperada.</p>
+      </div></div>
+    </div>
+    <div class="fila">
+      <div class="celda"><div class="tarjeta">
+        <h3>Cada quien vende contra su sede</h3>
+        <p>La venta descuenta de la bodega de la caja donde se está trabajando. No se
+        puede facturar contra el inventario de otra sede.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta">
+        <h3>El inventario no se puede maquillar</h3>
+        <p>Los movimientos no se borran ni se editan: un error se corrige con otro
+        movimiento que queda a la vista.</p>
+      </div></div>
+    </div>
+    <div class="fila">
+      <div class="celda"><div class="tarjeta">
+        <h3>No se cobra dos veces</h3>
+        <p>Si el sistema se demora y el cajero vuelve a darle cobrar, la venta no se
+        duplica.</p>
+      </div></div>
+      <div class="celda"><div class="tarjeta">
+        <h3>Queda constancia de quién hizo qué</h3>
+        <p>Registro encadenado de las operaciones sensibles, hecho para que no se pueda
+        alterar sin que se note.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="nota">
+    <strong>Además, por debajo:</strong> copias de seguridad automáticas con verificación diaria
+    y simulacro de restauración; segundo factor de autenticación para los administradores;
+    y un tablero de salud que avisa si algo se descuadró, si un respaldo dejó de correr o si
+    un documento no llegó a la DIAN.
+  </div>
+</div>
+
+<!-- ───────────────────────── Implantación ───────────────────────── -->
+<div class="pagina">
+  <div class="titulo">
+    <div class="kicker">Cómo se arranca</div>
+    <h2>De la decisión a la primera venta</h2>
+  </div>
+
+  <ol class="pasos">
+    <li><strong>Se instala la ferretería en su propio servidor.</strong> Base de datos propia,
+        acceso con su dominio y certificado de seguridad, copias de respaldo configuradas
+        desde el primer día.</li>
+    <li><strong>Se carga el catálogo.</strong> Los productos entran desde un archivo — el que
+        ya tenga la ferretería sirve— con sus precios, unidades y códigos de barras. No hay
+        que digitar miles de referencias a mano.</li>
+    <li><strong>Se configura la operación.</strong> Sedes, bodegas, cajas con su base, usuarios
+        con su rol y la resolución de facturación de la DIAN.</li>
+    <li><strong>Se levanta el inventario inicial.</strong> Con un conteo por sede, que el mismo
+        sistema guía y deja registrado.</li>
+    <li><strong>Se capacita al personal.</strong> El sistema viene con manual de usuario. El
+        mostrador se aprende el mismo día; la parte administrativa, en pocas sesiones.</li>
+    <li><strong>Acompañamiento en el arranque.</strong> Los primeros cierres de caja y la primera
+        facturación se hacen acompañados.</li>
+  </ol>
+
+  <h3 style="margin-top:14pt">Lo que necesita la ferretería</h3>
+  <ul>
+    <li>Un computador por punto de venta y conexión a internet.</li>
+    <li>Impresora térmica de 80 mm para las tirillas (o cualquier impresora para carta).</li>
+    <li>Opcional: lector de código de barras y báscula, si se vende a granel.</li>
+    <li>Su resolución de facturación electrónica de la DIAN y el proveedor tecnológico que
+        prefiera.</li>
+  </ul>
+</div>
+
+<!-- ───────────────────────── Cierre ───────────────────────── -->
+<div class="pagina cierre">
+  <div class="grande">Lo mejor es verlo funcionando</div>
+  <p style="max-width:120mm;margin:0 auto 14pt;color:#3f3f46">
+    Se puede hacer una demostración en vivo sobre una ferretería de ejemplo, con varias
+    sedes, catálogo cargado y movimiento real: vender en el mostrador, cuadrar una caja,
+    revisar la cartera y sacar los reportes del mes.
+  </p>
+  <div style="margin-top:16mm" class="marca">SOFTWARE PARA FERRETERÍAS</div>
+  <p style="margin-top:10mm;color:#71717a;font-size:9.5pt">
+    Presentación comercial · agosto de 2026
+  </p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1715 @@
+// ─────────────────────────────────────────────────────────────────────────
+// ERP Ferretería — Esquema de datos (single-tenant, DIAN Colombia)
+// Reglas firmes:
+//  - Kardex append-only: el stock se deriva de movimiento_inventario.
+//  - Cantidades NUMERIC(18,4); dinero NUMERIC(18,2).
+//  - Tercero unificado (cliente y/o proveedor).
+//  - Bloqueo optimista (version) donde se descuenta stock / se factura.
+//  - Sin tenant_id: la separación operativa es por bodega/sucursal.
+// ─────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ════════════════════════ ENUMS ════════════════════════
+
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+  AJUSTE_POSITIVO
+  AJUSTE_NEGATIVO
+  TRASLADO_SALIDA
+  TRASLADO_ENTRADA
+  DEVOLUCION_CLIENTE
+  DEVOLUCION_PROVEEDOR
+  RESERVA_APARTADO // salida: reserva stock al abrir/abonar un apartado
+  LIBERACION_APARTADO // entrada: libera la reserva al anular/vencer el apartado
+}
+
+enum EstadoTraslado {
+  BORRADOR
+  EN_TRANSITO
+  RECIBIDO
+  RECIBIDO_CON_DISCREPANCIA
+  ANULADO
+}
+
+enum EstadoSerie {
+  DISPONIBLE
+  VENDIDA
+  EN_GARANTIA
+  EN_RMA
+  DADA_DE_BAJA
+}
+
+enum TipoDocumentoFiscal {
+  FACTURA_VENTA
+  NOTA_CREDITO
+  NOTA_DEBITO
+  DOCUMENTO_SOPORTE
+}
+
+enum EstadoDocumentoFiscal {
+  BORRADOR
+  PENDIENTE_TRANSMISION
+  CONTINGENCIA
+  TRANSMITIDO
+  ACEPTADO
+  RECHAZADO
+  ANULADO
+}
+
+enum EstadoFactura {
+  PAGADA
+  CREDITO
+  PARCIAL
+  ANULADA
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TRANSFERENCIA
+  DATAFONO
+  CREDITO
+  CHEQUE
+  OTRO
+}
+
+enum EstadoCotizacion {
+  VIGENTE
+  VENCIDA
+  CONVERTIDA
+  ANULADA
+}
+
+enum EstadoPedido {
+  ABIERTO
+  PARCIAL
+  COMPLETADO
+  ANULADO
+}
+
+enum EstadoOrdenCompra {
+  BORRADOR
+  EMITIDA
+  PARCIAL
+  RECIBIDA
+  ANULADA
+}
+
+enum EstadoCxC {
+  PENDIENTE
+  PARCIAL
+  PAGADA
+  VENCIDA
+  ANULADA
+}
+
+enum EstadoCxP {
+  PENDIENTE
+  PARCIAL
+  PAGADA
+  VENCIDA
+  ANULADA
+}
+
+enum TipoImpuesto {
+  IVA
+  INC
+  RETEFUENTE
+  RETEIVA
+  RETEICA
+  AUTORRETENCION
+}
+
+// Clasificación de IVA del producto (define base gravable y código DIAN).
+enum ClasificacionIva {
+  GRAVADO_19
+  GRAVADO_5
+  EXENTO // tarifa 0%, da derecho a descontable
+  EXCLUIDO // no causa IVA
+}
+
+enum EstadoTomaFisica {
+  BORRADOR
+  EN_CONTEO
+  CONCILIADA
+  POSTEADA
+  ANULADA
+}
+
+enum CausalMerma {
+  ROTURA
+  VENCIMIENTO
+  HURTO
+  DETERIORO
+  OTRO
+}
+
+enum EstadoDevolucionProveedor {
+  BORRADOR
+  CONFIRMADA
+  ANULADA
+}
+
+enum EstadoEventoContable {
+  PENDIENTE
+  EXPORTADO
+  ERROR
+  IGNORADO
+}
+
+enum EstadoCampana {
+  BORRADOR
+  PROGRAMADA
+  ENVIANDO
+  COMPLETADA
+  CANCELADA
+}
+
+enum TipoPromocion {
+  VOLUMEN // descuento por cantidad
+  PRONTO_PAGO // descuento por pago de contado / anticipado
+  NXM // 2x1, 3x2
+  DESCUENTO // descuento simple por producto / categoría
+}
+
+enum EstadoApartado {
+  ABIERTO
+  COMPLETADO // pagado y facturado
+  VENCIDO
+  ANULADO
+}
+
+enum EstadoTurnoCaja {
+  ABIERTO
+  CERRADO
+}
+
+enum EstadoRuta {
+  PLANIFICADA
+  EN_RUTA
+  COMPLETADA
+  CANCELADA
+}
+
+enum EstadoParada {
+  PENDIENTE
+  ENTREGADO
+  FALLIDO
+}
+
+enum EstadoOrdenServicio {
+  RECIBIDA
+  EN_DIAGNOSTICO
+  EN_REPARACION
+  ESPERA_REPUESTO
+  TERMINADA
+  ENTREGADA
+  CERRADA
+  ANULADA
+}
+
+enum EstadoGarantia {
+  ABIERTA
+  EN_PROCESO
+  RESUELTA
+  RECHAZADA
+}
+
+// ════════════════════════ CONFIGURACIÓN / EMPRESA ════════════════════════
+
+model ConfiguracionEmpresa {
+  id                 String   @id @default(cuid())
+  razonSocial        String   @map("razon_social")
+  nit                String
+  dv                 String? // dígito de verificación
+  direccion          String?
+  telefono           String?
+  email              String?
+  logoUrl            String?  @map("logo_url")
+  // Branding / parámetros operativos
+  redondeoCop        Int      @default(50) @map("redondeo_cop") // a $50 por defecto
+  // Fiscal / DIAN
+  feAdapter          String   @default("mock") @map("fe_adapter") // mock | pt
+  feAmbiente         String   @default("habilitacion") @map("fe_ambiente")
+  fePtBaseUrl        String?  @map("fe_pt_base_url")
+  fePtApiKeyEnc      String?  @map("fe_pt_api_key_enc") // cifrado en reposo
+  certificadoUrl     String?  @map("certificado_url")
+  // Política de costeo
+  fletesAlCosto      Boolean  @default(true) @map("fletes_al_costo")
+  descuentosAlCosto  Boolean  @default(true) @map("descuentos_al_costo")
+  // Báscula / código de barras peso-embebido (EAN-13 tipo 2)
+  basculaActiva      Boolean  @default(false) @map("bascula_activa")
+  basculaPrefijo     String   @default("20") @map("bascula_prefijo") // prefijo que marca etiqueta de balanza
+  basculaDivisorPeso Int      @default(1000) @map("bascula_divisor_peso") // gramos → UDM base (kg)
+  // Integración contable externa (adaptador desacoplado, igual patrón que feAdapter)
+  contableAdapter    String   @default("ninguno") @map("contable_adapter") // ninguno | siigo | alegra | worldoffice | helisa
+  contableBaseUrl    String?  @map("contable_base_url")
+  contableApiKeyEnc  String?  @map("contable_api_key_enc") // cifrado en reposo
+  // Tributario / municipio de la operación (para ICA)
+  esAutorretenedor   Boolean  @default(false) @map("es_autorretenedor")
+  municipioPrincipal String?  @map("municipio_principal")
+  actividadCiiu      String?  @map("actividad_ciiu")
+  creadoEn           DateTime @default(now()) @map("creado_en")
+  actualizadoEn      DateTime @updatedAt @map("actualizado_en")
+
+  @@map("configuracion_empresa")
+}
+
+// ════════════════════════ SEGURIDAD / RBAC ════════════════════════
+
+model Usuario {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  nombre           String
+  passwordHash     String         @map("password_hash")
+  activo           Boolean        @default(true)
+  // Clave provisional: la fija administración (o el instalador) y el usuario
+  // está obligado a cambiarla antes de poder operar.
+  debeCambiarPassword Boolean     @default(false) @map("debe_cambiar_password")
+  // 2FA (Fase 3)
+  twoFactorSecret  String?        @map("two_factor_secret")
+  twoFactorActivo  Boolean        @default(false) @map("two_factor_activo")
+  // anti-fuerza bruta
+  intentosFallidos Int            @default(0) @map("intentos_fallidos")
+  bloqueadoHasta   DateTime?      @map("bloqueado_hasta")
+  ultimoLogin      DateTime?      @map("ultimo_login")
+  // Teléfono con el que este usuario escribe al bot de WhatsApp, en E.164 sin '+'
+  // (573001112233). Es la ÚNICA forma de que el bot sepa quién le habla: hereda
+  // los permisos de este usuario, así que un cajero por WhatsApp ve lo mismo que
+  // en el POS. Sin vincular, el bot ignora el mensaje sin contestar.
+  telefonoWhatsapp String?        @unique @map("telefono_whatsapp")
+  empleadoId       String?        @unique @map("empleado_id")
+  empleado         Empleado?      @relation(fields: [empleadoId], references: [id])
+  // Caja que este cajero abre (la asigna administración; control interno).
+  cajaAsignadaId   String?        @map("caja_asignada_id")
+  cajaAsignada     Caja?          @relation("CajaAsignada", fields: [cajaAsignadaId], references: [id])
+  roles            UsuarioRol[]
+  refreshTokens    RefreshToken[]
+  turnos           TurnoCaja[]
+  creadoEn         DateTime       @default(now()) @map("creado_en")
+  actualizadoEn    DateTime       @updatedAt @map("actualizado_en")
+
+  @@map("usuario")
+}
+
+model RefreshToken {
+  id             String    @id @default(cuid())
+  usuarioId      String    @map("usuario_id")
+  usuario        Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique @map("token_hash")
+  expiraEn       DateTime  @map("expira_en")
+  revocadoEn     DateTime? @map("revocado_en")
+  reemplazadoPor String?   @map("reemplazado_por") // rotación
+  ip             String?
+  userAgent      String?   @map("user_agent")
+  creadoEn       DateTime  @default(now()) @map("creado_en")
+
+  @@index([usuarioId])
+  @@map("refresh_token")
+}
+
+model Rol {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  descripcion String?
+  permisos    RolPermiso[]
+  usuarios    UsuarioRol[]
+  creadoEn    DateTime     @default(now()) @map("creado_en")
+
+  @@map("rol")
+}
+
+model Permiso {
+  id          String       @id @default(cuid())
+  clave       String       @unique // ej. "inventario.leer", "pos.descuento.autorizar"
+  descripcion String?
+  roles       RolPermiso[]
+
+  @@map("permiso")
+}
+
+model RolPermiso {
+  rolId     String  @map("rol_id")
+  permisoId String  @map("permiso_id")
+  rol       Rol     @relation(fields: [rolId], references: [id], onDelete: Cascade)
+  permiso   Permiso @relation(fields: [permisoId], references: [id], onDelete: Cascade)
+
+  @@id([rolId, permisoId])
+  @@map("rol_permiso")
+}
+
+model UsuarioRol {
+  usuarioId String  @map("usuario_id")
+  rolId     String  @map("rol_id")
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  rol       Rol     @relation(fields: [rolId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, rolId])
+  @@map("usuario_rol")
+}
+
+// ════════════════════════ EMPLEADOS / ASISTENCIA ════════════════════════
+
+model Empleado {
+  id              String          @id @default(cuid())
+  documento       String          @unique
+  nombre          String
+  cargo           String?
+  telefono        String?
+  email           String?
+  activo          Boolean         @default(true)
+  fechaIngreso    DateTime?       @map("fecha_ingreso")
+  fechaRetiro     DateTime?       @map("fecha_retiro")
+  usuario         Usuario?
+  asistencias     Asistencia[]
+  ordenesServicio OrdenServicio[] @relation("TecnicoOrden")
+  creadoEn        DateTime        @default(now()) @map("creado_en")
+  actualizadoEn   DateTime        @updatedAt @map("actualizado_en")
+
+  @@map("empleado")
+}
+
+model Asistencia {
+  id         String    @id @default(cuid())
+  empleadoId String    @map("empleado_id")
+  empleado   Empleado  @relation(fields: [empleadoId], references: [id])
+  entrada    DateTime
+  salida     DateTime?
+  nota       String?
+  creadoEn   DateTime  @default(now()) @map("creado_en")
+
+  @@index([empleadoId, entrada])
+  @@map("asistencia")
+}
+
+// ════════════════════════ TERCEROS (cliente y/o proveedor) ════════════════════════
+
+model Tercero {
+  id                String           @id @default(cuid())
+  tipoDocumento     String           @map("tipo_documento") // NIT, CC, CE, PASAPORTE
+  documento         String
+  dv                String?
+  nombre            String
+  esCliente         Boolean          @default(false) @map("es_cliente")
+  esProveedor       Boolean          @default(false) @map("es_proveedor")
+  email             String?
+  telefono          String?
+  direccion         String?
+  ciudad            String?
+  // Fiscal
+  responsableIva    Boolean          @default(false) @map("responsable_iva")
+  regimen           String? // RESPONSABLE_IVA | NO_RESPONSABLE | SIMPLE
+  autorretenedor    Boolean          @default(false)
+  granContribuyente Boolean          @default(false) @map("gran_contribuyente")
+  // Comprador que practica retenciones al pagarnos (empresas, entidades). Es lo
+  // que dispara el cálculo de RETEFUENTE/RETEIVA/RETEICA en la venta: sin esta
+  // marca la factura se cobra completa, que es el caso del mostrador.
+  agenteRetenedor   Boolean          @default(false) @map("agente_retenedor")
+  actividadCiiu     String?          @map("actividad_ciiu") // para reteICA por actividad
+  // CRM ligero
+  segmentoId        String?          @map("segmento_id")
+  segmento          SegmentoCliente? @relation(fields: [segmentoId], references: [id])
+  // Cartera (cliente)
+  listaPrecioId     String?          @map("lista_precio_id")
+  listaPrecio       ListaPrecio?     @relation(fields: [listaPrecioId], references: [id])
+  limiteCredito     Decimal          @default(0) @map("limite_credito") @db.Decimal(18, 2)
+  saldoCartera      Decimal          @default(0) @map("saldo_cartera") @db.Decimal(18, 2)
+  diasMora          Int              @default(0) @map("dias_mora")
+  bloqueado         Boolean          @default(false)
+
+  facturas              Factura[]
+  cotizaciones          Cotizacion[]
+  pedidos               Pedido[]
+  ordenesCompra         OrdenCompra[]
+  cxc                   CuentaPorCobrar[]
+  cxp                   CuentaPorPagar[]
+  recibosCaja           ReciboCaja[]
+  ordenesServicio       OrdenServicio[]
+  documentosSoporte     DocumentoFiscal[]     @relation("DocSoporteProveedor")
+  devolucionesProveedor DevolucionProveedor[]
+  apartados             Apartado[]
+  campanaEnvios         CampanaEnvio[]
+  creadoEn              DateTime              @default(now()) @map("creado_en")
+  actualizadoEn         DateTime              @updatedAt @map("actualizado_en")
+
+  @@unique([tipoDocumento, documento])
+  @@index([nombre])
+  @@map("tercero")
+}
+
+// ════════════════════════ CATÁLOGO / INVENTARIO ════════════════════════
+
+model Categoria {
+  id          String              @id @default(cuid())
+  nombre      String
+  padreId     String?             @map("padre_id")
+  padre       Categoria?          @relation("CategoriaArbol", fields: [padreId], references: [id])
+  hijos       Categoria[]         @relation("CategoriaArbol")
+  productos   Producto[]
+  promociones PromocionProducto[]
+
+  @@map("categoria")
+}
+
+model UnidadMedida {
+  id              String                 @id @default(cuid())
+  codigo          String                 @unique // UND, CAJA, KG, MT
+  nombre          String
+  productoUdms    ProductoUdm[]
+  preciosProducto PrecioProducto[]
+  codigosBarras   CodigoBarrasProducto[]
+
+  @@map("unidad_medida")
+}
+
+model Producto {
+  id               String           @id @default(cuid())
+  sku              String           @unique
+  codigoBarras     String?          @map("codigo_barras")
+  nombre           String
+  descripcion      String?
+  categoriaId      String?          @map("categoria_id")
+  categoria        Categoria?       @relation(fields: [categoriaId], references: [id])
+  activo           Boolean          @default(true)
+  esKit            Boolean          @default(false) @map("es_kit")
+  /// Nombre del archivo de la foto en disco (no la ruta: la base la pone el
+  /// servidor). Null = sin foto. Ver `ImagenesService`.
+  imagenArchivo    String?          @map("imagen_archivo")
+  // Servicio (mano de obra del taller, instalación, domicilio): se factura y
+  // liquida IVA como cualquier línea, pero NO tiene existencias — nunca toca
+  // el kardex ni pide lote/serie.
+  esServicio       Boolean          @default(false) @map("es_servicio")
+  manejaLote       Boolean          @default(false) @map("maneja_lote")
+  manejaSerie      Boolean          @default(false) @map("maneja_serie")
+  pesable          Boolean          @default(false) // venta a granel por báscula
+  // Tributario por producto
+  clasificacionIva ClasificacionIva @default(GRAVADO_19) @map("clasificacion_iva")
+  ivaImpuestoId    String?          @map("iva_impuesto_id")
+  ivaImpuesto      Impuesto?        @relation("IvaProducto", fields: [ivaImpuestoId], references: [id])
+  incAplica        Boolean          @default(false) @map("inc_aplica")
+  incImpuestoId    String?          @map("inc_impuesto_id")
+  incImpuesto      Impuesto?        @relation("IncProducto", fields: [incImpuestoId], references: [id])
+  // Costo promedio ponderado global de referencia (el oficial es por bodega en saldo_inventario)
+  costoPromedio    Decimal          @default(0) @map("costo_promedio") @db.Decimal(18, 4)
+  // Precio de venta base de mostrador (sin IVA). Las listas de precio por perfil lo pueden sobreescribir.
+  precioVenta      Decimal          @default(0) @map("precio_venta") @db.Decimal(18, 2)
+  stockMinimo      Decimal          @default(0) @map("stock_minimo") @db.Decimal(18, 4)
+
+  udms                      ProductoUdm[]
+  precios                   PrecioProducto[]
+  codigosBarras             CodigoBarrasProducto[]
+  movimientos               MovimientoInventario[]
+  saldos                    SaldoInventario[]
+  lotes                     Lote[]
+  series                    Serie[]
+  kitComponentes            KitComponente[]            @relation("KitPadre")
+  componenteDeKits          KitComponente[]            @relation("KitComponente")
+  facturaLineas             FacturaLinea[]
+  componentesKitVendidos    FacturaLineaKit[]
+  cotizacionLineas          CotizacionLinea[]
+  pedidoLineas              PedidoLinea[]
+  ocLineas                  OrdenCompraLinea[]
+  trasladoLineas            TrasladoLinea[]
+  osMateriales              OrdenServicioMaterial[]
+  tomaFisicaLineas          TomaFisicaLinea[]
+  mermaLineas               MermaLinea[]
+  devolucionProveedorLineas DevolucionProveedorLinea[]
+  apartadoLineas            ApartadoLinea[]
+  promociones               PromocionProducto[]
+  creadoEn                  DateTime                   @default(now()) @map("creado_en")
+  actualizadoEn             DateTime                   @updatedAt @map("actualizado_en")
+
+  @@index([nombre])
+  @@index([codigoBarras])
+  @@map("producto")
+}
+
+// Relación producto ↔ unidad de medida con factor de conversión a la UDM base.
+model ProductoUdm {
+  id         String       @id @default(cuid())
+  productoId String       @map("producto_id")
+  producto   Producto     @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  udmId      String       @map("udm_id")
+  udm        UnidadMedida @relation(fields: [udmId], references: [id])
+  factor     Decimal      @db.Decimal(18, 6) // cantidad en UDM base por 1 de esta UDM
+  esBase     Boolean      @default(false) @map("es_base")
+
+  @@unique([productoId, udmId])
+  @@map("producto_udm")
+}
+
+model KitComponente {
+  id                   String   @id @default(cuid())
+  productoKitId        String   @map("producto_kit_id")
+  productoKit          Producto @relation("KitPadre", fields: [productoKitId], references: [id], onDelete: Cascade)
+  productoComponenteId String   @map("producto_componente_id")
+  productoComponente   Producto @relation("KitComponente", fields: [productoComponenteId], references: [id])
+  cantidad             Decimal  @db.Decimal(18, 4) // en UDM base del componente
+
+  @@unique([productoKitId, productoComponenteId])
+  @@map("kit_componente")
+}
+
+model Bodega {
+  id          String  @id @default(cuid())
+  codigo      String  @unique
+  nombre      String // Yopal, Villanueva, Monterrey, Aguazul, Tauramena...
+  direccion   String?
+  ciudad      String?
+  activa      Boolean @default(true)
+  esPrincipal Boolean @default(false) @map("es_principal")
+
+  movimientos           MovimientoInventario[]
+  saldos                SaldoInventario[]
+  trasladosOrigen       Traslado[]             @relation("TrasladoOrigen")
+  trasladosDestino      Traslado[]             @relation("TrasladoDestino")
+  cajas                 Caja[]
+  facturas              Factura[]
+  tomasFisicas          TomaFisica[]
+  mermas                Merma[]
+  devolucionesProveedor DevolucionProveedor[]
+  apartados             Apartado[]
+  creadoEn              DateTime               @default(now()) @map("creado_en")
+
+  @@map("bodega")
+}
+
+model Lote {
+  id               String                 @id @default(cuid())
+  productoId       String                 @map("producto_id")
+  producto         Producto               @relation(fields: [productoId], references: [id])
+  codigo           String
+  fechaVencimiento DateTime?              @map("fecha_vencimiento")
+  movimientos      MovimientoInventario[]
+  componentesKit   FacturaLineaKit[]
+  creadoEn         DateTime               @default(now()) @map("creado_en")
+
+  @@unique([productoId, codigo])
+  @@index([fechaVencimiento])
+  @@map("lote")
+}
+
+model Serie {
+  id          String                 @id @default(cuid())
+  productoId  String                 @map("producto_id")
+  producto    Producto               @relation(fields: [productoId], references: [id])
+  numeroserie String                 @map("numero_serie")
+  estado      EstadoSerie            @default(DISPONIBLE)
+  movimientos MovimientoInventario[]
+  garantias   GarantiaRma[]
+  creadoEn    DateTime               @default(now()) @map("creado_en")
+
+  @@unique([productoId, numeroserie])
+  @@map("serie")
+}
+
+// ── KARDEX append-only ──
+// Nunca se hace UPDATE/DELETE. Las correcciones son movimientos de signo contrario.
+model MovimientoInventario {
+  id            String         @id @default(cuid())
+  productoId    String         @map("producto_id")
+  producto      Producto       @relation(fields: [productoId], references: [id])
+  bodegaId      String         @map("bodega_id")
+  bodega        Bodega         @relation(fields: [bodegaId], references: [id])
+  loteId        String?        @map("lote_id")
+  lote          Lote?          @relation(fields: [loteId], references: [id])
+  serieId       String?        @map("serie_id")
+  serie         Serie?         @relation(fields: [serieId], references: [id])
+  tipo          TipoMovimiento
+  // cantidad SIEMPRE en UDM base; positiva en entradas, negativa en salidas
+  cantidad      Decimal        @db.Decimal(18, 4)
+  costoUnitario Decimal        @default(0) @map("costo_unitario") @db.Decimal(18, 4)
+  // documento de origen (factura, traslado, OC, ajuste, orden de servicio...)
+  refTipo       String?        @map("ref_tipo")
+  refId         String?        @map("ref_id")
+  nota          String?
+  usuarioId     String?        @map("usuario_id")
+  creadoEn      DateTime       @default(now()) @map("creado_en")
+
+  @@index([productoId, bodegaId])
+  @@index([refTipo, refId])
+  @@index([creadoEn])
+  @@map("movimiento_inventario")
+}
+
+// Caché derivada del kardex (proyección). Reconstruible 100% desde movimiento_inventario.
+// version = bloqueo optimista para evitar sobreventa concurrente.
+model SaldoInventario {
+  id            String   @id @default(cuid())
+  productoId    String   @map("producto_id")
+  producto      Producto @relation(fields: [productoId], references: [id])
+  bodegaId      String   @map("bodega_id")
+  bodega        Bodega   @relation(fields: [bodegaId], references: [id])
+  cantidad      Decimal  @default(0) @db.Decimal(18, 4) // en UDM base
+  costoPromedio Decimal  @default(0) @map("costo_promedio") @db.Decimal(18, 4)
+  version       Int      @default(0)
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  @@unique([productoId, bodegaId])
+  @@map("saldo_inventario")
+}
+
+// ── Traslados entre bodegas (doble verificación) ──
+model Traslado {
+  id              String          @id @default(cuid())
+  numero          String          @unique
+  bodegaOrigenId  String          @map("bodega_origen_id")
+  bodegaOrigen    Bodega          @relation("TrasladoOrigen", fields: [bodegaOrigenId], references: [id])
+  bodegaDestinoId String          @map("bodega_destino_id")
+  bodegaDestino   Bodega          @relation("TrasladoDestino", fields: [bodegaDestinoId], references: [id])
+  estado          EstadoTraslado  @default(BORRADOR)
+  lineas          TrasladoLinea[]
+  despachadoEn    DateTime?       @map("despachado_en")
+  recibidoEn      DateTime?       @map("recibido_en")
+  nota            String?
+  creadoEn        DateTime        @default(now()) @map("creado_en")
+  actualizadoEn   DateTime        @updatedAt @map("actualizado_en")
+
+  @@map("traslado")
+}
+
+model TrasladoLinea {
+  id               String   @id @default(cuid())
+  trasladoId       String   @map("traslado_id")
+  traslado         Traslado @relation(fields: [trasladoId], references: [id], onDelete: Cascade)
+  productoId       String   @map("producto_id")
+  producto         Producto @relation(fields: [productoId], references: [id])
+  cantidadEnviada  Decimal  @map("cantidad_enviada") @db.Decimal(18, 4)
+  cantidadRecibida Decimal? @map("cantidad_recibida") @db.Decimal(18, 4)
+
+  @@map("traslado_linea")
+}
+
+// ════════════════════════ PRECIOS ════════════════════════
+
+model ListaPrecio {
+  id        String           @id @default(cuid())
+  nombre    String           @unique // General, Mayorista, Contratista
+  esDefault Boolean          @default(false) @map("es_default")
+  precios   PrecioProducto[]
+  terceros  Tercero[]
+
+  @@map("lista_precio")
+}
+
+model PrecioProducto {
+  id         String       @id @default(cuid())
+  productoId String       @map("producto_id")
+  producto   Producto     @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  listaId    String       @map("lista_id")
+  lista      ListaPrecio  @relation(fields: [listaId], references: [id], onDelete: Cascade)
+  udmId      String       @map("udm_id")
+  udm        UnidadMedida @relation(fields: [udmId], references: [id])
+  precio     Decimal      @db.Decimal(18, 2)
+
+  @@unique([productoId, listaId, udmId])
+  @@map("precio_producto")
+}
+
+// ════════════════════════ IMPUESTOS ════════════════════════
+
+model Impuesto {
+  id                    String                 @id @default(cuid())
+  nombre                String
+  tipo                  TipoImpuesto
+  tarifa                Decimal                @db.Decimal(7, 4) // 0.19 = 19%
+  codigoDian            String?                @map("codigo_dian") // código de tarifa para el XML UBL
+  esRetencion           Boolean                @default(false) @map("es_retencion")
+  activo                Boolean                @default(true)
+  facturaLineaImpuestos FacturaLineaImpuesto[]
+  productosIva          Producto[]             @relation("IvaProducto")
+  productosInc          Producto[]             @relation("IncProducto")
+
+  @@map("impuesto")
+}
+
+// ════════════════════════ VENTAS / POS ════════════════════════
+
+// En POS la venta de mostrador ES la factura (no pasa por orden_venta).
+model Factura {
+  id             String        @id @default(cuid())
+  bodegaId       String        @map("bodega_id")
+  bodega         Bodega        @relation(fields: [bodegaId], references: [id])
+  terceroId      String?       @map("tercero_id")
+  tercero        Tercero?      @relation(fields: [terceroId], references: [id])
+  turnoCajaId    String?       @map("turno_caja_id")
+  turnoCaja      TurnoCaja?    @relation(fields: [turnoCajaId], references: [id])
+  vendedorId     String?       @map("vendedor_id")
+  // Adquiriente OCASIONAL: cliente no registrado que pide factura a su nombre.
+  // Se guardan sus datos solo en la factura (no se crea un Tercero). Si estos y
+  // terceroId son nulos → la factura sale a Consumidor Final (222222222222).
+  adquirenteTipoDoc   String? @map("adquirente_tipo_doc")
+  adquirenteDocumento String? @map("adquirente_documento")
+  adquirenteNombre    String? @map("adquirente_nombre")
+  adquirenteEmail     String? @map("adquirente_email")
+  estado         EstadoFactura @default(PAGADA)
+  // Totales (derivados de las líneas; persistidos para reportes)
+  subtotal       Decimal       @default(0) @db.Decimal(18, 2)
+  descuentoTotal Decimal       @default(0) @map("descuento_total") @db.Decimal(18, 2)
+  impuestoTotal  Decimal       @default(0) @map("impuesto_total") @db.Decimal(18, 2)
+  // Retenciones a nivel documento por concepto (reteFuente/reteIVA/reteICA)
+  retencionTotal Decimal       @default(0) @map("retencion_total") @db.Decimal(18, 2)
+  total          Decimal       @default(0) @db.Decimal(18, 2)
+  version        Int           @default(0)
+
+  lineas          FacturaLinea[]
+  pagos           PagoLinea[]
+  retenciones     FacturaRetencion[]
+  documentoFiscal DocumentoFiscal?
+  devoluciones    Devolucion[]
+  cxc             CuentaPorCobrar?
+  apartado        Apartado?
+  cotizacionId    String?            @unique @map("cotizacion_id")
+  cotizacion      Cotizacion?        @relation(fields: [cotizacionId], references: [id])
+  creadoEn        DateTime           @default(now()) @map("creado_en")
+  actualizadoEn   DateTime           @updatedAt @map("actualizado_en")
+
+  @@index([creadoEn])
+  @@map("factura")
+}
+
+model FacturaLinea {
+  id             String                 @id @default(cuid())
+  facturaId      String                 @map("factura_id")
+  factura        Factura                @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+  productoId     String                 @map("producto_id")
+  producto       Producto               @relation(fields: [productoId], references: [id])
+  udmId          String                 @map("udm_id")
+  cantidad       Decimal                @db.Decimal(18, 4) // en la UDM seleccionada
+  cantidadBase   Decimal                @map("cantidad_base") @db.Decimal(18, 4) // descontada del kardex
+  precioUnitario Decimal                @map("precio_unitario") @db.Decimal(18, 2)
+  descuento      Decimal                @default(0) @db.Decimal(18, 2)
+  subtotal       Decimal                @db.Decimal(18, 2)
+  costoUnitario  Decimal                @default(0) @map("costo_unitario") @db.Decimal(18, 4) // snapshot para margen
+  impuestos      FacturaLineaImpuesto[]
+  componentesKit FacturaLineaKit[]
+
+  @@map("factura_linea")
+}
+
+// Piezas con las que salió un KIT en ESTA venta (RF-INV-04).
+//
+// El kit no tiene existencias propias: la factura muestra una línea con el kit
+// y el kardex se mueve contra sus piezas. Sin esta foto no se puede devolver un
+// kit, porque recalcular la receta desde `KitComponente` no sirve: la
+// composición pudo cambiar entre la venta y la devolución y se reingresaría
+// algo distinto de lo que salió.
+model FacturaLineaKit {
+  id             String       @id @default(cuid())
+  facturaLineaId String       @map("factura_linea_id")
+  facturaLinea   FacturaLinea @relation(fields: [facturaLineaId], references: [id], onDelete: Cascade)
+  productoId     String       @map("producto_id")
+  producto       Producto     @relation(fields: [productoId], references: [id])
+  // Total descontado por la línea entera (cantidad por kit × kits vendidos).
+  cantidadBase   Decimal      @map("cantidad_base") @db.Decimal(18, 4)
+  costoUnitario  Decimal      @map("costo_unitario") @db.Decimal(18, 4)
+  loteId         String?      @map("lote_id")
+  lote           Lote?        @relation(fields: [loteId], references: [id])
+
+  @@index([facturaLineaId])
+  @@map("factura_linea_kit")
+}
+
+model FacturaLineaImpuesto {
+  id             String       @id @default(cuid())
+  facturaLineaId String       @map("factura_linea_id")
+  facturaLinea   FacturaLinea @relation(fields: [facturaLineaId], references: [id], onDelete: Cascade)
+  impuestoId     String       @map("impuesto_id")
+  impuesto       Impuesto     @relation(fields: [impuestoId], references: [id])
+  baseGravable   Decimal      @map("base_gravable") @db.Decimal(18, 2)
+  tarifa         Decimal      @db.Decimal(7, 4)
+  valor          Decimal      @db.Decimal(18, 2)
+
+  @@map("factura_linea_impuesto")
+}
+
+model PagoLinea {
+  id         String     @id @default(cuid())
+  facturaId  String     @map("factura_id")
+  factura    Factura    @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+  metodo     MetodoPago
+  monto      Decimal    @db.Decimal(18, 2)
+  referencia String?
+  creadoEn   DateTime   @default(now()) @map("creado_en")
+
+  @@map("pago_linea")
+}
+
+model Cotizacion {
+  id          String            @id @default(cuid())
+  numero      String            @unique
+  terceroId   String?           @map("tercero_id")
+  tercero     Tercero?          @relation(fields: [terceroId], references: [id])
+  estado      EstadoCotizacion  @default(VIGENTE)
+  validaHasta DateTime          @map("valida_hasta")
+  total       Decimal           @default(0) @db.Decimal(18, 2)
+  lineas      CotizacionLinea[]
+  factura     Factura?
+  creadoEn    DateTime          @default(now()) @map("creado_en")
+
+  @@map("cotizacion")
+}
+
+model CotizacionLinea {
+  id             String     @id @default(cuid())
+  cotizacionId   String     @map("cotizacion_id")
+  cotizacion     Cotizacion @relation(fields: [cotizacionId], references: [id], onDelete: Cascade)
+  productoId     String     @map("producto_id")
+  producto       Producto   @relation(fields: [productoId], references: [id])
+  udmId          String     @map("udm_id")
+  cantidad       Decimal    @db.Decimal(18, 4)
+  precioUnitario Decimal    @map("precio_unitario") @db.Decimal(18, 2)
+  descuento      Decimal    @default(0) @db.Decimal(18, 2)
+
+  @@map("cotizacion_linea")
+}
+
+// Venta en espera: solo guarda carrito (NO reserva stock, decisión §5).
+model VentaEnEspera {
+  id         String   @id @default(cuid())
+  nombre     String // etiqueta para recuperarla
+  vendedorId String?  @map("vendedor_id")
+  bodegaId   String   @map("bodega_id")
+  carrito    Json // snapshot de líneas/cliente/descuentos
+  creadoEn   DateTime @default(now()) @map("creado_en")
+
+  @@map("venta_en_espera")
+}
+
+// Pedido = venta por encargo / backorder (NO es el flujo de mostrador).
+model Pedido {
+  id        String        @id @default(cuid())
+  numero    String        @unique
+  terceroId String        @map("tercero_id")
+  tercero   Tercero       @relation(fields: [terceroId], references: [id])
+  estado    EstadoPedido  @default(ABIERTO)
+  lineas    PedidoLinea[]
+  creadoEn  DateTime      @default(now()) @map("creado_en")
+
+  @@map("pedido")
+}
+
+model PedidoLinea {
+  id                String   @id @default(cuid())
+  pedidoId          String   @map("pedido_id")
+  pedido            Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  productoId        String   @map("producto_id")
+  producto          Producto @relation(fields: [productoId], references: [id])
+  udmId             String   @map("udm_id")
+  cantidad          Decimal  @db.Decimal(18, 4)
+  cantidadEntregada Decimal  @default(0) @map("cantidad_entregada") @db.Decimal(18, 4)
+
+  @@map("pedido_linea")
+}
+
+// ── Devoluciones / Notas crédito ──
+model Devolucion {
+  id              String            @id @default(cuid())
+  facturaId       String            @map("factura_id")
+  factura         Factura           @relation(fields: [facturaId], references: [id])
+  motivo          String?
+  total           Decimal           @db.Decimal(18, 2)
+  // Reembolso al cliente. Si se devuelve EFECTIVO durante un turno de caja, el
+  // arqueo del cierre lo resta (si no, sería un faltante inexplicable).
+  turnoCajaId     String?           @map("turno_caja_id")
+  turnoCaja       TurnoCaja?        @relation(fields: [turnoCajaId], references: [id])
+  metodoReembolso MetodoPago?       @map("metodo_reembolso")
+  montoReembolso  Decimal           @default(0) @map("monto_reembolso") @db.Decimal(18, 2)
+  // Parte de la retención de la factura que esta nota crédito revierte. Se
+  // guarda porque el cliente solo pagó el NETO: devolverle el bruto sería
+  // regalarle la retención, y porque de aquí sale el ajuste del certificado.
+  retencionRevertida Decimal        @default(0) @map("retencion_revertida") @db.Decimal(18, 2)
+  documentoFiscal DocumentoFiscal? // nota crédito
+  lineas          DevolucionLinea[]
+  creadoEn        DateTime          @default(now()) @map("creado_en")
+
+  @@map("devolucion")
+}
+
+model DevolucionLinea {
+  id             String     @id @default(cuid())
+  devolucionId   String     @map("devolucion_id")
+  devolucion     Devolucion @relation(fields: [devolucionId], references: [id], onDelete: Cascade)
+  facturaLineaId String     @map("factura_linea_id")
+  cantidad       Decimal    @db.Decimal(18, 4) // en UDM base, reintegrada al kardex
+  valor          Decimal    @db.Decimal(18, 2)
+
+  @@map("devolucion_linea")
+}
+
+// ════════════════════════ COMPRAS / PROVEEDORES ════════════════════════
+
+model OrdenCompra {
+  id            String                @id @default(cuid())
+  numero        String                @unique
+  proveedorId   String                @map("proveedor_id")
+  proveedor     Tercero               @relation(fields: [proveedorId], references: [id])
+  bodegaId      String                @map("bodega_id")
+  estado        EstadoOrdenCompra     @default(BORRADOR)
+  total         Decimal               @default(0) @db.Decimal(18, 2)
+  lineas        OrdenCompraLinea[]
+  recepciones   Recepcion[]
+  cxp           CuentaPorPagar[]
+  devoluciones  DevolucionProveedor[]
+  creadoEn      DateTime              @default(now()) @map("creado_en")
+  actualizadoEn DateTime              @updatedAt @map("actualizado_en")
+
+  @@map("orden_compra")
+}
+
+model OrdenCompraLinea {
+  id               String      @id @default(cuid())
+  ordenCompraId    String      @map("orden_compra_id")
+  ordenCompra      OrdenCompra @relation(fields: [ordenCompraId], references: [id], onDelete: Cascade)
+  productoId       String      @map("producto_id")
+  producto         Producto    @relation(fields: [productoId], references: [id])
+  udmId            String      @map("udm_id")
+  cantidad         Decimal     @db.Decimal(18, 4)
+  cantidadRecibida Decimal     @default(0) @map("cantidad_recibida") @db.Decimal(18, 4)
+  costoUnitario    Decimal     @map("costo_unitario") @db.Decimal(18, 4)
+
+  @@map("orden_compra_linea")
+}
+
+// Recepción (parcial / backorder de compra)
+model Recepcion {
+  id            String           @id @default(cuid())
+  ordenCompraId String           @map("orden_compra_id")
+  ordenCompra   OrdenCompra      @relation(fields: [ordenCompraId], references: [id])
+  bodegaId      String           @map("bodega_id")
+  flete         Decimal          @default(0) @db.Decimal(18, 2) // entra al costo si fletesAlCosto
+  descuento     Decimal          @default(0) @db.Decimal(18, 2)
+  lineas        RecepcionLinea[]
+  creadoEn      DateTime         @default(now()) @map("creado_en")
+
+  @@map("recepcion")
+}
+
+model RecepcionLinea {
+  id            String    @id @default(cuid())
+  recepcionId   String    @map("recepcion_id")
+  recepcion     Recepcion @relation(fields: [recepcionId], references: [id], onDelete: Cascade)
+  productoId    String    @map("producto_id")
+  loteId        String?   @map("lote_id")
+  cantidad      Decimal   @db.Decimal(18, 4) // en UDM base
+  costoUnitario Decimal   @map("costo_unitario") @db.Decimal(18, 4)
+
+  @@map("recepcion_linea")
+}
+
+// ════════════════════════ CARTERA (CxC / CxP) ════════════════════════
+
+model CuentaPorCobrar {
+  id               String    @id @default(cuid())
+  facturaId        String    @unique @map("factura_id")
+  factura          Factura   @relation(fields: [facturaId], references: [id])
+  terceroId        String    @map("tercero_id")
+  tercero          Tercero   @relation(fields: [terceroId], references: [id])
+  monto            Decimal   @db.Decimal(18, 2)
+  saldo            Decimal   @db.Decimal(18, 2)
+  estado           EstadoCxC @default(PENDIENTE)
+  fechaVencimiento DateTime  @map("fecha_vencimiento")
+  abonos           Abono[]
+  creadoEn         DateTime  @default(now()) @map("creado_en")
+
+  @@index([terceroId, estado])
+  @@map("cuenta_por_cobrar")
+}
+
+model CuentaPorPagar {
+  id               String          @id @default(cuid())
+  ordenCompraId    String?         @map("orden_compra_id")
+  ordenCompra      OrdenCompra?    @relation(fields: [ordenCompraId], references: [id])
+  terceroId        String          @map("tercero_id")
+  tercero          Tercero         @relation(fields: [terceroId], references: [id])
+  monto            Decimal         @db.Decimal(18, 2)
+  saldo            Decimal         @db.Decimal(18, 2)
+  estado           EstadoCxP       @default(PENDIENTE)
+  fechaVencimiento DateTime        @map("fecha_vencimiento")
+  pagos            PagoProveedor[]
+  creadoEn         DateTime        @default(now()) @map("creado_en")
+
+  @@index([terceroId, estado])
+  @@map("cuenta_por_pagar")
+}
+
+model ReciboCaja {
+  id          String     @id @default(cuid())
+  numero      String     @unique
+  terceroId   String     @map("tercero_id")
+  tercero     Tercero    @relation(fields: [terceroId], references: [id])
+  total       Decimal    @db.Decimal(18, 2)
+  metodo      MetodoPago
+  referencia  String?
+  turnoCajaId String?    @map("turno_caja_id")
+  turnoCaja   TurnoCaja? @relation(fields: [turnoCajaId], references: [id])
+  abonos      Abono[]
+  creadoEn    DateTime   @default(now()) @map("creado_en")
+
+  @@map("recibo_caja")
+}
+
+model Abono {
+  id           String          @id @default(cuid())
+  reciboCajaId String          @map("recibo_caja_id")
+  reciboCaja   ReciboCaja      @relation(fields: [reciboCajaId], references: [id], onDelete: Cascade)
+  cxcId        String          @map("cxc_id")
+  cxc          CuentaPorCobrar @relation(fields: [cxcId], references: [id])
+  monto        Decimal         @db.Decimal(18, 2)
+
+  @@map("abono")
+}
+
+model PagoProveedor {
+  id         String         @id @default(cuid())
+  cxpId      String         @map("cxp_id")
+  cxp        CuentaPorPagar @relation(fields: [cxpId], references: [id])
+  monto      Decimal        @db.Decimal(18, 2)
+  metodo     MetodoPago
+  referencia String?
+  creadoEn   DateTime       @default(now()) @map("creado_en")
+
+  @@map("pago_proveedor")
+}
+
+// ════════════════════════ FINANCIERO / CAJAS ════════════════════════
+
+model Caja {
+  id       String      @id @default(cuid())
+  nombre   String
+  bodegaId String      @map("bodega_id")
+  bodega   Bodega      @relation(fields: [bodegaId], references: [id])
+  activa   Boolean     @default(true)
+  // Base de efectivo con la que abre la caja. La define ADMINISTRACIÓN (control
+  // interno): la cajera no la digita al abrir turno, solo confirma la caja.
+  fondoBase Decimal    @default(0) @map("fondo_base") @db.Decimal(18, 2)
+  turnos   TurnoCaja[]
+  cajeros  Usuario[]  @relation("CajaAsignada")
+
+  @@map("caja")
+}
+
+model TurnoCaja {
+  id           String          @id @default(cuid())
+  cajaId       String          @map("caja_id")
+  caja         Caja            @relation(fields: [cajaId], references: [id])
+  cajeroId     String          @map("cajero_id")
+  cajero       Usuario         @relation(fields: [cajeroId], references: [id])
+  estado       EstadoTurnoCaja @default(ABIERTO)
+  fondoInicial Decimal         @map("fondo_inicial") @db.Decimal(18, 2)
+  // Arqueo ciego: el cajero ingresa el conteo sin ver el teórico
+  totalContado Decimal?        @map("total_contado") @db.Decimal(18, 2)
+  totalTeorico Decimal?        @map("total_teorico") @db.Decimal(18, 2)
+  diferencia   Decimal?        @db.Decimal(18, 2)
+  abiertoEn    DateTime        @default(now()) @map("abierto_en")
+  cerradoEn    DateTime?       @map("cerrado_en")
+  facturas     Factura[]
+  sangrias     Sangria[]
+  recibosCaja  ReciboCaja[]
+  devoluciones Devolucion[]
+
+  @@map("turno_caja")
+}
+
+model Sangria {
+  id            String    @id @default(cuid())
+  turnoCajaId   String    @map("turno_caja_id")
+  turnoCaja     TurnoCaja @relation(fields: [turnoCajaId], references: [id])
+  monto         Decimal   @db.Decimal(18, 2)
+  categoria     String // gasto, traslado a banco, etc.
+  justificacion String
+  creadoEn      DateTime  @default(now()) @map("creado_en")
+
+  @@map("sangria")
+}
+
+// Clave de idempotencia de operaciones que mueven plata. El cliente (POS) manda
+// una clave por intento de cobro; si la petición se repite (doble clic, reintento
+// por red caída) se devuelve el documento original en vez de duplicar la venta.
+model ClaveIdempotencia {
+  clave    String   @id
+  recurso  String // 'venta', 'devolucion', ...
+  refId    String   @map("ref_id")
+  creadoEn DateTime @default(now()) @map("creado_en")
+
+  @@index([creadoEn])
+  @@map("clave_idempotencia")
+}
+
+model MovimientoBancario {
+  id          String   @id @default(cuid())
+  fecha       DateTime
+  descripcion String
+  monto       Decimal  @db.Decimal(18, 2)
+  referencia  String?
+  conciliado  Boolean  @default(false)
+  // referencia opcional al documento interno cruzado
+  refTipo     String?  @map("ref_tipo")
+  refId       String?  @map("ref_id")
+  creadoEn    DateTime @default(now()) @map("creado_en")
+
+  @@map("movimiento_bancario")
+}
+
+// ════════════════════════ LOGÍSTICA / DESPACHOS ════════════════════════
+
+model Vehiculo {
+  id            String  @id @default(cuid())
+  placa         String  @unique
+  descripcion   String?
+  pesoMaximo    Decimal @map("peso_maximo") @db.Decimal(18, 4)
+  volumenMaximo Decimal @map("volumen_maximo") @db.Decimal(18, 4)
+  activo        Boolean @default(true)
+  rutas         Ruta[]
+
+  @@map("vehiculo")
+}
+
+model Ruta {
+  id          String       @id @default(cuid())
+  numero      String       @unique
+  vehiculoId  String       @map("vehiculo_id")
+  vehiculo    Vehiculo     @relation(fields: [vehiculoId], references: [id])
+  conductorId String?      @map("conductor_id")
+  estado      EstadoRuta   @default(PLANIFICADA)
+  fecha       DateTime
+  paradas     RutaParada[]
+  fletes      Flete[]
+  creadoEn    DateTime     @default(now()) @map("creado_en")
+
+  @@map("ruta")
+}
+
+model RutaParada {
+  id           String       @id @default(cuid())
+  rutaId       String       @map("ruta_id")
+  ruta         Ruta         @relation(fields: [rutaId], references: [id], onDelete: Cascade)
+  orden        Int
+  direccion    String
+  facturaRef   String?      @map("factura_ref")
+  estado       EstadoParada @default(PENDIENTE)
+  entregadoEn  DateTime?    @map("entregado_en")
+  evidenciaUrl String?      @map("evidencia_url")
+
+  @@map("ruta_parada")
+}
+
+model Flete {
+  id       String  @id @default(cuid())
+  rutaId   String  @map("ruta_id")
+  ruta     Ruta    @relation(fields: [rutaId], references: [id], onDelete: Cascade)
+  concepto String // distancia | volumen
+  valor    Decimal @db.Decimal(18, 2)
+
+  @@map("flete")
+}
+
+// ════════════════════════ SERVICIOS TÉCNICOS ════════════════════════
+
+model OrdenServicio {
+  id            String                  @id @default(cuid())
+  numero        String                  @unique
+  terceroId     String                  @map("tercero_id")
+  tercero       Tercero                 @relation(fields: [terceroId], references: [id])
+  tecnicoId     String?                 @map("tecnico_id")
+  tecnico       Empleado?               @relation("TecnicoOrden", fields: [tecnicoId], references: [id])
+  estado        EstadoOrdenServicio     @default(RECIBIDA)
+  // Qué entró al taller y qué dijo el cliente que le pasaba. Es lo que se
+  // recibe en el mostrador, distinto de `diagnostico`, que es el hallazgo
+  // del técnico después de revisarlo.
+  equipo             String? // p. ej. "Taladro Bosch GSB 550, sin estuche"
+  problemaReportado  String? @map("problema_reportado")
+  diagnostico   String?
+  materiales    OrdenServicioMaterial[]
+  manoObra      OrdenServicioManoObra[]
+  garantia      GarantiaRma?
+  facturaId     String?                 @map("factura_id")
+  creadoEn      DateTime                @default(now()) @map("creado_en")
+  actualizadoEn DateTime                @updatedAt @map("actualizado_en")
+
+  @@map("orden_servicio")
+}
+
+model OrdenServicioMaterial {
+  id              String        @id @default(cuid())
+  ordenServicioId String        @map("orden_servicio_id")
+  ordenServicio   OrdenServicio @relation(fields: [ordenServicioId], references: [id], onDelete: Cascade)
+  productoId      String        @map("producto_id")
+  producto        Producto      @relation(fields: [productoId], references: [id])
+  cantidad        Decimal       @db.Decimal(18, 4) // descuenta inventario
+  costoUnitario   Decimal       @map("costo_unitario") @db.Decimal(18, 4)
+
+  @@map("orden_servicio_material")
+}
+
+model OrdenServicioManoObra {
+  id              String        @id @default(cuid())
+  ordenServicioId String        @map("orden_servicio_id")
+  ordenServicio   OrdenServicio @relation(fields: [ordenServicioId], references: [id], onDelete: Cascade)
+  descripcion     String
+  horas           Decimal       @db.Decimal(18, 2)
+  valorHora       Decimal       @map("valor_hora") @db.Decimal(18, 2)
+
+  @@map("orden_servicio_mano_obra")
+}
+
+model GarantiaRma {
+  id              String         @id @default(cuid())
+  ordenServicioId String?        @unique @map("orden_servicio_id")
+  ordenServicio   OrdenServicio? @relation(fields: [ordenServicioId], references: [id])
+  serieId         String?        @map("serie_id")
+  serie           Serie?         @relation(fields: [serieId], references: [id])
+  estado          EstadoGarantia @default(ABIERTA)
+  descripcion     String?
+  creadoEn        DateTime       @default(now()) @map("creado_en")
+
+  @@map("garantia_rma")
+}
+
+// ════════════════════════ FACTURACIÓN ELECTRÓNICA (DIAN) ════════════════════════
+
+// Resolución de numeración por punto de venta (rangos/vigencia/prefijo).
+model ResolucionNumeracion {
+  id             String              @id @default(cuid())
+  // Tipo de documento que numera (factura, nota crédito/débito, doc soporte).
+  // El prefijo lo define la resolución DIAN; no se asume por código.
+  tipoDocumento  TipoDocumentoFiscal @default(FACTURA_VENTA) @map("tipo_documento")
+  prefijo        String
+  numeroInicial  Int                 @map("numero_inicial")
+  numeroFinal    Int                 @map("numero_final")
+  numeroActual   Int                 @map("numero_actual")
+  vigenteDesde   DateTime            @map("vigente_desde")
+  vigenteHasta   DateTime            @map("vigente_hasta")
+  resolucionDian String              @map("resolucion_dian")
+  puntoVenta     String?             @map("punto_venta")
+  esContingencia Boolean             @default(false) @map("es_contingencia")
+  activa         Boolean             @default(true)
+  documentos     DocumentoFiscal[]
+
+  @@map("resolucion_numeracion")
+}
+
+model DocumentoFiscal {
+  id                    String                @id @default(cuid())
+  tipo                  TipoDocumentoFiscal
+  estado                EstadoDocumentoFiscal @default(PENDIENTE_TRANSMISION)
+  resolucionId          String?               @map("resolucion_id")
+  resolucion            ResolucionNumeracion? @relation(fields: [resolucionId], references: [id])
+  prefijo               String?
+  numero                Int?
+  cufe                  String?               @unique
+  xmlUrl                String?               @map("xml_url")
+  pdfUrl                String?               @map("pdf_url")
+  esContingencia        Boolean               @default(false) @map("es_contingencia")
+  // relaciones (uno de estos según el tipo)
+  facturaId             String?               @unique @map("factura_id")
+  factura               Factura?              @relation(fields: [facturaId], references: [id])
+  devolucionId          String?               @unique @map("devolucion_id")
+  devolucion            Devolucion?           @relation(fields: [devolucionId], references: [id])
+  // nota débito por devolución a proveedor (mecanismo DIAN por confirmar, ver §5)
+  devolucionProveedorId String?               @unique @map("devolucion_proveedor_id")
+  devolucionProveedor   DevolucionProveedor?  @relation(fields: [devolucionProveedorId], references: [id])
+  // documento soporte: proveedor
+  proveedorId           String?               @map("proveedor_id")
+  proveedor             Tercero?              @relation("DocSoporteProveedor", fields: [proveedorId], references: [id])
+  // respuesta del proveedor tecnológico / DIAN
+  respuestaDian         Json?                 @map("respuesta_dian")
+  mensajeError          String?               @map("mensaje_error")
+  transmitidoEn         DateTime?             @map("transmitido_en")
+  // Reintento automático de contingencia: la DIAN exige legalizar en ≤48h, así
+  // que un documento que no salió no puede quedarse esperando a que alguien lo vea.
+  intentos              Int                   @default(0)
+  proximoIntentoEn      DateTime?             @map("proximo_intento_en")
+  creadoEn              DateTime              @default(now()) @map("creado_en")
+  actualizadoEn         DateTime              @updatedAt @map("actualizado_en")
+
+  @@index([estado])
+  @@index([estado, proximoIntentoEn])
+  @@map("documento_fiscal")
+}
+
+// ════════════════════════ AUDITORÍA (append-only) ════════════════════════
+
+model Auditoria {
+  id         String   @id @default(cuid())
+  usuarioId  String?  @map("usuario_id")
+  accion     String // CREAR, ACTUALIZAR, ANULAR, LOGIN, etc.
+  entidad    String // nombre de la tabla / agregado
+  entidadId  String?  @map("entidad_id")
+  detalle    Json?
+  ip         String?
+  // encadenamiento por hash para detección de manipulación
+  hashPrevio String?  @map("hash_previo")
+  hash       String
+  creadoEn   DateTime @default(now()) @map("creado_en")
+
+  @@index([entidad, entidadId])
+  @@index([creadoEn])
+  @@map("auditoria")
+}
+
+// ════════════════════════ TRIBUTARIO (TRIB) ════════════════════════
+// IVA/INC ya se modelan con Impuesto + FacturaLineaImpuesto (por línea).
+// Aquí: UVT, ICA municipal, conceptos de retención y retenciones de factura.
+
+// Valor del UVT por año (fijado por la DIAN). Parametrizable, nunca quemado.
+model Uvt {
+  id       String   @id @default(cuid())
+  anio     Int      @unique
+  valor    Decimal  @db.Decimal(18, 2) // valor del UVT en COP
+  creadoEn DateTime @default(now()) @map("creado_en")
+
+  @@map("uvt")
+}
+
+// Tarifa de ICA por municipio y actividad (por mil). Dato a confirmar con el contador.
+// La ferretería opera en Yopal, Villanueva, Monterrey, Aguazul y Tauramena.
+model TarifaIca {
+  id            String  @id @default(cuid())
+  municipio     String
+  actividadCiiu String  @map("actividad_ciiu")
+  descripcion   String?
+  tarifaXMil    Decimal @map("tarifa_x_mil") @db.Decimal(7, 4) // ej. 6.0 = 6 x mil
+  activa        Boolean @default(true)
+
+  @@unique([municipio, actividadCiiu])
+  @@map("tarifa_ica")
+}
+
+// Concepto de retención parametrizable con base mínima en UVT.
+model ConceptoRetencion {
+  id          String             @id @default(cuid())
+  tipo        TipoImpuesto // RETEFUENTE | RETEIVA | RETEICA | AUTORRETENCION
+  nombre      String
+  codigoDian  String?            @map("codigo_dian")
+  tarifa      Decimal            @db.Decimal(7, 4) // 0.025 = 2.5%
+  baseUvt     Decimal            @default(0) @map("base_uvt") @db.Decimal(18, 4) // base mínima en UVT (0 = sin mínimo)
+  cuentaPuc   String?            @map("cuenta_puc")
+  activo      Boolean            @default(true)
+  retenciones FacturaRetencion[]
+
+  @@map("concepto_retencion")
+}
+
+// Retención aplicada a una factura, calculada a nivel documento por concepto.
+model FacturaRetencion {
+  id         String            @id @default(cuid())
+  facturaId  String            @map("factura_id")
+  factura    Factura           @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+  conceptoId String            @map("concepto_id")
+  concepto   ConceptoRetencion @relation(fields: [conceptoId], references: [id])
+  base       Decimal           @db.Decimal(18, 2)
+  tarifa     Decimal           @db.Decimal(7, 4)
+  valor      Decimal           @db.Decimal(18, 2)
+
+  @@map("factura_retencion")
+}
+
+// ════════════════════════ CÓDIGO DE BARRAS ════════════════════════
+// Producto.codigoBarras sigue siendo el principal; aquí N códigos (uno por UDM/presentación).
+model CodigoBarrasProducto {
+  id         String        @id @default(cuid())
+  productoId String        @map("producto_id")
+  producto   Producto      @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  udmId      String?       @map("udm_id")
+  udm        UnidadMedida? @relation(fields: [udmId], references: [id])
+  codigo     String        @unique
+  creadoEn   DateTime      @default(now()) @map("creado_en")
+
+  @@index([codigo])
+  @@map("codigo_barras_producto")
+}
+
+// ════════════════════════ TOMA FÍSICA DE INVENTARIO ════════════════════════
+// Al postear, cada diferencia genera un movimiento de kardex (AJUSTE_*) inmutable.
+model TomaFisica {
+  id            String            @id @default(cuid())
+  numero        String            @unique
+  bodegaId      String            @map("bodega_id")
+  bodega        Bodega            @relation(fields: [bodegaId], references: [id])
+  estado        EstadoTomaFisica  @default(BORRADOR)
+  nota          String?
+  lineas        TomaFisicaLinea[]
+  posteadaEn    DateTime?         @map("posteada_en")
+  usuarioId     String?           @map("usuario_id")
+  creadoEn      DateTime          @default(now()) @map("creado_en")
+  actualizadoEn DateTime          @updatedAt @map("actualizado_en")
+
+  @@map("toma_fisica")
+}
+
+model TomaFisicaLinea {
+  id                 String     @id @default(cuid())
+  tomaFisicaId       String     @map("toma_fisica_id")
+  tomaFisica         TomaFisica @relation(fields: [tomaFisicaId], references: [id], onDelete: Cascade)
+  productoId         String     @map("producto_id")
+  producto           Producto   @relation(fields: [productoId], references: [id])
+  cantidadSistema    Decimal    @map("cantidad_sistema") @db.Decimal(18, 4) // snapshot al generar la planilla
+  cantidadContada    Decimal?   @map("cantidad_contada") @db.Decimal(18, 4)
+  diferencia         Decimal?   @db.Decimal(18, 4)
+  ajusteMovimientoId String?    @map("ajuste_movimiento_id") // kardex generado al conciliar
+
+  @@unique([tomaFisicaId, productoId])
+  @@map("toma_fisica_linea")
+}
+
+// ════════════════════════ MERMAS / AVERÍAS ════════════════════════
+// Postea AJUSTE_NEGATIVO al kardex (refTipo = "MERMA"); el causal sirve para análisis de pérdida.
+model Merma {
+  id        String       @id @default(cuid())
+  numero    String       @unique
+  bodegaId  String       @map("bodega_id")
+  bodega    Bodega       @relation(fields: [bodegaId], references: [id])
+  causal    CausalMerma
+  nota      String?
+  total     Decimal      @default(0) @db.Decimal(18, 2) // valorización al costo
+  lineas    MermaLinea[]
+  usuarioId String?      @map("usuario_id")
+  creadoEn  DateTime     @default(now()) @map("creado_en")
+
+  @@index([causal])
+  @@map("merma")
+}
+
+model MermaLinea {
+  id            String   @id @default(cuid())
+  mermaId       String   @map("merma_id")
+  merma         Merma    @relation(fields: [mermaId], references: [id], onDelete: Cascade)
+  productoId    String   @map("producto_id")
+  producto      Producto @relation(fields: [productoId], references: [id])
+  loteId        String?  @map("lote_id")
+  cantidad      Decimal  @db.Decimal(18, 4) // en UDM base
+  costoUnitario Decimal  @map("costo_unitario") @db.Decimal(18, 4)
+  movimientoId  String?  @map("movimiento_id") // kardex generado
+
+  @@map("merma_linea")
+}
+
+// ════════════════════════ DEVOLUCIÓN A PROVEEDOR ════════════════════════
+// Flujo inverso a la compra: postea DEVOLUCION_PROVEEDOR (salida) y genera nota débito.
+model DevolucionProveedor {
+  id              String                     @id @default(cuid())
+  numero          String                     @unique
+  proveedorId     String                     @map("proveedor_id")
+  proveedor       Tercero                    @relation(fields: [proveedorId], references: [id])
+  bodegaId        String                     @map("bodega_id")
+  bodega          Bodega                     @relation(fields: [bodegaId], references: [id])
+  ordenCompraId   String?                    @map("orden_compra_id")
+  ordenCompra     OrdenCompra?               @relation(fields: [ordenCompraId], references: [id])
+  estado          EstadoDevolucionProveedor  @default(BORRADOR)
+  motivo          String?
+  total           Decimal                    @db.Decimal(18, 2)
+  lineas          DevolucionProveedorLinea[]
+  documentoFiscal DocumentoFiscal? // nota débito
+  usuarioId       String?                    @map("usuario_id")
+  creadoEn        DateTime                   @default(now()) @map("creado_en")
+  actualizadoEn   DateTime                   @updatedAt @map("actualizado_en")
+
+  @@map("devolucion_proveedor")
+}
+
+model DevolucionProveedorLinea {
+  id                    String              @id @default(cuid())
+  devolucionProveedorId String              @map("devolucion_proveedor_id")
+  devolucionProveedor   DevolucionProveedor @relation(fields: [devolucionProveedorId], references: [id], onDelete: Cascade)
+  productoId            String              @map("producto_id")
+  producto              Producto            @relation(fields: [productoId], references: [id])
+  loteId                String?             @map("lote_id")
+  cantidad              Decimal             @db.Decimal(18, 4) // en UDM base
+  costoUnitario         Decimal             @map("costo_unitario") @db.Decimal(18, 4)
+  movimientoId          String?             @map("movimiento_id") // kardex generado
+
+  @@map("devolucion_proveedor_linea")
+}
+
+// ════════════════════════ INTEGRACIÓN CONTABLE (CONT) ════════════════════════
+// No se construye contabilidad propia. Outbox de eventos hacia software contable externo.
+model EventoContable {
+  id           String               @id @default(cuid())
+  tipo         String // FACTURA | NOTA_CREDITO | NOTA_DEBITO | RECIBO_CAJA | PAGO_PROVEEDOR | DOC_SOPORTE
+  refTipo      String               @map("ref_tipo")
+  refId        String               @map("ref_id")
+  payload      Json // documento normalizado (tercero, líneas, impuestos, retenciones)
+  estado       EstadoEventoContable @default(PENDIENTE)
+  adapter      String? // siigo | alegra | worldoffice | helisa
+  externoId    String?              @map("externo_id") // id devuelto por el contable
+  mensajeError String?              @map("mensaje_error")
+  exportadoEn  DateTime?            @map("exportado_en")
+  creadoEn     DateTime             @default(now()) @map("creado_en")
+
+  @@index([estado])
+  @@index([refTipo, refId])
+  @@map("evento_contable")
+}
+
+// Mapeo concepto interno → cuenta PUC (configuración, no en código).
+model MapeoCuentaContable {
+  id          String  @id @default(cuid())
+  concepto    String  @unique // VENTA_GRAVADA, IVA_GENERADO, RETEFUENTE, CARTERA_CLIENTES...
+  cuentaPuc   String  @map("cuenta_puc")
+  descripcion String?
+
+  @@map("mapeo_cuenta_contable")
+}
+
+// ════════════════════════ CRM LIGERO (CRM) ════════════════════════
+// El historial de compras es derivado de Factura (no se duplica). Aquí: segmentos y campañas.
+model SegmentoCliente {
+  id          String    @id @default(cuid())
+  nombre      String    @unique
+  descripcion String?
+  criterio    Json? // reglas de segmentación (umbral de compras, frecuencia...)
+  terceros    Tercero[]
+  creadoEn    DateTime  @default(now()) @map("creado_en")
+
+  @@map("segmento_cliente")
+}
+
+model Campana {
+  id             String         @id @default(cuid())
+  nombre         String
+  canal          String         @default("whatsapp") // reusa el pipeline de notificaciones (NOT)
+  estado         EstadoCampana  @default(BORRADOR)
+  mensaje        String
+  segmentoId     String?        @map("segmento_id")
+  programadaPara DateTime?      @map("programada_para")
+  envios         CampanaEnvio[]
+  creadoEn       DateTime       @default(now()) @map("creado_en")
+
+  @@map("campana")
+}
+
+model CampanaEnvio {
+  id        String    @id @default(cuid())
+  campanaId String    @map("campana_id")
+  campana   Campana   @relation(fields: [campanaId], references: [id], onDelete: Cascade)
+  terceroId String    @map("tercero_id")
+  tercero   Tercero   @relation(fields: [terceroId], references: [id])
+  estado    String    @default("pendiente") // pendiente | enviado | fallido
+  enviadoEn DateTime? @map("enviado_en")
+  error     String?
+
+  @@map("campana_envio")
+}
+
+// ════════════════════════ PROMOCIONES Y APARTADOS (PROM) ════════════════════════
+model Promocion {
+  id             String              @id @default(cuid())
+  nombre         String
+  tipo           TipoPromocion
+  // parámetros (según tipo; los no aplicables quedan null)
+  cantidadMinima Decimal?            @map("cantidad_minima") @db.Decimal(18, 4) // VOLUMEN / NXM
+  cantidadPaga   Decimal?            @map("cantidad_paga") @db.Decimal(18, 4) // NXM: paga M de N
+  porcentaje     Decimal?            @db.Decimal(7, 4) // DESCUENTO / PRONTO_PAGO / VOLUMEN
+  diasProntoPago Int?                @map("dias_pronto_pago")
+  vigenteDesde   DateTime            @map("vigente_desde")
+  vigenteHasta   DateTime            @map("vigente_hasta")
+  activa         Boolean             @default(true)
+  productos      PromocionProducto[]
+  creadoEn       DateTime            @default(now()) @map("creado_en")
+
+  @@map("promocion")
+}
+
+model PromocionProducto {
+  id          String     @id @default(cuid())
+  promocionId String     @map("promocion_id")
+  promocion   Promocion  @relation(fields: [promocionId], references: [id], onDelete: Cascade)
+  productoId  String?    @map("producto_id")
+  producto    Producto?  @relation(fields: [productoId], references: [id])
+  categoriaId String?    @map("categoria_id")
+  categoria   Categoria? @relation(fields: [categoriaId], references: [id])
+
+  @@map("promocion_producto")
+}
+
+// Apartado con anticipo: reserva stock desde el primer abono (decisión confirmada).
+// La reserva usa `version` (bloqueo optimista), coherente con RF-POS-08.
+model Apartado {
+  id            String          @id @default(cuid())
+  numero        String          @unique
+  terceroId     String          @map("tercero_id")
+  tercero       Tercero         @relation(fields: [terceroId], references: [id])
+  bodegaId      String          @map("bodega_id")
+  bodega        Bodega          @relation(fields: [bodegaId], references: [id])
+  estado        EstadoApartado  @default(ABIERTO)
+  total         Decimal         @db.Decimal(18, 2)
+  abonado       Decimal         @default(0) @db.Decimal(18, 2)
+  saldo         Decimal         @db.Decimal(18, 2)
+  venceEn       DateTime?       @map("vence_en")
+  facturaId     String?         @unique @map("factura_id") // al completar el pago
+  factura       Factura?        @relation(fields: [facturaId], references: [id])
+  lineas        ApartadoLinea[]
+  abonos        ApartadoAbono[]
+  version       Int             @default(0)
+  creadoEn      DateTime        @default(now()) @map("creado_en")
+  actualizadoEn DateTime        @updatedAt @map("actualizado_en")
+
+  @@map("apartado")
+}
+
+model ApartadoLinea {
+  id             String   @id @default(cuid())
+  apartadoId     String   @map("apartado_id")
+  apartado       Apartado @relation(fields: [apartadoId], references: [id], onDelete: Cascade)
+  productoId     String   @map("producto_id")
+  producto       Producto @relation(fields: [productoId], references: [id])
+  udmId          String   @map("udm_id")
+  cantidad       Decimal  @db.Decimal(18, 4)
+  cantidadBase   Decimal  @map("cantidad_base") @db.Decimal(18, 4) // reservada del saldo
+  precioUnitario Decimal  @map("precio_unitario") @db.Decimal(18, 2)
+
+  @@map("apartado_linea")
+}
+
+model ApartadoAbono {
+  id          String     @id @default(cuid())
+  apartadoId  String     @map("apartado_id")
+  apartado    Apartado   @relation(fields: [apartadoId], references: [id], onDelete: Cascade)
+  monto       Decimal    @db.Decimal(18, 2)
+  metodo      MetodoPago
+  referencia  String?
+  turnoCajaId String?    @map("turno_caja_id")
+  creadoEn    DateTime   @default(now()) @map("creado_en")
+
+  @@map("apartado_abono")
+}
+
+/// Documento de la base de conocimiento del agente de WhatsApp: una política,
+/// una ficha, un manual. `hash` es la huella de su contenido y permite
+/// reindexar solo lo que cambió en vez de vectorizar el catálogo entero.
+model ConocimientoDocumento {
+  id            String                  @id
+  fuente        String
+  titulo        String
+  hash          String
+  metadata      Json?
+  actualizadoEn DateTime                @default(now()) @map("actualizado_en")
+  fragmentos    ConocimientoFragmento[]
+
+  @@index([fuente])
+  @@map("conocimiento_documento")
+}
+
+/// Fragmento vectorizado. Es la unidad que busca el agente; el documento es la
+/// unidad que entiende el negocio.
+model ConocimientoFragmento {
+  id          String                @id @default(cuid())
+  documentoId String                @map("documento_id")
+  documento   ConocimientoDocumento @relation(fields: [documentoId], references: [id], onDelete: Cascade)
+  ordinal     Int
+  contenido   String
+  embedding   Float[]
+  creadoEn    DateTime              @default(now()) @map("creado_en")
+
+  @@index([documentoId])
+  @@map("conocimiento_fragmento")
+}

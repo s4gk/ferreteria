@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Apache — publicación del ERP en un dominio con HTTPS real.
+#
+# Reemplaza al terminador TLS self-signed (socat en :4100), que solo existía
+# porque no había dominio y el navegador siempre mostraba la advertencia de
+# certificado.
+#
+# Cómo usarlo: ver deploy/README-dominio-https.md (pasos exactos, requieren sudo).
+#
+# Sustituir en todo el archivo:
+#   erp.tudominio.com  → el dominio real
+#   4101               → el puerto del Next de esta instancia
+#                        (demo: 4101 · producción: el WEB_PORT del instalador)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── HTTP: solo redirige a HTTPS (y deja pasar la validación de Let's Encrypt) ──
+<VirtualHost *:80>
+    ServerName erp.tudominio.com
+
+    # certbot escribe aquí el desafío de renovación; debe resolverse ANTES de
+    # la redirección, si no la renovación automática falla en silencio.
+    Alias /.well-known/acme-challenge/ /var/www/html/.well-known/acme-challenge/
+    <Directory "/var/www/html/.well-known/acme-challenge/">
+        Require all granted
+    </Directory>
+
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}$1 [R=301,L]
+</VirtualHost>
+
+# ── HTTPS ─────────────────────────────────────────────────────────────────────
+<VirtualHost *:443>
+    ServerName erp.tudominio.com
+
+    SSLEngine on
+    # certbot --apache rellena estas dos rutas solo. Si se usa el modo webroot,
+    # descomentar y apuntar al dominio real.
+    # SSLCertificateFile    /etc/letsencrypt/live/erp.tudominio.com/fullchain.pem
+    # SSLCertificateKeyFile /etc/letsencrypt/live/erp.tudominio.com/privkey.pem
+
+    # El ERP maneja dinero y datos de clientes: nada de contenido mixto.
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    ProxyPreserveHost On
+    ProxyRequests Off
+
+    # La API NO se publica aparte: el frontend la sirve en el mismo origen
+    # (rewrite /api/* → NestJS en next.config.mjs). Publicar el :4110 directo
+    # expondría Swagger y saltaría el mismo-origen, así que todo entra por Next.
+    ProxyPass        / http://127.0.0.1:4101/
+    ProxyPassReverse / http://127.0.0.1:4101/
+
+    # Sin esto la app cree que la petición llegó por http y, más importante, el
+    # `trust proxy` de la API registraría el proxy en vez del cliente: toda la
+    # auditoría quedaría con la misma IP y el rate limit metería a toda la
+    # tienda en un solo cupo.
+    RequestHeader set X-Forwarded-Proto "https"
+
+    # El POS es de uso continuo; que una subida lenta no corte la venta.
+    ProxyTimeout 120
+
+    ErrorLog  ${APACHE_LOG_DIR}/ferreteria-error.log
+    CustomLog ${APACHE_LOG_DIR}/ferreteria-access.log combined
+</VirtualHost>

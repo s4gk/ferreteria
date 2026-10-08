@@ -1,0 +1,64 @@
+node_modules/
+dist/
+.next/
+out/
+build/
+coverage/
+.turbo/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# prisma
+packages/db/prisma/migrations/dev.db*
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# secrets / certs
+*.pem
+*.p12
+certs/
+
+# Artefactos por instancia generados por scripts/instalar-produccion.sh
+# (contienen secretos y la URL de la base: nunca se versionan)
+.env.*
+!.env.example
+!.env.secretos.example
+ecosystem.*.config.js
+!ecosystem.config.js
+
+# --- añadido al subir a GitHub (2026-10-08) ---
+node_modules/
+**/node_modules/
+.next/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env*.example
+*.pem
+*.key
+*.p12
+*.dump
+*.sql.gz
+*.tar.gz
+backups/
+*.bak
+*.bak-*
+*.bak.*
+*.log
+logs/
+.DS_Store
+.claude/settings.local.json
+deploy/certs/

@@ -1,0 +1,272 @@
+sku;nombre;categoria;udm;codigo_barras;precio;costo;stock;bodega;minimo;iva
+CEM-GRIS-50;Cemento gris 50kg;Construcción;UND;7702001000019;34.900;26.500;0;YOP;40;19
+CEM-BLA-25;Cemento blanco 25kg;Construcción;UND;7702001000026;42.500;32.000;35;YOP;10;19
+ARE-RIO-M3;Arena de río (m³);Construcción;UND;;95.000;70.000;18;YOP;5;19
+TRI-34-M3;Triturado 3/4" (m³);Construcción;UND;;110.000;82.000;14;YOP;5;19
+LAD-TOL-01;Ladrillo tolete común;Construcción;UND;7702001000033;1.250;850;4200;YOP;800;19
+BLO-N4-01;Bloque de concreto N°4;Construcción;UND;7702001000040;2.900;2.100;1600;YOP;400;19
+VAR-38-6M;Varilla corrugada 3/8" x 6m;Construcción;UND;;27.500;21.000;0;YOP;30;19
+VAR-12-6M;Varilla corrugada 1/2" x 6m;Construcción;UND;;48.900;37.500;120;YOP;30;19
+ALA-NEG-18;Alambre negro calibre 18 (kg);Construcción;KG;7702001000057;8.400;6.100;180;YOP;40;19
+PUN-2-KG;Puntilla 2" con cabeza (kg);Construcción;KG;7702001000064;9.200;6.700;95;YOP;25;19
+MAL-ELE-15;Malla electrosoldada 6mm 2.35x6m;Construcción;UND;;168.000;132.000;22;YOP;6;19
+EST-LIS-25;Estuco listo 25kg;Construcción;UND;7702001000071;38.900;29.000;40;YOP;10;19
+IMP-MOR-20;Mortero impermeabilizante 20kg;Construcción;UND;7702001000088;74.500;57.000;26;YOP;8;19
+SIL-TRANS;Silicona transparente;Construcción;UND;;10.530;7.200;0;YOP;30;19
+PVC-12-3M;Tubo PVC presión 1/2" x 3m;Fontanería;UND;;12.500;8.900;0;YOP;40;19
+PVC-SAN-4;Tubo PVC sanitario 4" x 6m;Fontanería;UND;7702002000015;86.000;66.000;48;YOP;12;19
+COD-PVC-12;Codo PVC 1/2" x 90°;Fontanería;UND;;1.800;1.150;0;YOP;150;19
+TEE-PVC-12;Tee PVC 1/2";Fontanería;UND;7702002000022;2.100;1.350;620;YOP;150;19
+UNI-PVC-12;Unión PVC 1/2";Fontanería;UND;7702002000039;1.400;900;780;YOP;150;19
+LLA-PASO-12;Llave de paso 1/2";Fontanería;UND;;16.200;11.800;0;YOP;15;19
+REG-BOLA-12;Registro de bola 1/2";Fontanería;UND;7702002000046;24.900;18.500;64;YOP;12;19
+SOL-PVC-14;Soldadura PVC 1/4 galón;Fontanería;UND;7702002000053;32.500;24.000;38;YOP;10;19
+LIM-PVC-14;Limpiador PVC 1/4 galón;Fontanería;UND;7702002000060;21.900;16.000;33;YOP;10;19
+SIF-LAV-01;Sifón para lavaplatos;Fontanería;UND;7702002000077;18.700;13.500;42;YOP;10;19
+GRI-LAV-01;Grifería lavamanos cromada;Fontanería;UND;7702002000084;89.000;66.000;19;YOP;5;19
+TEF-CIN-01;Cinta teflón 1/2" x 10m;Fontanería;UND;7702002000091;1.600;950;540;YOP;120;19
+MAN-JAR-15;Manguera jardín 1/2" x 15m;Fontanería;UND;7702002000107;54.900;41.000;27;YOP;8;19
+CAB-THHN-12;Cable THHN #12 (rollo 100m);Eléctricos;UND;;159.000;124.000;0;YOP;10;19
+CAB-THHN-14;Cable THHN #14 (rollo 100m);Eléctricos;UND;7702003000012;118.000;92.000;31;YOP;10;19
+INT-SEN;Interruptor sencillo;Eléctricos;UND;;7.900;5.400;0;YOP;60;19
+INT-DOB;Interruptor doble;Eléctricos;UND;7702003000029;11.900;8.300;210;YOP;50;19
+TOM-DOB-PT;Toma doble con polo a tierra;Eléctricos;UND;7702003000036;12.500;8.800;265;YOP;50;19
+BRK-20A;Breaker enchufable 20A;Eléctricos;UND;7702003000043;16.800;12.400;140;YOP;30;19
+TAB-4CIR;Tablero 4 circuitos;Eléctricos;UND;7702003000050;58.000;44.000;24;YOP;6;19
+LED-9W;Bombillo LED 9W luz blanca;Eléctricos;UND;7702003000067;7.500;4.900;380;YOP;80;19
+LED-12W;Bombillo LED 12W luz blanca;Eléctricos;UND;7702003000074;9.900;6.700;295;YOP;60;19
+CIN-AIS-01;Cinta aislante negra 18m;Eléctricos;UND;7702003000081;3.400;2.100;460;YOP;100;19
+CAJ-OCT-01;Caja octogonal PVC;Eléctricos;UND;7702003000098;2.800;1.800;320;YOP;80;19
+CON-12-3M;Tubo conduit PVC 1/2" x 3m;Eléctricos;UND;7702003000104;6.900;4.800;210;YOP;60;19
+REF-LED-50;Reflector LED 50W exteriores;Eléctricos;UND;7702003000111;74.900;56.000;18;YOP;5;19
+EXT-ELE-5M;Extensión eléctrica 5m 3 tomas;Eléctricos;UND;7702003000128;28.500;20.500;46;YOP;12;19
+MART-CARP-16;Martillo carpintero 16oz;Herramientas;UND;;26.900;19.500;0;YOP;12;19
+DES-EST-01;Destornillador de estrella 6";Herramientas;UND;7702004000019;9.800;6.500;120;YOP;25;19
+DES-PAL-01;Destornillador de pala 6";Herramientas;UND;7702004000026;9.300;6.200;115;YOP;25;19
+LLA-MIX-8P;Juego de llaves mixtas 8 piezas;Herramientas;UND;7702004000033;89.900;68.000;16;YOP;4;19
+ALI-UNI-8;Alicate universal 8";Herramientas;UND;7702004000040;32.500;23.800;58;YOP;12;19
+PIN-PRE-10;Pinza de presión 10";Herramientas;UND;7702004000057;38.900;28.500;41;YOP;10;19
+TAL-PERC-12;Taladro percutor 1/2" 700W;Herramientas;UND;;249.000;192.000;0;YOP;3;19
+PUL-45-850;Pulidora 4-1/2" 850W;Herramientas;UND;7702004000064;219.000;168.000;11;YOP;3;19
+DIS-CORTE-7;Disco corte metal 7";Herramientas;UND;;4.320;2.900;0;YOP;60;19
+SEG-ARC-01;Segueta con arco ajustable;Herramientas;UND;7702004000071;24.900;17.800;35;YOP;8;19
+NIV-BUR-24;Nivel de burbuja 24";Herramientas;UND;7702004000088;42.500;31.000;22;YOP;6;19
+FLE-8M;Flexómetro 8m;Herramientas;UND;7702004000095;21.900;15.400;67;YOP;15;19
+ESC-12;Escuadra metálica 12";Herramientas;UND;7702004000101;18.500;13.000;29;YOP;8;19
+LLA-EXP-10;Llave de expansión 10";Herramientas;UND;7702004000118;46.900;34.500;24;YOP;6;19
+CAJ-HER-16;Caja de herramientas 16";Herramientas;UND;7702004000125;68.000;49.500;14;YOP;4;19
+PIN-VIN-BLA-1;Pintura vinilo blanco tipo 1 (galón);Pinturas;UND;;89.900;68.000;0;YOP;8;19
+PIN-VIN-T2-C;Pintura vinilo tipo 2 (caneca 5 gal);Pinturas;UND;7702005000016;329.000;258.000;9;YOP;3;19
+ESM-SIN-14;Esmalte sintético 1/4 galón;Pinturas;UND;7702005000023;28.900;21.000;46;YOP;10;19
+ANT-COR-1;Anticorrosivo gris (galón);Pinturas;UND;7702005000030;76.500;58.000;17;YOP;5;19
+THI-GAL-1;Thinner corriente (galón);Pinturas;UND;7702005000047;34.900;26.000;31;YOP;8;19
+BRO-3;Brocha 3";Pinturas;UND;7702005000054;11.900;8.100;72;YOP;18;19
+ROD-9;Rodillo 9" con felpa;Pinturas;UND;7702005000061;16.500;11.500;58;YOP;15;19
+BAN-ROD-01;Bandeja para rodillo;Pinturas;UND;7702005000078;8.900;5.900;44;YOP;12;19
+LIJA-100;Lija para pared #100 (pliego);Pinturas;UND;7702005000085;1.900;1.150;280;YOP;60;19
+SEL-ACR-1;Sellador acrílico (galón);Pinturas;UND;7702005000092;62.000;47.000;21;YOP;6;19
+TOR-DW-1;Tornillo drywall 1" (caja x1000);Tornillería;CAJA;;58.000;44.000;0;YOP;10;19
+TOR-DW-2;Tornillo drywall 2" (caja x1000);Tornillería;CAJA;7702006000013;79.000;61.000;18;YOP;8;19
+TORN-1/4;Tornillo hexagonal 1/4" (unidad);Tornillería;UND;;108;72;0;YOP;500;19
+CHA-8-100;Chazo plástico #8 (bolsa x100);Tornillería;UND;7702006000020;9.800;6.500;85;YOP;20;19
+AUT-PER-C;Tornillo autoperforante (caja x500);Tornillería;CAJA;7702006000037;52.000;39.500;16;YOP;6;19
+PER-HEX-38;Perno hexagonal 3/8" x 2";Tornillería;UND;7702006000044;1.450;950;640;YOP;150;19
+ARA-PLA-38;Arandela plana 3/8";Tornillería;UND;7702006000051;320;180;1800;YOP;400;19
+GUA-CARNAZA;Guantes de carnaza;Seguridad industrial;UND;;8.775;5.900;0;YOP;30;19
+GUA-NIT-01;Guantes de nitrilo (par);Seguridad industrial;UND;7702007000010;6.900;4.400;96;YOP;25;19
+CAS-SEG-01;Casco de seguridad blanco;Seguridad industrial;UND;7702007000027;28.900;20.500;38;YOP;10;19
+GAF-SEG-01;Gafas de seguridad transparentes;Seguridad industrial;UND;7702007000034;12.500;8.200;74;YOP;20;19
+TAP-N95-10;Tapabocas N95 (caja x10);Seguridad industrial;CAJA;7702007000041;34.900;25.000;29;YOP;8;19
+BOT-SEG-40;Botas de seguridad punta de acero T40;Seguridad industrial;UND;7702007000058;148.000;112.000;12;YOP;4;19
+CEM-GRIS-25;Cemento gris 25kg;Construcción;UND;7702100000001;19.150;14.500;120;YOP;30;19
+CEM-BLA-50;Cemento blanco 50kg;Construcción;UND;7702100000002;79.300;61.000;22;YOP;8;19
+ARE-LAV-M3;Arena lavada (m³);Construcción;UND;7702100000003;104.500;78.000;16;YOP;5;19
+REC-M3;Recebo compactado (m³);Construcción;UND;7702100000004;70.200;52.000;20;YOP;5;19
+GRA-COM-M3;Gravilla común (m³);Construcción;UND;7702100000005;116.150;88.000;12;YOP;4;19
+LAD-FAR-01;Ladrillo farol N°4;Construcción;UND;7702100000006;2.000;1.450;3200;YOP;700;19
+LAD-PRE-01;Ladrillo prensado a la vista;Construcción;UND;7702100000007;2.400;1.750;2400;YOP;600;19
+BLO-N5-01;Bloque de concreto N°5;Construcción;UND;7702100000008;3.600;2.650;1350;YOP;350;19
+ADO-VEH-01;Adoquín vehicular gris;Construcción;UND;7702100000009;2.950;2.200;1800;YOP;400;19
+VAR-14-6M;Varilla corrugada 1/4" x 6m;Construcción;UND;7702100000010;16.650;12.800;160;YOP;40;19
+VAR-58-6M;Varilla corrugada 5/8" x 6m;Construcción;UND;7702100000011;94.700;74.000;70;YOP;20;19
+VAR-34-6M;Varilla corrugada 3/4" x 6m;Construcción;UND;7702100000012;134.600;106.000;40;YOP;12;19
+ALA-QUE-KG;Alambre quemado calibre 18 (kg);Construcción;KG;7702100000013;7.900;5.800;150;YOP;40;19
+ALA-PUA-RO;Alambre de púas (rollo 500m);Construcción;UND;7702100000014;227.850;178.000;18;YOP;5;19
+PUN-1-KG;Puntilla 1" con cabeza (kg);Construcción;KG;7702100000015;9.450;6.900;80;YOP;25;19
+PUN-3-KG;Puntilla 3" con cabeza (kg);Construcción;KG;7702100000016;8.750;6.400;72;YOP;25;19
+PUN-ACE-KG;Puntilla de acero para concreto (kg);Construcción;KG;7702100000017;15.550;11.500;45;YOP;15;19
+MAL-GAL-15;Malla eslabonada galvanizada 1.5m (m);Construcción;MT;7702100000018;19.050;14.200;240;YOP;50;19
+MAL-GAL-20;Malla eslabonada galvanizada 2.0m (m);Construcción;MT;7702100000019;24.750;18.600;180;YOP;40;19
+EST-PLA-25;Estuco plástico 25kg;Construcción;UND;7702100000020;44.900;34.000;34;YOP;10;19
+MOR-PEG-25;Mortero de pega 25kg;Construcción;UND;7702100000021;28.600;21.500;60;YOP;15;19
+PEG-CER-25;Pegante cerámico gris 25kg;Construcción;UND;7702100000022;33.250;24.800;55;YOP;15;19
+BOQ-BLA-2;Boquilla para cerámica blanca 2kg;Construcción;UND;7702100000023;10.650;7.600;90;YOP;25;19
+TEJ-ETE-24;Teja de fibrocemento 2.44m;Construcción;UND;7702100000024;55.900;43.000;46;YOP;12;19
+TEJ-ZIN-24;Teja de zinc ondulada 2.44m;Construcción;UND;7702100000025;50.450;38.500;52;YOP;12;19
+TEJ-PLA-24;Teja plástica traslúcida 2.44m;Construcción;UND;7702100000026;60.700;46.000;28;YOP;8;19
+DRY-ST-12;Lámina de drywall estándar 1/2";Construcción;UND;7702100000027;43.200;32.500;64;YOP;16;19
+DRY-RH-12;Lámina de drywall resistente a humedad 1/2";Construcción;UND;7702100000028;54.100;41.000;38;YOP;10;19
+PVC-34-3M;Tubo PVC presión 3/4" x 3m;Fontanería;UND;7702100000029;17.650;12.800;90;YOP;25;19
+PVC-1-3M;Tubo PVC presión 1" x 3m;Fontanería;UND;7702100000030;25.150;18.500;68;YOP;20;19
+PVC-SAN-2;Tubo PVC sanitario 2" x 6m;Fontanería;UND;7702100000031;50.150;38.000;56;YOP;15;19
+PVC-SAN-3;Tubo PVC sanitario 3" x 6m;Fontanería;UND;7702100000032;68.100;52.000;44;YOP;12;19
+PVC-SAN-6;Tubo PVC sanitario 6" x 6m;Fontanería;UND;7702100000033;163.850;128.000;20;YOP;6;19
+COD-PVC-34;Codo PVC 3/4" x 90°;Fontanería;UND;7702100000034;2.250;1.450;420;YOP;120;19
+COD-PVC-1;Codo PVC 1" x 90°;Fontanería;UND;7702100000035;3.200;2.100;320;YOP;100;19
+COD-SAN-4;Codo sanitario 4" x 90°;Fontanería;UND;7702100000036;12.650;8.900;110;YOP;30;19
+TEE-PVC-34;Tee PVC 3/4";Fontanería;UND;7702100000037;2.700;1.750;380;YOP;100;19
+TEE-SAN-4;Tee sanitaria 4";Fontanería;UND;7702100000038;16.100;11.500;85;YOP;25;19
+UNI-PVC-34;Unión PVC 3/4";Fontanería;UND;7702100000039;1.800;1.150;450;YOP;120;19
+RED-PVC-1;Reducción PVC 1" a 1/2";Fontanería;UND;7702100000040;2.500;1.650;300;YOP;90;19
+ADA-MAC-12;Adaptador macho PVC 1/2";Fontanería;UND;7702100000041;1.500;950;520;YOP;150;19
+ADA-HEM-12;Adaptador hembra PVC 1/2";Fontanería;UND;7702100000042;1.650;1.050;490;YOP;150;19
+LLA-PASO-34;Llave de paso 3/4";Fontanería;UND;7702100000043;21.100;15.400;48;YOP;12;19
+REG-BOLA-34;Registro de bola 3/4";Fontanería;UND;7702100000044;33.100;24.500;40;YOP;10;19
+SOL-PVC-GAL;Soldadura PVC (galón);Fontanería;UND;7702100000045;106.600;82.000;14;YOP;5;19
+SIF-DUC-01;Sifón para ducha cromado;Fontanería;UND;7702100000046;21.800;15.800;36;YOP;10;19
+SIF-BOT-01;Sifón botella para lavamanos;Fontanería;UND;7702100000047;19.750;14.200;42;YOP;12;19
+GRI-COC-01;Grifería de cocina cuello alto;Fontanería;UND;7702100000048;153.400;118.000;16;YOP;5;19
+GRI-DUC-01;Grifería de ducha sencilla;Fontanería;UND;7702100000049;95.050;72.000;22;YOP;6;19
+SAN-TAZ-01;Sanitario de dos piezas blanco;Fontanería;UND;7702100000050;337.700;268.000;12;YOP;4;19
+LAV-CER-01;Lavamanos de sobreponer blanco;Fontanería;UND;7702100000051;168.950;132.000;14;YOP;4;19
+TAN-500L;Tanque de almacenamiento 500L;Fontanería;UND;7702100000052;356.250;285.000;10;YOP;3;19
+FLO-TAN-12;Flotador para tanque 1/2";Fontanería;UND;7702100000053;22.750;16.500;34;YOP;10;19
+MAN-JAR-30;Manguera jardín 1/2" x 30m;Fontanería;UND;7702100000054;102.950;78.000;18;YOP;6;19
+BOM-PER-05;Bomba periférica 0.5HP;Fontanería;UND;7702100000055;337.700;268.000;8;YOP;3;19
+CIN-TEF-20;Cinta teflón 3/4" x 20m;Fontanería;UND;7702100000056;3.000;1.850;380;YOP;100;19
+CAB-THHN-10;Cable THHN #10 (rollo 100m);Eléctricos;UND;7702100000057;251.450;198.000;14;YOP;5;19
+CAB-THHN-8;Cable THHN #8 (rollo 100m);Eléctricos;UND;7702100000058;390.000;312.000;9;YOP;3;19
+CAB-ENC-2X14;Cable encauchetado 2x14 (m);Eléctricos;MT;7702100000059;5.900;4.200;320;YOP;80;19
+CAB-ENC-3X12;Cable encauchetado 3x12 (m);Eléctricos;MT;7702100000060;10.750;7.800;240;YOP;60;19
+INT-TRI;Interruptor triple;Eléctricos;UND;7702100000061;18.200;12.800;130;YOP;35;19
+INT-CON-01;Interruptor conmutable;Eléctricos;UND;7702100000062;15.000;10.500;145;YOP;40;19
+TOM-SEN-PT;Toma sencilla con polo a tierra;Eléctricos;UND;7702100000063;10.650;7.400;240;YOP;60;19
+TOM-GFCI-01;Toma GFCI 15A;Eléctricos;UND;7702100000064;55.850;42.000;26;YOP;8;19
+BRK-15A;Breaker enchufable 15A;Eléctricos;UND;7702100000065;16.050;11.800;160;YOP;40;19
+BRK-30A;Breaker enchufable 30A;Eléctricos;UND;7702100000066;19.150;14.200;120;YOP;30;19
+BRK-2X40;Breaker enchufable 2x40A;Eléctricos;UND;7702100000067;44.900;34.000;45;YOP;12;19
+TAB-8CIR;Tablero 8 circuitos;Eléctricos;UND;7702100000068;102.200;78.000;20;YOP;6;19
+TAB-12CIR;Tablero 12 circuitos;Eléctricos;UND;7702100000069;152.200;118.000;14;YOP;4;19
+LED-18W;Bombillo LED 18W luz blanca;Eléctricos;UND;7702100000070;14.300;9.800;210;YOP;50;19
+LED-PAN-24;Panel LED 24W incrustar;Eléctricos;UND;7702100000071;43.500;32.000;58;YOP;15;19
+LED-TUB-18;Tubo LED 18W 1.2m;Eléctricos;UND;7702100000072;25.550;18.500;92;YOP;25;19
+SOC-POR-01;Portalámparas de porcelana;Eléctricos;UND;7702100000073;4.800;3.200;180;YOP;50;19
+CIN-AIS-BLA;Cinta aislante blanca 18m;Eléctricos;UND;7702100000074;3.500;2.200;260;YOP;80;19
+CAJ-RECT-01;Caja rectangular PVC;Eléctricos;UND;7702100000075;2.750;1.750;340;YOP;90;19
+CON-34-3M;Tubo conduit PVC 3/4" x 3m;Eléctricos;UND;7702100000076;9.650;6.800;160;YOP;40;19
+CUR-CON-12;Curva conduit 1/2";Eléctricos;UND;7702100000077;2.000;1.250;300;YOP;80;19
+REF-LED-100;Reflector LED 100W exteriores;Eléctricos;UND;7702100000078;124.800;96.000;12;YOP;4;19
+SEN-MOV-01;Sensor de movimiento de techo;Eléctricos;UND;7702100000079;50.900;38.000;24;YOP;8;19
+TIM-DIN-01;Timbre inalámbrico;Eléctricos;UND;7702100000080;35.900;26.000;30;YOP;8;19
+MUL-DIG-01;Multímetro digital básico;Eléctricos;UND;7702100000081;64.800;48.000;18;YOP;5;19
+EXT-ELE-10M;Extensión eléctrica 10m 3 tomas;Eléctricos;UND;7702100000082;43.500;32.000;34;YOP;10;19
+MART-CARP-20;Martillo carpintero 20oz;Herramientas;UND;7702100000083;33.800;24.500;42;YOP;10;19
+MART-BOL-2;Martillo de bola 2lb;Herramientas;UND;7702100000084;38.350;28.000;28;YOP;8;19
+MAZ-4LB;Mazo de 4 libras con cabo;Herramientas;UND;7702100000085;51.300;38.000;24;YOP;6;19
+BAR-PAT-36;Barra pata de cabra 36";Herramientas;UND;7702100000086;61.200;46.000;18;YOP;5;19
+DES-JUE-6;Juego de destornilladores 6 piezas;Herramientas;UND;7702100000087;44.150;32.000;36;YOP;10;19
+DES-PRE-01;Destornillador de precisión (set);Herramientas;UND;7702100000088;25.900;18.500;30;YOP;8;19
+LLA-MIX-14P;Juego de llaves mixtas 14 piezas;Herramientas;UND;7702100000089;166.400;128.000;12;YOP;4;19
+LLA-HEX-9P;Juego de llaves hexagonales 9 piezas;Herramientas;UND;7702100000090;36.400;26.000;34;YOP;10;19
+RAT-12-40P;Ratchet 1/2" con copas (40 piezas);Herramientas;UND;7702100000091;215.050;168.000;10;YOP;3;19
+ALI-COR-7;Alicate de corte diagonal 7";Herramientas;UND;7702100000092;36.550;26.500;44;YOP;12;19
+ALI-PUN-6;Alicate de punta larga 6";Herramientas;UND;7702100000093;33.350;24.000;40;YOP;12;19
+PIN-PRE-7;Pinza de presión 7";Herramientas;UND;7702100000094;43.850;32.000;30;YOP;8;19
+TAL-PERC-13;Taladro percutor 13mm 800W;Herramientas;UND;7702100000095;343.050;268.000;8;YOP;3;19
+TAL-INA-12V;Taladro inalámbrico 12V con batería;Herramientas;UND;7702100000096;316.050;245.000;9;YOP;3;19
+PUL-45-1100;Pulidora 4-1/2" 1100W;Herramientas;UND;7702100000097;327.650;258.000;7;YOP;3;19
+SIE-CIR-71;Sierra circular 7-1/4" 1400W;Herramientas;UND;7702100000098;481.250;385.000;5;YOP;2;19
+ROT-SDS-800;Rotomartillo SDS-Plus 800W;Herramientas;UND;7702100000099;585.000;468.000;5;YOP;2;19
+DIS-CORTE-45;Disco corte metal 4-1/2";Herramientas;UND;7702100000100;3.700;2.400;260;YOP;60;19
+DIS-DIA-45;Disco diamantado 4-1/2";Herramientas;UND;7702100000101;17.750;12.500;85;YOP;20;19
+DIS-DES-45;Disco de desbaste 4-1/2";Herramientas;UND;7702100000102;6.200;4.200;140;YOP;35;19
+BRO-CON-JUE;Juego de brocas para concreto 5 piezas;Herramientas;UND;7702100000103;30.800;22.000;40;YOP;12;19
+BRO-MET-JUE;Juego de brocas para metal 13 piezas;Herramientas;UND;7702100000104;46.900;34.000;32;YOP;10;19
+SER-MAN-22;Serrucho para madera 22";Herramientas;UND;7702100000105;39.050;28.500;26;YOP;8;19
+NIV-BUR-48;Nivel de burbuja 48";Herramientas;UND;7702100000106;81.850;62.000;14;YOP;4;19
+NIV-LAS-01;Nivel láser autonivelante;Herramientas;UND;7702100000107;236.800;185.000;7;YOP;3;19
+FLE-5M;Flexómetro 5m;Herramientas;UND;7702100000108;16.550;11.500;95;YOP;25;19
+FLE-30M;Cinta métrica 30m fibra de vidrio;Herramientas;UND;7702100000109;51.300;38.000;18;YOP;5;19
+PAL-CUA-01;Pala cuadrada con cabo;Herramientas;UND;7702100000110;43.500;32.000;30;YOP;8;19
+PAL-RED-01;Pala redonda con cabo;Herramientas;UND;7702100000111;45.550;33.500;28;YOP;8;19
+CAR-BUG-01;Carretilla buggy llanta neumática;Herramientas;UND;7702100000112;215.050;168.000;12;YOP;4;19
+PLA-ALB-01;Palustre de albañil 8";Herramientas;UND;7702100000113;20.600;14.500;48;YOP;12;19
+BOQ-LLA-01;Llana metálica lisa;Herramientas;UND;7702100000114;30.800;22.000;32;YOP;10;19
+PIN-VIN-T1-C;Pintura vinilo tipo 1 (caneca 5 gal);Pinturas;UND;7702100000115;485.100;385.000;8;YOP;3;19
+PIN-VIN-BLA-14;Pintura vinilo blanco (1/4 galón);Pinturas;UND;7702100000116;27.700;19.500;54;YOP;15;19
+PIN-VIN-COL-1;Pintura vinilo color (galón);Pinturas;UND;7702100000117;97.700;74.000;26;YOP;8;19
+ESM-SIN-1;Esmalte sintético (galón);Pinturas;UND;7702100000118;102.200;78.000;22;YOP;6;19
+ESM-AGU-1;Esmalte al agua (galón);Pinturas;UND;7702100000119;110.050;84.000;18;YOP;5;19
+ANT-COR-14;Anticorrosivo gris (1/4 galón);Pinturas;UND;7702100000120;24.850;17.500;46;YOP;12;19
+THI-FIN-1;Thinner fino (galón);Pinturas;UND;7702100000121;43.500;32.000;24;YOP;8;19
+BRO-1;Brocha 1";Pinturas;UND;7702100000122;6.050;3.900;120;YOP;30;19
+BRO-2;Brocha 2";Pinturas;UND;7702100000123;9.300;6.200;95;YOP;25;19
+BRO-4;Brocha 4";Pinturas;UND;7702100000124;17.250;11.800;62;YOP;18;19
+ROD-4;Rodillo 4" con felpa;Pinturas;UND;7702100000125;10.650;7.200;70;YOP;20;19
+ROD-REP-9;Repuesto de rodillo 9";Pinturas;UND;7702100000126;10.200;6.800;88;YOP;25;19
+LIJA-220;Lija para pared #220 (pliego);Pinturas;UND;7702100000127;1.950;1.200;320;YOP;80;19
+LIJA-AGUA-400;Lija al agua #400 (pliego);Pinturas;UND;7702100000128;2.250;1.400;260;YOP;70;19
+CIN-ENM-24;Cinta de enmascarar 24mm;Pinturas;UND;7702100000129;6.400;4.200;180;YOP;45;19
+PLA-PRO-01;Plástico protector para pintar (rollo);Pinturas;UND;7702100000130;13.850;9.500;64;YOP;18;19
+GRA-BLA-1;Graniplast blanco (galón);Pinturas;UND;7702100000131;89.750;68.000;16;YOP;5;19
+IMP-ACR-1;Impermeabilizante acrílico (galón);Pinturas;UND;7702100000132;106.600;82.000;20;YOP;6;19
+TOR-DW-3;Tornillo drywall 3" (caja x1000);Tornillería;CAJA;7702100000133;126.400;98.000;12;YOP;5;19
+TOR-MAD-2;Tornillo para madera 2" (caja x500);Tornillería;CAJA;7702100000134;61.200;46.000;20;YOP;6;19
+TOR-MAD-3;Tornillo para madera 3" (caja x500);Tornillería;CAJA;7702100000135;81.850;62.000;16;YOP;5;19
+TORN-5/16;Tornillo hexagonal 5/16" (unidad);Tornillería;UND;7702100000136;150;88;2200;YOP;500;19
+TORN-1/2;Tornillo hexagonal 1/2" (unidad);Tornillería;UND;7702100000137;300;210;1400;YOP;350;19
+CHA-6-100;Chazo plástico #6 (bolsa x100);Tornillería;UND;7702100000138;8.100;5.400;110;YOP;30;19
+CHA-10-100;Chazo plástico #10 (bolsa x100);Tornillería;UND;7702100000139;13.000;8.900;78;YOP;20;19
+CHA-EXP-38;Chazo de expansión metálico 3/8";Tornillería;UND;7702100000140;2.200;1.450;420;YOP;100;19
+AUT-PER-14;Tornillo autoperforante 1/4" (caja x500);Tornillería;CAJA;7702100000141;76.550;58.000;14;YOP;5;19
+PER-HEX-12;Perno hexagonal 1/2" x 3";Tornillería;UND;7702100000142;3.550;2.400;380;YOP;90;19
+PER-CAR-38;Perno carruaje 3/8" x 3";Tornillería;UND;7702100000143;2.500;1.650;420;YOP;100;19
+TUE-HEX-38;Tuerca hexagonal 3/8";Tornillería;UND;7702100000144;400;260;1600;YOP;400;19
+ARA-PRE-38;Arandela de presión 3/8";Tornillería;UND;7702100000145;350;210;1900;YOP;400;19
+REM-POP-18;Remache pop 1/8" (bolsa x100);Tornillería;UND;7702100000146;10.050;6.800;92;YOP;25;19
+GUA-VAQ-01;Guantes de vaqueta reforzados;Seguridad industrial;UND;7702100000147;17.500;12.500;54;YOP;15;19
+GUA-INGE-01;Guantes de ingeniero antideslizantes;Seguridad industrial;UND;7702100000148;13.900;9.800;68;YOP;20;19
+CAS-SEG-AMA;Casco de seguridad amarillo;Seguridad industrial;UND;7702100000149;28.900;20.500;36;YOP;10;19
+GAF-SEG-OSC;Gafas de seguridad oscuras;Seguridad industrial;UND;7702100000150;12.450;8.200;70;YOP;20;19
+PRO-AUD-01;Protector auditivo tipo copa;Seguridad industrial;UND;7702100000151;30.800;22.000;28;YOP;8;19
+TAP-DES-50;Tapabocas desechable (caja x50);Seguridad industrial;CAJA;7702100000152;17.400;12.000;46;YOP;12;19
+ARN-SEG-01;Arnés de seguridad 4 argollas;Seguridad industrial;UND;7702100000153;236.800;185.000;8;YOP;3;19
+ESL-SEG-18;Eslinga de seguridad 1.8m;Seguridad industrial;UND;7702100000154;127.400;98.000;10;YOP;3;19
+BOT-SEG-42;Botas de seguridad punta de acero T42;Seguridad industrial;UND;7702100000155;147.850;112.000;14;YOP;4;19
+CHA-REF-01;Chaleco reflectivo naranja;Seguridad industrial;UND;7702100000156;21.000;14.500;48;YOP;12;19
+CAN-SEG-40;Candado de seguridad 40mm;Cerrajería;UND;7702100000157;20.600;14.500;62;YOP;18;19
+CAN-SEG-50;Candado de seguridad 50mm;Cerrajería;UND;7702100000158;27.700;19.800;48;YOP;15;19
+CAN-BLI-60;Candado blindado 60mm;Cerrajería;UND;7702100000159;56.700;42.000;24;YOP;8;19
+CER-POM-01;Cerradura de pomo para alcoba;Cerrajería;UND;7702100000160;44.150;32.000;34;YOP;10;19
+CER-MAN-01;Cerradura de manija para baño;Cerrajería;UND;7702100000161;64.800;48.000;26;YOP;8;19
+CER-SEG-01;Cerradura de seguridad para puerta principal;Cerrajería;UND;7702100000162;166.400;128.000;14;YOP;4;19
+PAS-PUE-01;Pasador de puerta cromado;Cerrajería;UND;7702100000163;14.300;9.800;72;YOP;20;19
+BIS-3-01;Bisagra de 3" (par);Cerrajería;UND;7702100000164;9.750;6.500;140;YOP;35;19
+BIS-4-01;Bisagra de 4" (par);Cerrajería;UND;7702100000165;13.600;9.200;105;YOP;30;19
+BRA-PUE-01;Brazo hidráulico para puerta;Cerrajería;UND;7702100000166;153.400;118.000;10;YOP;3;19
+TOP-PUE-01;Tope de puerta de piso;Cerrajería;UND;7702100000167;8.200;5.400;96;YOP;25;19
+MIR-PUE-01;Mirilla para puerta;Cerrajería;UND;7702100000168;18.000;12.500;42;YOP;12;19
+JUE-LLA-01;Duplicado de llave estándar;Cerrajería;UND;7702100000169;3.100;1.800;480;YOP;100;19
+POR-CAN-01;Portacandado reforzado 6";Cerrajería;UND;7702100000170;23.450;16.500;38;YOP;10;19
+SIL-BLA-01;Silicona blanca;Adhesivos y químicos;UND;7702100000171;10.800;7.400;96;YOP;25;19
+SIL-NEG-01;Silicona negra;Adhesivos y químicos;UND;7702100000172;10.800;7.400;88;YOP;25;19
+SIL-EST-01;Pistola para silicona;Adhesivos y químicos;UND;7702100000173;20.600;14.500;44;YOP;12;19
+PEG-AMA-14;Pegante amarillo (1/4 galón);Adhesivos y químicos;UND;7702100000174;26.250;18.500;52;YOP;15;19
+PEG-BLA-14;Pegante blanco para madera (1/4 galón);Adhesivos y químicos;UND;7702100000175;20.450;14.200;58;YOP;15;19
+PEG-EPO-01;Pegante epóxico 2 componentes;Adhesivos y químicos;UND;7702100000176;24.350;16.800;46;YOP;12;19
+PEG-INS-01;Pegante instantáneo 20g;Adhesivos y químicos;UND;7702100000177;9.600;6.200;120;YOP;30;19
+ESP-POL-01;Espuma de poliuretano expandible;Adhesivos y químicos;UND;7702100000178;35.900;26.000;34;YOP;10;19
+ACE-3EN1-01;Aceite lubricante 3 en 1;Adhesivos y químicos;UND;7702100000179;13.150;8.900;78;YOP;20;19
+LUB-PEN-01;Lubricante penetrante en aerosol;Adhesivos y químicos;UND;7702100000180;20.900;14.500;62;YOP;18;19
+PIN-AER-NEG;Pintura en aerosol negro mate;Adhesivos y químicos;UND;7702100000181;17.250;11.800;84;YOP;22;19
+PIN-AER-BLA;Pintura en aerosol blanco brillante;Adhesivos y químicos;UND;7702100000182;17.250;11.800;76;YOP;22;19
+MAC-JAR-01;Machete 20" con cabo;Jardinería y riego;UND;7702100000183;30.800;22.000;36;YOP;10;19
+LIM-MAC-01;Lima para machete 8";Jardinería y riego;UND;7702100000184;12.600;8.500;54;YOP;15;19
+TIJ-POD-01;Tijera de podar manual;Jardinería y riego;UND;7702100000185;38.650;28.000;26;YOP;8;19
+RAS-JAR-01;Rastrillo de jardín metálico;Jardinería y riego;UND;7702100000186;33.100;24.000;24;YOP;8;19
+AZA-JAR-01;Azadón con cabo;Jardinería y riego;UND;7702100000187;43.500;32.000;22;YOP;6;19
+FUM-MAN-5L;Fumigadora manual 5L;Jardinería y riego;UND;7702100000188;82.450;62.000;18;YOP;5;19
+FUM-MAN-20L;Fumigadora de espalda 20L;Jardinería y riego;UND;7702100000189;190.900;148.000;9;YOP;3;19
+ASP-RIE-01;Aspersor de riego giratorio;Jardinería y riego;UND;7702100000190;26.250;18.500;32;YOP;10;19
+PIS-MAN-01;Pistola para manguera con regulador;Jardinería y riego;UND;7702100000191;23.150;16.200;40;YOP;12;19
+ABO-TRI-1K;Abono triple 15 (1kg);Jardinería y riego;KG;7702100000192;11.300;7.800;68;YOP;20;19

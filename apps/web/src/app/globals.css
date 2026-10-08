@@ -1,0 +1,2 @@
+/* Reutiliza el tema premium y las directivas de Tailwind del paquete ui. */
+@import '@ferreteria/ui/styles.css';

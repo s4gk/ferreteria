@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ferreteria
+          POSTGRES_PASSWORD: ferreteria
+          POSTGRES_DB: ferreteria
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ferreteria"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+
+    env:
+      DATABASE_URL: postgresql://ferreteria:ferreteria@localhost:5432/ferreteria?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-secret
+      JWT_REFRESH_SECRET: ci-refresh-secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generar cliente Prisma
+        run: pnpm db:generate
+
+      - name: Validar esquema Prisma
+        run: pnpm --filter @ferreteria/db exec prisma validate
+
+      - name: Aplicar migraciones
+        run: pnpm --filter @ferreteria/db exec prisma migrate deploy
+
+      - name: Build de paquetes
+        run: pnpm --filter @ferreteria/db --filter @ferreteria/shared build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Tests
+        run: pnpm test

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario · ERP Ferretería</title>
+<style>
+  @page { size: letter; margin: 20mm 18mm 18mm; @bottom-center { content: counter(page); font: 9pt Helvetica; color: #71717a; } }
+  @page :first { @bottom-center { content: ""; } }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.55 Helvetica, Arial, sans-serif; color: #18181b; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; letter-spacing: -.5pt; }
+  h2 { font-size: 15pt; margin: 22pt 0 6pt; padding-bottom: 4pt; border-bottom: 2px solid #2563eb; color: #1e3a8a; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; color: #1e40af; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 10pt 0 3pt; color: #3f3f46; page-break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  ul, ol { margin: 4pt 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 2.5pt; }
+  code { font: 9.5pt "Courier New", monospace; background: #f4f4f5; padding: 1pt 3pt; border-radius: 3px; }
+  .portada { text-align: center; padding-top: 55mm; page-break-after: always; }
+  .portada .sub { color: #52525b; font-size: 12pt; margin-top: 6pt; }
+  .portada .meta { margin-top: 30mm; color: #71717a; font-size: 9.5pt; }
+  .marca { display:inline-block; background:#2563eb; color:#fff; font-weight:700; padding:8pt 16pt; border-radius:8px; font-size:14pt; letter-spacing:.5pt; }
+  .aviso { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 7pt 10pt; margin: 8pt 0; font-size: 10pt; }
+  .ojo { background: #fef2f2; border-left: 3px solid #dc2626; padding: 7pt 10pt; margin: 8pt 0; font-size: 10pt; }
+  .tip { background: #eff6ff; border-left: 3px solid #2563eb; padding: 7pt 10pt; margin: 8pt 0; font-size: 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.5pt; page-break-inside: avoid; }
+  th { background: #18181b; color: #fff; text-align: left; padding: 5pt 7pt; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .3pt; }
+  td { padding: 5pt 7pt; border-bottom: 1px solid #e4e4e7; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .ruta { font-weight: 700; color: #1e40af; }
+  .toc { page-break-after: always; }
+  .toc ol { padding-left: 16pt; }
+  .toc li { margin-bottom: 3pt; }
+  .paso { counter-reset: none; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <div class="marca">ERP FERRETERÍA</div>
+  <h1 style="margin-top:14mm">Manual de usuario</h1>
+  <div class="sub">Punto de venta, inventario, compras, cartera,<br>taller y facturación electrónica</div>
+  <div class="meta">
+    Versión 2 · agosto de 2026<br>
+    Este manual describe el sistema tal como funciona hoy.
+  </div>
+</div>
+
+<div class="toc">
+<h2>Contenido</h2>
+<ol>
+  <li>Cómo entrar y qué ve cada quien</li>
+  <li>Puesta en marcha (solo una vez)</li>
+  <li>El día a día en el mostrador</li>
+  <li>Inventario</li>
+  <li>Compras y proveedores</li>
+  <li>Clientes y cartera</li>
+  <li>Taller y garantías</li>
+  <li>Finanzas y conciliación bancaria</li>
+  <li>Reportes</li>
+  <li>Administración y control</li>
+  <li>Facturación electrónica DIAN</li>
+  <li>Cuando algo no deja seguir</li>
+</ol>
+</div>
+
+<h2>1. Cómo entrar y qué ve cada quien</h2>
+<p>Se entra con correo y contraseña. Si tiene activado el segundo factor, el sistema pedirá además el código de seis dígitos de su aplicación de autenticación.</p>
+<p>Lo que cada persona ve <strong>depende de su rol</strong>. El menú no muestra pantallas que la persona no pueda abrir, así que si un compañero ve una opción que usted no tiene, es porque su rol no la incluye — no es un error.</p>
+
+<table>
+<tr><th>Rol</th><th>Para qué es</th><th>Qué puede hacer</th></tr>
+<tr><td>Administrador</td><td>Dueño o gerente</td><td>Todo, incluidos precios, usuarios, cajas y configuración</td></tr>
+<tr><td>Cajero</td><td>Mostrador</td><td>Abrir su caja, vender, cobrar cartera, sangrías, cerrar con arqueo. <strong>No ve costos ni márgenes.</strong></td></tr>
+<tr><td>Vendedor</td><td>Asesor de piso</td><td>Vender, cotizar, consultar clientes y cartera</td></tr>
+<tr><td>Bodeguero</td><td>Bodega</td><td>Productos, traslados, toma física, mermas, compras. No cambia precios</td></tr>
+</table>
+
+<div class="tip">Cada quien administra su propio segundo factor en <span class="ruta">Administración › Seguridad (2FA)</span>, sin importar el rol.</div>
+
+<h2>2. Puesta en marcha (solo una vez)</h2>
+<p>Estos cinco pasos dejan el sistema listo para un negocio nuevo. Se hacen en orden.</p>
+
+<h3>2.1 Datos de la empresa</h3>
+<p><span class="ruta">Administración › Datos de la empresa</span></p>
+<p>Es lo primero. La razón social y el NIT que se escriban aquí son los que salen impresos en cada factura, así que si quedan mal, quedan mal en todos los documentos.</p>
+<ul>
+  <li><strong>Razón social y NIT</strong> (con su dígito de verificación), dirección, teléfono y correo.</li>
+  <li><strong>Logo:</strong> una imagen de menos de 200 KB. Se imprime tanto en la tirilla como en la factura tamaño carta.</li>
+  <li><strong>Redondeo del efectivo:</strong> ajusta el faltante al peso cuando no hay moneda para dar el cambio. Lo normal en Colombia es dejarlo en múltiplos de $50.</li>
+  <li><strong>Báscula:</strong> actívela solo si tiene balanza que imprime etiquetas con el peso dentro del código de barras.</li>
+</ul>
+<div class="aviso">La configuración de la DIAN (proveedor, ambiente y certificados) no se toca desde aquí: se define en el despliegue y sus claves nunca pasan por el navegador.</div>
+
+<h3>2.2 Sedes y bodegas</h3>
+<p><span class="ruta">Inventario › Bodegas</span></p>
+<p>Cada punto de venta o depósito es una bodega. El sistema maneja el inventario por bodega, así que una venta descuenta de la sede donde se hizo.</p>
+
+<h3>2.3 Cajas</h3>
+<p><span class="ruta">Administración › Cajas</span></p>
+<p>Cree una caja por cada terminal de cobro y asígnele su <strong>base de efectivo</strong>. La base la fija administración, no la cajera: es un control interno para que nadie pueda inflar su propio cuadre.</p>
+<p>Desde esta misma pantalla se edita el nombre, la sede y la base, y se dan de baja las cajas que ya no se usan. Dar de baja <strong>no borra</strong> nada: la caja desaparece de la apertura de turno pero conserva todo su historial de turnos y arqueos, y se puede reactivar.</p>
+<div class="aviso">No se puede mover de sede ni dar de baja una caja con un turno abierto, ni dar de baja una caja que algún cajero tenga asignada. El sistema le dirá exactamente quién la tiene.</div>
+
+<h3>2.4 Usuarios</h3>
+<p><span class="ruta">Administración › Usuarios y roles</span></p>
+<p>Al crear un usuario con rol <strong>Cajero</strong> se le indica qué caja abrirá y con cuánta base. A partir de ahí ese cajero solo puede abrir esa caja: en la pantalla de apertura verá un único botón, sin lista de dónde escoger.</p>
+
+<h3>2.5 Cargar el catálogo</h3>
+<p><span class="ruta">Inventario › Productos › Importar catálogo</span></p>
+<p>Nadie teclea tres mil referencias a mano. Exporte su listado a CSV y cárguelo:</p>
+<ol>
+  <li>Descargue la <strong>plantilla</strong> desde la misma pantalla para ver el formato esperado.</li>
+  <li>Pegue el contenido o suba el archivo. La primera línea tiene que ser el encabezado.</li>
+  <li>Pulse <strong>Validar</strong>. El sistema le dice, fila por fila, qué va a crear, qué va a actualizar y qué está mal. <strong>Todavía no ha tocado nada.</strong></li>
+  <li>Corrija lo que haga falta y pulse <strong>Importar</strong>.</li>
+</ol>
+<p>Se reconocen los nombres de columna más usados (por ejemplo <code>precio</code>, <code>precio venta</code> o <code>pvp</code> valen lo mismo) y los números en formato colombiano: <code>18.500</code> se entiende como dieciocho mil quinientos.</p>
+<div class="ojo"><strong>Lo más importante del cargue:</strong> manda el SKU. Si el SKU ya existe, el producto se <em>actualiza</em> en vez de duplicarse, así que puede corregir el archivo y volver a importarlo cuantas veces quiera. Y el <strong>stock inicial solo se aplica a productos nuevos</strong>: si el producto ya existía, esa columna se ignora y el sistema se lo avisa. Es lo que evita que reimportar duplique las existencias. Para corregir cantidades de algo que ya existe están los ajustes y la toma física.</div>
+
+<h3>2.6 Precios</h3>
+<p><span class="ruta">Inventario › Productos › Ajustar precios</span></p>
+<p>Para reajustar en bloque, por ejemplo cuando un proveedor sube lista. Hay dos formas:</p>
+<ul>
+  <li><strong>Subir o bajar el precio actual</strong> un porcentaje. Un valor negativo rebaja.</li>
+  <li><strong>Margen sobre el costo:</strong> el precio nuevo se calcula desde el costo promedio. Este es el que sirve tras una subida del proveedor: el costo ya subió solo con las compras y esto le devuelve el margen.</li>
+</ul>
+<p>Puede filtrar por categoría o por texto, y dejar los precios en múltiplos de $50, $100, $500 o $1.000. <strong>Siempre se ve primero la lista de qué cambia y en cuánto queda</strong>, y se puede bajar a Excel antes de aplicar. Un cambio de precios se siente en la caja el mismo día y no tiene deshacer.</p>
+
+<h2>3. El día a día en el mostrador</h2>
+
+<h3>3.1 Abrir la caja</h3>
+<p><span class="ruta">Cajas › Apertura y cierre</span> — o simplemente entrando a <span class="ruta">Punto de venta</span>.</p>
+<p>Sin turno abierto no se puede vender. La cajera solo confirma su caja: la base viene fijada por administración y no se digita. Una caja no admite dos turnos a la vez, y un cajero no puede tener dos turnos abiertos.</p>
+<p>Con el turno abierto, esta pantalla muestra en todo momento cuánto efectivo debería haber en el cajón, y desde ahí se registra una sangría o se cierra el turno.</p>
+
+<h3>3.2 Vender</h3>
+<p><span class="ruta">Ventas y POS › Punto de venta</span></p>
+<h4>Buscar el producto</h4>
+<ul>
+  <li>Escriba dos letras y aparecen las sugerencias. Busca por nombre, SKU y código de barras, y también por palabras sueltas: <code>mart 16</code> encuentra «Martillo carpintero 16oz».</li>
+  <li>Cada sugerencia muestra el <strong>precio y las existencias de su sede</strong>. Si no hay, sale «Sin stock» en rojo.</li>
+  <li>Con lector de código de barras, escanee y el producto entra solo al carrito. Si tiene báscula configurada, la etiqueta con peso también.</li>
+</ul>
+<h4>Armar el carrito</h4>
+<p>Puede cambiar cantidad, unidad de medida y precio en cada línea. Debajo de la cantidad verá cuántas unidades quedan disponibles.</p>
+<div class="ojo">Si pide más de lo que hay, la línea se marca en rojo, aparece el aviso de cuánto falta y <strong>el botón Cobrar se bloquea</strong>. Se entera al armar el carrito, no con el cliente esperando en el momento de pagar. Ajuste la cantidad, haga un traslado desde otra sede o quite el producto.</div>
+<h4>Productos con lote o número de serie</h4>
+<p>Si el producto maneja lote, el sistema toma por defecto <strong>el que vence primero</strong>; puede elegir otro. Si maneja número de serie, hay que marcar tantas series como unidades vaya a entregar — hasta que no estén todas marcadas, no deja cobrar.</p>
+<h4>Cliente y forma de pago</h4>
+<ul>
+  <li>Sin cliente, la venta sale a consumidor final.</li>
+  <li>Para vender <strong>a crédito</strong> hace falta cliente, y el sistema valida su cupo y que no esté bloqueado.</li>
+  <li>Se admiten efectivo, transferencia, datáfono y cheque, y combinaciones. Con efectivo, al escribir lo que recibe se calcula el cambio.</li>
+  <li>Atajo: <strong>F12</strong> abre el cobro.</li>
+</ul>
+<h4>Después de cobrar</h4>
+<p>Queda la factura con su número y su estado ante la DIAN. Desde ahí se imprime en <strong>tirilla</strong> (80 mm) o en <strong>carta</strong>, y se puede enviar al cliente por WhatsApp o correo con el enlace de verificación de la DIAN.</p>
+
+<h3>3.3 Cotizaciones y pedidos</h3>
+<ul>
+  <li><strong>Cotización:</strong> mismo carrito, sin cobrar y sin descontar inventario, con fecha de vigencia. Después se convierte en venta con un clic.</li>
+  <li><strong>Pedido:</strong> encargo para entregar después; al entregarlo se factura.</li>
+</ul>
+
+<h3>3.4 Devoluciones</h3>
+<p><span class="ruta">Ventas y POS › Devoluciones</span></p>
+<p>Se parte de la factura y se marca qué líneas vuelven. El inventario reingresa al mismo lote del que salió, y en productos con serie se marcan las series concretas que devuelve el cliente (las que ya se devolvieron o están en taller aparecen tachadas). Si el reembolso es en efectivo, sale del turno de caja abierto.</p>
+
+<h3>3.5 Sangrías</h3>
+<p><span class="ruta">Cajas › Sangrías</span>, o el botón <em>Sangría</em> del POS.</p>
+<p>Toda salida de efectivo del cajón —una consignación, un pago de domicilio— tiene que registrarse con su motivo y soporte. Si no se registra, en el arqueo aparece como faltante de la cajera. No se puede sacar más de lo que hay.</p>
+
+<h3>3.6 Cerrar la caja</h3>
+<p>El cierre es un <strong>arqueo ciego</strong>: la cajera cuenta el efectivo e ingresa el total <em>sin ver</em> lo que el sistema esperaba. Solo después aparece el desglose y la diferencia.</p>
+<p>El teórico se calcula así:</p>
+<table>
+<tr><th>Concepto</th><th></th></tr>
+<tr><td>Base de efectivo con que abrió</td><td>+</td></tr>
+<tr><td>Ventas cobradas en efectivo</td><td>+</td></tr>
+<tr><td>Cartera cobrada en efectivo</td><td>+</td></tr>
+<tr><td>Sangrías registradas</td><td>−</td></tr>
+<tr><td>Devoluciones pagadas en efectivo</td><td>−</td></tr>
+</table>
+
+<h2>4. Inventario</h2>
+<h3>4.1 Productos</h3>
+<p>El catálogo muestra por defecto solo los productos <strong>activos</strong>. Los descontinuados se ven marcando «Ver descontinuados». Para descontinuar uno, ábralo y quite la marca «Producto activo».</p>
+<p>Cada producto puede tener varias unidades de medida (unidad, caja, kilo…) con su factor, varios códigos de barras, stock mínimo para las alertas, y las marcas de si maneja lote o número de serie.</p>
+
+<h3>4.2 Existencias y kardex</h3>
+<p>El saldo de cada producto <strong>no se digita nunca</strong>: es la suma de sus movimientos. Al hacer clic en una fila se ve el kardex con el saldo corrido y de dónde salió cada movimiento (una factura, un traslado, un ajuste, una orden de taller).</p>
+
+<h3>4.3 Traslados, toma física y mermas</h3>
+<ul>
+  <li><strong>Traslado:</strong> mueve stock entre sedes en una sola operación; el sistema impide sacar más de lo que hay en el origen.</li>
+  <li><strong>Toma física:</strong> conteo real contra el sistema; al confirmar, la diferencia se postea como ajuste y queda registrada.</li>
+  <li><strong>Merma:</strong> rotura, vencimiento, hurto o deterioro. Sale del inventario con su causal.</li>
+</ul>
+
+<h3>4.4 Lotes y series</h3>
+<p>Para lo que vence (selladores, pinturas, químicos) se usan <strong>lotes</strong> con su fecha de vencimiento; la pantalla avisa de lo vencido y lo por vencer, y la venta despacha por defecto el que vence primero.</p>
+<p>Para lo que se garantiza por unidad (herramienta eléctrica) se usan <strong>números de serie</strong>. Cada serie tiene su historia: en qué factura salió, a qué cliente, si entró a taller y si está disponible, vendida o dada de baja.</p>
+
+<h3>4.5 Alertas de reorden</h3>
+<p>Lista lo que está por debajo del stock mínimo. Es el punto de partida para armar la orden de compra.</p>
+
+<h2>5. Compras y proveedores</h2>
+<ol>
+  <li><strong>Orden de compra</strong> al proveedor con sus líneas y precios.</li>
+  <li><strong>Recepción:</strong> se indica qué llegó de verdad, que puede ser menos que lo pedido. Aquí entra la mercancía al inventario y se recalcula el <strong>costo promedio</strong>.
+    <ul><li>Si el producto maneja lote, la recepción exige el lote (existente o nuevo, con su vencimiento).</li>
+        <li>Si maneja serie, exige un número por unidad, y no admite repetidos.</li></ul>
+  </li>
+  <li><strong>Cuentas por pagar:</strong> lo que se le debe a cada proveedor y cuándo vence.</li>
+  <li><strong>Devolución a proveedor</strong> cuando llega defectuoso o de más.</li>
+</ol>
+
+<h2>6. Clientes y cartera</h2>
+<ul>
+  <li><strong>Terceros:</strong> un mismo registro sirve de cliente y de proveedor. Lleva documento, contacto, cupo de crédito y saldo.</li>
+  <li><strong>Cartera (aging):</strong> lo que debe cada cliente, repartido por antigüedad: corriente, 1-30, 31-60, más de 60.</li>
+  <li><strong>Recibos de caja:</strong> abonos. Se aplican a las facturas más antiguas primero. Si el abono es en efectivo, entra al arqueo del turno abierto.</li>
+  <li><strong>Listas de precios:</strong> precios distintos por perfil de cliente (mayorista, contratista). El POS usa la lista del cliente si la tiene.</li>
+</ul>
+
+<h2>7. Taller y garantías</h2>
+<p><span class="ruta">Servicios técnicos</span></p>
+<ol>
+  <li><strong>Recibir el equipo:</strong> se anota qué trajo el cliente y qué falla reporta. Si tiene número de serie del sistema, la serie queda marcada «en garantía» y no se puede vender mientras esté en el taller.</li>
+  <li><strong>Diagnóstico y reparación:</strong> la orden avanza por estados y el sistema solo ofrece los pasos válidos.</li>
+  <li><strong>Repuestos:</strong> al usarlos <strong>salen del inventario de verdad</strong>. Si se quita un repuesto o se anula la orden, vuelven a la misma bodega. El taller deja de ser un agujero de stock.</li>
+  <li><strong>Mano de obra:</strong> horas por valor hora.</li>
+  <li><strong>Cobrar:</strong> el botón «Cobrar en el POS» arma el carrito con los repuestos a precio de venta y la mano de obra. Los repuestos ya salieron del inventario, así que <strong>no se descuentan dos veces</strong>.</li>
+</ol>
+
+<h2>8. Finanzas y conciliación bancaria</h2>
+<p><span class="ruta">Cajas y finanzas › Conciliación bancaria</span></p>
+<p>Se pega el extracto del banco en CSV y el sistema lo cruza contra los movimientos del ERP. Solo se concilia lo que pasa por banco —transferencias, datáfono y cheques—; el efectivo se controla en el arqueo del turno y mezclarlo produciría diferencias permanentes sin significado.</p>
+<ul>
+  <li>Si carga dos veces el mismo archivo, las filas repetidas se descartan y se le avisa.</li>
+  <li>El sistema propone cruces por monto y fecha. <strong>Solo aplica automáticamente los seguros</strong>; cuando hay varios candidatos por el mismo valor prefiere no adivinar y se lo deja a usted.</li>
+  <li>Se admiten montos distintos (la comisión del datáfono) y se muestra la diferencia.</li>
+</ul>
+
+<h2>9. Reportes</h2>
+<p><span class="ruta">Reportes</span></p>
+<table>
+<tr><th>Reporte</th><th>Responde a</th></tr>
+<tr><td>Ventas</td><td>Cuánto se vendió por día y por método de pago</td></tr>
+<tr><td>Margen y rentabilidad</td><td>Qué deja cada producto de verdad (solo roles con acceso a costos)</td></tr>
+<tr><td>Top productos</td><td>Qué mueve el negocio</td></tr>
+<tr><td>Cartera</td><td>Cuánto le deben y desde cuándo</td></tr>
+</table>
+<p>Todas las tablas tienen botón <strong>Excel</strong>: descargan un archivo que Excel abre directo, con las tildes correctas. Es lo que se le pasa al contador.</p>
+
+<h2>10. Administración y control</h2>
+<h3>10.1 Control de arqueos</h3>
+<p><span class="ruta">Cajas y finanzas › Control de arqueos</span></p>
+<p>Aquí está lo que justifica el arqueo ciego: cuántos cierres cuadraron, cuánto suman los faltantes y los sobrantes, y <strong>el detalle por cajero</strong>. Un faltante suelto es un error de vueltas; el mismo cajero descuadrando todas las semanas es otra conversación. Se puede filtrar solo lo descuadrado y bajarlo a Excel.</p>
+
+<h3>10.2 Auditoría</h3>
+<p>Las operaciones sensibles quedan encadenadas criptográficamente: si alguien altera o borra un registro directamente en la base, la verificación lo detecta. No es un simple listado de eventos.</p>
+
+<h3>10.3 Salud del sistema y respaldos</h3>
+<p>El panel de salud revisa siete puntos, entre ellos que los respaldos existan <strong>y que el último simulacro de restauración haya funcionado</strong>. Un respaldo que nunca se ha probado a restaurar no es un respaldo.</p>
+
+<h2>11. Facturación electrónica DIAN</h2>
+<p>El sistema emite a través de un proveedor tecnológico autorizado. Cada venta genera su documento y queda con su CUFE y su estado.</p>
+<ul>
+  <li><strong>Resoluciones:</strong> rango autorizado y numeración consumida.</li>
+  <li><strong>Modo contingencia:</strong> si el proveedor no responde, la venta <strong>no se pierde</strong>: se registra igual y el documento queda en contingencia para transmitirse cuando el servicio vuelva.</li>
+</ul>
+<div class="aviso">El proveedor concreto (Alegra, Siigo, Factus u otro) se define en el despliegue. El sistema está construido para cambiarlo sin tocar el resto.</div>
+
+<h2>12. Cuando algo no deja seguir</h2>
+<table>
+<tr><th>Lo que ve</th><th>Por qué pasa y qué hacer</th></tr>
+<tr><td>«Sin turno abierto no se puede vender»</td><td>Abra su caja en <span class="ruta">Cajas › Apertura y cierre</span>.</td></tr>
+<tr><td>«Ya tienes un turno abierto»</td><td>Tiene un turno sin cerrar, quizá de otro día. Ciérrelo con su arqueo.</td></tr>
+<tr><td>«Solo puedes abrir la caja que te asignó administración»</td><td>Su usuario tiene una caja fija. Si necesita otra, administración debe reasignarla.</td></tr>
+<tr><td>El botón Cobrar está apagado</td><td>Falta stock en alguna línea o faltan números de serie por marcar. El aviso rojo dice cuál.</td></tr>
+<tr><td>«Stock insuficiente»</td><td>Alguien más vendió esa unidad entre que usted armó el carrito y cobró. Refresque el producto.</td></tr>
+<tr><td>No encuentro un producto en el POS</td><td>Puede estar descontinuado. Búsquelo en <span class="ruta">Inventario › Productos</span> marcando «Ver descontinuados».</td></tr>
+<tr><td>Importé y el stock no cambió</td><td>Es a propósito: el stock inicial solo aplica a productos nuevos. Use ajustes o toma física.</td></tr>
+<tr><td>«No se puede dar de baja: … tiene esta caja asignada»</td><td>Reasigne primero ese cajero en <span class="ruta">Administración › Usuarios</span>.</td></tr>
+<tr><td>La factura sale sin el nombre del negocio</td><td>Falta llenar <span class="ruta">Administración › Datos de la empresa</span>.</td></tr>
+</table>
+
+</body>
+</html>

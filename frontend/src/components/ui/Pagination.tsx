@@ -38,10 +38,10 @@ export function Pagination({
   const to = Math.min(total, page * pageSize);
 
   const navBtn =
-    "flex h-8 min-w-8 items-center justify-center rounded-md border border-border-subtle bg-surface px-2 text-[12px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40";
+    "flex h-8 min-w-8 items-center justify-center rounded-md border border-border-subtle bg-surface px-2 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-[12px] text-text-tertiary">
+    <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-text-tertiary">
       <div className="flex items-center gap-3">
         <span>
           Mostrando <span className="font-semibold text-text-secondary">{from}–{to}</span> de{" "}
@@ -53,7 +53,7 @@ export function Pagination({
             <select
               value={pageSize}
               onChange={(e) => onPageSize(Number(e.target.value))}
-              className="rounded-md border border-border-subtle bg-surface px-1.5 py-1 text-[12px] font-semibold text-text-secondary"
+              className="rounded-md border border-border-subtle bg-surface px-1.5 py-1 text-[13px] font-semibold text-text-secondary"
             >
               {PAGE_SIZES.map((s) => (
                 <option key={s} value={s}>{s}</option>
@@ -77,7 +77,7 @@ export function Pagination({
               <button
                 key={p}
                 onClick={() => onPage(p)}
-                className={`flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-[12px] font-semibold transition-colors ${
+                className={`flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-[13px] font-semibold transition-colors ${
                   p === page
                     ? "border-brand bg-brand text-white"
                     : "border-border-subtle bg-surface text-text-secondary hover:bg-surface-2"

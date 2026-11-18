@@ -92,7 +92,8 @@ export function TopNav() {
     "flex h-10 w-10 items-center justify-center rounded-lg bg-surface-2 text-text-secondary transition-colors hover:bg-border-subtle";
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border-subtle bg-surface px-4 sm:gap-4 sm:px-6">
+    <header className="glass-panel flex h-16 shrink-0 items-center gap-2 border-b border-border-subtle bg-surface px-4 sm:gap-4 sm:px-6 lg:rounded-2xl lg:border">
+
       {/* menú: hamburguesa (abre drawer) en móvil · plegar riel en escritorio */}
       <button
         onClick={isMobile ? openMobile : toggle}
@@ -110,9 +111,9 @@ export function TopNav() {
 
       {/* breadcrumb dinámico — oculto en móvil para ahorrar espacio */}
       <div className="hidden min-w-0 items-center gap-2 sm:flex">
-        <span className="truncate text-[13px] font-medium text-text-tertiary">{crumb.section}</span>
+        <span className="truncate text-[14px] font-medium text-text-tertiary">{crumb.section}</span>
         <Icon name="chevron-right" size={14} className="shrink-0 text-text-tertiary" />
-        <span className="truncate text-[13px] font-semibold text-text-primary">{crumb.label}</span>
+        <span className="truncate text-[14px] font-semibold text-text-primary">{crumb.label}</span>
       </div>
 
       {/* en móvil el título de la sección actual reemplaza al breadcrumb */}
@@ -128,10 +129,10 @@ export function TopNav() {
         className="hidden h-9 w-[260px] items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 text-left transition-colors hover:border-border-default lg:flex xl:w-[340px]"
       >
         <Icon name="search" size={14} className="text-text-tertiary" />
-        <span className="flex-1 text-[13px] text-text-tertiary">
-          Buscar en todo el espacio de trabajo…
+        <span className="flex-1 truncate whitespace-nowrap text-[13px] text-text-tertiary">
+          Buscar pantallas…
         </span>
-        <kbd className="rounded border border-border-subtle bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-text-tertiary">
+        <kbd className="rounded border border-border-subtle bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-text-tertiary">
           ⌘K
         </kbd>
       </button>
@@ -161,11 +162,11 @@ export function TopNav() {
         }
       >
         <div className="flex items-center justify-between px-2.5 pb-1.5 pt-1">
-          <span className="text-[13px] font-bold text-text-primary">Notificaciones</span>
+          <span className="text-[14px] font-bold text-text-primary">Notificaciones</span>
           {unread > 0 && (
             <button
               onClick={markAllRead}
-              className="text-[11px] font-semibold text-brand hover:underline"
+              className="text-[12px] font-semibold text-brand hover:underline"
             >
               Marcar leídas
             </button>
@@ -174,7 +175,7 @@ export function TopNav() {
         {alerts.length === 0 ? (
           <div className="flex flex-col items-center gap-1.5 px-3 py-6 text-center">
             <Icon name="check" size={18} className="text-text-tertiary" />
-            <span className="text-[12px] text-text-tertiary">
+            <span className="text-[13px] text-text-tertiary">
               {canSeeAlerts ? "Sin alertas de inventario" : "Sin notificaciones"}
             </span>
           </div>
@@ -203,13 +204,13 @@ export function TopNav() {
                     />
                   </span>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-[12px] font-semibold text-text-primary">{a.nombre}</span>
-                    <span className="text-[11px] text-text-secondary">
+                    <span className="truncate text-[13px] font-semibold text-text-primary">{a.nombre}</span>
+                    <span className="text-[12px] text-text-secondary">
                       {sinNada
                         ? "Sin existencias"
                         : `Quedan ${a.stockTotal} ${a.udmBase ?? ""} · mínimo ${a.stockMinimo}`}
                     </span>
-                    <span className="text-[11px] text-text-tertiary">
+                    <span className="text-[12px] text-text-tertiary">
                       Faltan {a.faltante} {a.udmBase ?? ""} para el mínimo
                     </span>
                   </div>
@@ -225,7 +226,7 @@ export function TopNav() {
         width={240}
         trigger={
           <div className="flex h-9 items-center gap-2 rounded-full bg-surface-2 px-1 pr-2 transition-colors hover:bg-border-subtle">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-white">
               {avatar}
             </span>
             <Icon name="chevron-down" size={14} className="text-text-secondary" />
@@ -235,20 +236,20 @@ export function TopNav() {
         {({ close }) => (
           <>
             <div className="flex items-center gap-2.5 px-2.5 pb-2 pt-1">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white">
                 {avatar}
               </span>
               <div className="flex min-w-0 flex-col leading-tight">
-                <span className="truncate text-[13px] font-semibold text-text-primary">
+                <span className="truncate text-[14px] font-semibold text-text-primary">
                   {user?.name ?? "Invitado"}
                 </span>
-                <span className="truncate text-[11px] text-text-tertiary">
+                <span className="truncate text-[12px] text-text-tertiary">
                   {user?.email ?? roleLabel}
                 </span>
               </div>
             </div>
             <div className="px-2.5 pb-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
                 <Icon name="shield-check" size={11} /> {roleLabel}
               </span>
             </div>

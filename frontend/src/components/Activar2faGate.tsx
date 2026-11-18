@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { useAuth } from "@/context/AuthProvider";
 
 const FIELD =
-  "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[13px] text-text-primary outline-none focus:border-border-focus";
+  "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[14px] text-text-primary outline-none focus:border-border-focus";
 
 /**
  * Alta obligatoria del segundo factor para cuentas administrativas.
@@ -79,7 +79,7 @@ export function Activar2faGate() {
         </div>
 
         {!setup ? (
-          <p className="mt-6 flex items-center gap-2 text-[13px] text-text-secondary">
+          <p className="mt-6 flex items-center gap-2 text-[14px] text-text-secondary">
             <Icon name="loader" size={15} className="animate-spin" /> Generando tu clave…
           </p>
         ) : (
@@ -93,12 +93,12 @@ export function Activar2faGate() {
                 height={180}
                 className="rounded-lg bg-white p-2"
               />
-              <p className="text-center text-[12px] text-text-secondary">
+              <p className="text-center text-[13px] text-text-secondary">
                 Escanéalo con Google Authenticator, Authy o similar.
               </p>
               <div className="w-full text-center">
-                <p className="text-[11px] text-text-tertiary">O escribe esta clave a mano:</p>
-                <code className="mt-1 block break-all rounded-lg bg-surface px-2 py-1.5 text-[12px] font-semibold tracking-wider text-text-primary">
+                <p className="text-[12px] text-text-tertiary">O escribe esta clave a mano:</p>
+                <code className="mt-1 block break-all rounded-lg bg-surface px-2 py-1.5 text-[13px] font-semibold tracking-wider text-text-primary">
                   {setup.secret}
                 </code>
               </div>
@@ -124,7 +124,7 @@ export function Activar2faGate() {
               <button
                 type="submit"
                 disabled={cargando || codigo.length !== 6}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
               >
                 {cargando && <Icon name="loader" size={15} className="animate-spin" />}
                 Activar y continuar

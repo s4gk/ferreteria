@@ -49,13 +49,13 @@ export function DataTable<T>({
   });
 
   if (!data.length) {
-    return <p className="py-8 text-center text-[12px] text-text-tertiary">{vacio}</p>;
+    return <p className="py-8 text-center text-[13px] text-text-tertiary">{vacio}</p>;
   }
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border-subtle">
-      <table className="w-full text-[13px]">
-        <thead className="bg-canvas text-[11px] uppercase tracking-wide text-text-tertiary">
+      <table className="w-full text-[14px]">
+        <thead className="bg-canvas text-[12px] uppercase tracking-wide text-text-tertiary">
           {tabla.getHeaderGroups().map((grupo) => (
             <tr key={grupo.id}>
               {grupo.headers.map((h) => {

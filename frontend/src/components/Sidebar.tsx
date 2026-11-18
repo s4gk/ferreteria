@@ -10,7 +10,7 @@ import { useSidebar } from "@/context/SidebarProvider";
 import { can, initials } from "@/lib/auth";
 
 function rowClass(active: boolean, collapsed: boolean) {
-  return `group relative flex w-full items-center rounded-md text-left text-[13px] transition-colors ${
+  return `group relative flex w-full items-center rounded-md text-left text-[14px] transition-colors ${
     collapsed ? "justify-center px-0 py-2" : "gap-2.5 px-2.5 py-2"
   } ${
     active
@@ -42,11 +42,11 @@ function RowContent({
       {!collapsed &&
         item.badge &&
         (item.badgeKind === "ai" ? (
-          <span className="ai-gradient rounded-full px-1.5 py-px text-[9px] font-bold text-white">
+          <span className="ai-gradient rounded-full px-1.5 py-px text-[10px] font-bold text-white">
             {item.badge}
           </span>
         ) : (
-          <span className="rounded-full bg-sidebar-hover px-1.5 py-px text-[10px] font-semibold text-text-secondary">
+          <span className="rounded-full bg-sidebar-hover px-1.5 py-px text-[11px] font-semibold text-text-secondary">
             {item.badge}
           </span>
         ))}
@@ -172,7 +172,7 @@ function NavSectionGroup({
       <button
         onClick={alternar}
         aria-expanded={open}
-        className="flex items-center gap-1 px-2.5 pb-1.5 pt-1 text-[10px] font-semibold tracking-wider text-text-sidebar-muted transition-colors hover:text-text-sidebar"
+        className="flex items-center gap-1 px-2.5 pb-1.5 pt-1 text-[11px] font-semibold tracking-wider text-text-sidebar-muted transition-colors hover:text-text-sidebar"
       >
         <Icon
           name="chevron-down"
@@ -227,7 +227,7 @@ export function Sidebar() {
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen flex-col overflow-hidden border-r border-border-subtle bg-sidebar transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:translate-x-0 lg:shrink-0 lg:transition-[width] ${
+        className={`fixed inset-y-0 left-0 z-50 glass-panel flex h-screen flex-col overflow-hidden border-r border-border-subtle bg-surface-solid backdrop-blur-2xl backdrop-saturate-150 lg:h-full lg:rounded-2xl lg:border lg:bg-sidebar transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:translate-x-0 lg:shrink-0 lg:transition-[width] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${railMode ? "w-[68px]" : "w-[260px]"}`}
       >
@@ -243,7 +243,7 @@ export function Sidebar() {
           {!railMode && (
             <div className="flex flex-col leading-tight">
               <span className="text-[15px] font-bold tracking-tight text-text-primary">Ferretería</span>
-              <span className="text-[10px] font-medium text-text-sidebar-muted">
+              <span className="text-[11px] font-medium text-text-sidebar-muted">
                 ERP · Multi-bodega
               </span>
             </div>
@@ -305,10 +305,10 @@ export function Sidebar() {
                     {user ? initials(user.name) : "··"}
                   </span>
                   <div className="flex min-w-0 flex-col text-left leading-tight">
-                    <span className="truncate text-[13px] font-semibold text-text-primary">
+                    <span className="truncate text-[14px] font-semibold text-text-primary">
                       {user?.name ?? "Invitado"}
                     </span>
-                    <span className="truncate text-[11px] text-text-sidebar-muted">{roleLabel}</span>
+                    <span className="truncate text-[12px] text-text-sidebar-muted">{roleLabel}</span>
                   </div>
                 </div>
                 <button

@@ -12,7 +12,7 @@ const tones: Record<Tone, string> = {
 /** Pastilla de estado/etiqueta reutilizable. */
 export function Badge({ label, tone = "default" }: { label: string; tone?: Tone }) {
   return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`}>
+    <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${tones[tone]}`}>
       {label}
     </span>
   );

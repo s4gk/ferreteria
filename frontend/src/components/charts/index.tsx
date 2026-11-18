@@ -82,7 +82,7 @@ function corto(n: number): string {
 /** Recuadro del tooltip. Comparte tipografía con el resto de la app. */
 function Caja({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[12px] shadow-lg">
+    <div className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] shadow-lg">
       {children}
     </div>
   );
@@ -111,7 +111,7 @@ export function VentasPorDia({ datos, promedio, alto = 240 }: { datos: PuntoVent
       {/* Con dos series la leyenda es obligatoria: la identidad no puede
           depender solo del color. */}
       {hayComparacion && (
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
           <li className="flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full" style={{ background: tok.serie[0] }} />
             <span className="font-medium text-text-secondary">Este período</span>
@@ -247,7 +247,7 @@ export function RepartoPagos({ datos }: { datos: Porcion[] }) {
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
         {datos.map((d, i) => (
-          <li key={d.nombre} className="flex items-center gap-1.5 text-[12px]">
+          <li key={d.nombre} className="flex items-center gap-1.5 text-[13px]">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
               style={{ background: tok.serie[i % tok.serie.length] }}

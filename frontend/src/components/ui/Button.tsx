@@ -7,8 +7,8 @@ const base =
   "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const sizes: Record<Size, string> = {
-  sm: "px-3 py-1.5 text-[12px]",
-  md: "px-3.5 py-2 text-[13px]",
+  sm: "px-3 py-1.5 text-[13px]",
+  md: "px-3.5 py-2 text-[14px]",
 };
 
 const variants: Record<Variant, string> = {

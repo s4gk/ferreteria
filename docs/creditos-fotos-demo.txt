@@ -1,0 +1,328 @@
+Créditos de las fotos de producto del entorno DEMO
+Fuente: Wikimedia Commons. Cada foto conserva la licencia de su autor (ver enlace).
+Se subieron con POST /inventario/productos/:id/imagen y viven en IMAGENES_DIR (no en la base).
+
+File:Гровера.png — Андрей Перцев — CC0
+  https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B0.png
+File:Дверной глазок. Фото А. Щекинова.jpg — Schekinov Alexey Victorovich — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:%D0%94%D0%B2%D0%B5%D1%80%D0%BD%D0%BE%D0%B9_%D0%B3%D0%BB%D0%B0%D0%B7%D0%BE%D0%BA._%D0%A4%D0%BE%D1%82%D0%BE_%D0%90._%D0%A9%D0%B5%D0%BA%D0%B8%D0%BD%D0%BE%D0%B2%D0%B0.jpg
+File:-2019-11-06 Jewson grab-bag of building sand, Trimingham.JPG — 
+
+
+
+Kolforn (Kolforn)
+I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:-2019-11-06_Jewson_grab-bag_of_building_sand,_Trimingham.JPG
+File:001- PINTURAS TITANLUX - ESMALTE BRILLANTE.jpg — RAQUIJO — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:001-_PINTURAS_TITANLUX_-_ESMALTE_BRILLANTE.jpg
+File:1 and a half inch pvc pipe used.JPG — MauryMartinez — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:1_and_a_half_inch_pvc_pipe_used.JPG
+File:2-part epoxy adhesive in cartridge.jpg — Cjp24 — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:2-part_epoxy_adhesive_in_cartridge.jpg
+File:2017 Cyfrowy miernik uniwersalny.jpg — Jacek Halicki — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2017_Cyfrowy_miernik_uniwersalny.jpg
+File:2023 Kombinerki (1).jpg — Jacek Halicki — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2023_Kombinerki_(1).jpg
+File:2023 Okulary ochronne (1).jpg — Jacek Halicki — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2023_Okulary_ochronne_(1).jpg
+File:2g ACE All-Purpose Super Glue tube.png — JayCubby — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:2g_ACE_All-Purpose_Super_Glue_tube.png
+File:A Roll of Masking Tape (32410678777).jpg — HireAHelper — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:A_Roll_of_Masking_Tape_(32410678777).jpg
+File:A bunch of rebar up close.jpg — W.carter — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:A_bunch_of_rebar_up_close.jpg
+File:A surgical mask (2017).jpg — AlexChirkin — CC0
+  https://commons.wikimedia.org/wiki/File:A_surgical_mask_(2017).jpg
+File:Abandoned electric water pump-IMG 1056.jpg — Bijay Chaurasia — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Abandoned_electric_water_pump-IMG_1056.jpg
+File:Ancor bolt for concrete.JPG — Dmitry G — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Ancor_bolt_for_concrete.JPG
+File:Angle Grinder - unbranded.jpg — National Institute for Occupational Safety and Health — Public domain
+  https://commons.wikimedia.org/wiki/File:Angle_Grinder_-_unbranded.jpg
+File:Avbiter.jpg — Sobratthammer — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Avbiter.jpg
+File:Barbed Wire Roll.jpg — Logan King — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Barbed_Wire_Roll.jpg
+File:Biodegradable Paint Brushes in a Cape Town Builders Warehouse.jpg — Husskeyy — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Biodegradable_Paint_Brushes_in_a_Cape_Town_Builders_Warehouse.jpg
+File:Black screwdriver.png — 多多123 — CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Black_screwdriver.png
+File:Blindnieten.JPG — User Jcmaco on en.wikipedia — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Blindnieten.JPG
+File:Bolt lock.jpg — Dave&amp;Lynne Slater from Cumbria, United kingdom — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Bolt_lock.jpg
+File:Bosh GBH 4 DFE (Olav).jpg — Olav Surawski — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Bosh_GBH_4_DFE_(Olav).jpg
+File:Brass-Ball-Valve MF Butterfly 12592-360x480 (4999932531).jpg — Emilian Robert Vicol from Com. Balanesti, Romania — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Brass-Ball-Valve_MF_Butterfly_12592-360x480_(4999932531).jpg
+File:CG Shower head (Preview ver).jpg — Greg L — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:CG_Shower_head_(Preview_ver).jpg
+File:Ca 1970s abrasive file marked I R S and Smergel.jpg — R. Henrik Nilsson — CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Ca_1970s_abrasive_file_marked_I_R_S_and_Smergel.jpg
+File:Cadenassière.jpg — Unknown authorUnknown author
+
+Restoration by Bachelot Pierre J-P — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Cadenassi%C3%A8re.jpg
+File:Carriage bolts.jpg — Forgeage_à_froid-pièces.JPG: Nerijp
+derivative work: Wizard191 (talk) — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Carriage_bolts.jpg
+File:Caterpillar Outline steel toe work boots.jpg — Best For My Feet — CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:Caterpillar_Outline_steel_toe_work_boots.jpg
+File:Ceramic-Porcelain Tile-Drill-Bits 122737-480x360 (4904403833).jpg — Emilian Robert Vicol from Com. Balanesti, Romania — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Ceramic-Porcelain_Tile-Drill-Bits_122737-480x360_(4904403833).jpg
+File:Chain link fence 002.jpg — Kar-tel tel örgü sanayii — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Chain_link_fence_002.jpg
+File:Chrome Vanadium Adjustable Wrench.jpg — User: MrX — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Chrome_Vanadium_Adjustable_Wrench.jpg
+File:Circuit breaker 2 pole on DIN rail.JPG — Kae — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Circuit_breaker_2_pole_on_DIN_rail.JPG
+File:Circular Saw - unbranded.jpg — National Institute for Occupational Safety and Health — Public domain
+  https://commons.wikimedia.org/wiki/File:Circular_Saw_-_unbranded.jpg
+File:Claw-hammer.jpg — Evan-Amos — Public domain
+  https://commons.wikimedia.org/wiki/File:Claw-hammer.jpg
+File:Concrete-block,japan.JPG — katorisi — CC BY 2.5
+  https://commons.wikimedia.org/wiki/File:Concrete-block,japan.JPG
+File:Construction laser.jpg — Jensens — Public domain
+  https://commons.wikimedia.org/wiki/File:Construction_laser.jpg
+File:Copped Hall kitchen walled garden, greenhouse ventilation mechanism, Essex, England 2.jpg — Acabashi — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Copped_Hall_kitchen_walled_garden,_greenhouse_ventilation_mechanism,_Essex,_England_2.jpg
+File:Cordless electric (screw) drill.jpg — Fructibus — CC0
+  https://commons.wikimedia.org/wiki/File:Cordless_electric_(screw)_drill.jpg
+File:Corrugated iron 03 diff 8k (Charlotte Baglioni via Poly Haven).jpg — Charlotte Baglioni — CC0
+  https://commons.wikimedia.org/wiki/File:Corrugated_iron_03_diff_8k_(Charlotte_Baglioni_via_Poly_Haven).jpg
+File:Crowbar without haft.jpg — Juha Kämäräinen — Public domain
+  https://commons.wikimedia.org/wiki/File:Crowbar_without_haft.jpg
+File:DAP (Diammonium Phosphate) Granules (3).jpg — Suyash Dwivedi — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:DAP_(Diammonium_Phosphate)_Granules_(3).jpg
+File:Disposable nitrile glove.jpg —  — Public domain
+  https://commons.wikimedia.org/wiki/File:Disposable_nitrile_glove.jpg
+File:Door Knob with Lock USA.jpg — No machine-readable author provided. Stilfehler assumed (based on copyright claims). — Public domain
+  https://commons.wikimedia.org/wiki/File:Door_Knob_with_Lock_USA.jpg
+File:Door knob.jpg — rrafson — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Door_knob.jpg
+File:Dorma door closer (TU Berlin).jpg — MB-one — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Dorma_door_closer_(TU_Berlin).jpg
+File:Drill set 1.jpg — Emrys2 — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Drill_set_1.jpg
+File:Drywall-screws-v1 (1).png — Nathan Eady — Public domain
+  https://commons.wikimedia.org/wiki/File:Drywall-screws-v1_(1).png
+File:Drywall.jpg — Amaxson at English Wikipedia — Public domain
+  https://commons.wikimedia.org/wiki/File:Drywall.jpg
+File:Durastop firestop mortar bag.jpg — Achim Hering — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Durastop_firestop_mortar_bag.jpg
+File:Ear muff white bg.jpg — 
+
+
+
+
+
+	
+		
+		fir0002  flagstaffotos [at] gmail.com
+		Canon 20D + Canon 70-200mm f/2.8 L
+
+		
+                    
+        — GFDL 1.2
+  https://commons.wikimedia.org/wiki/File:Ear_muff_white_bg.jpg
+File:Edge-Sealer, in a 14 oz aerosol can (15331832695).jpg — Hardcast from Wylie, TX, United States — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Edge-Sealer,_in_a_14_oz_aerosol_can_(15331832695).jpg
+File:Electrical-tape black.jpg — Jonas Bergsten — Public domain
+  https://commons.wikimedia.org/wiki/File:Electrical-tape_black.jpg
+File:Fallen bricks.jpg — Tomascastelazo — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Fallen_bricks.jpg
+File:Firefly perched on a Plastic.jpg — Ide8sion — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Firefly_perched_on_a_Plastic.jpg
+File:Fluo-45W LED-17W.jpg — Mcapdevila — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Fluo-45W_LED-17W.jpg
+File:GI welded mesh 100mm 6mm (5).jpg — YKMGROUP — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:GI_welded_mesh_100mm_6mm_(5).jpg
+File:Garden hose.jpg — Nandhp — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Garden_hose.jpg
+File:Glue gun for cartridge.jpg — Cjp24 — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Glue_gun_for_cartridge.jpg
+File:Gravel stones.jpg — Confidence24 — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Gravel_stones.jpg
+File:Gravel texture at High Easter Essex.jpg — Acabashi — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Gravel_texture_at_High_Easter_Essex.jpg
+File:Groß und klein 003 2022 07 15.jpg — Friedrich Haag — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Gro%C3%9F_und_klein_003_2022_07_15.jpg
+File:Grohe kitchen faucet veris 1.jpg — Flickr user "highfithome" — CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Grohe_kitchen_faucet_veris_1.jpg
+File:Grout on lights.jpg — Chad Randl — Public domain
+  https://commons.wikimedia.org/wiki/File:Grout_on_lights.jpg
+File:HH-66 Vinyl Cement.jpg — CG 2725 — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:HH-66_Vinyl_Cement.jpg
+File:HK Sai Wan 69 Pokfulam Road 錦明閣 King Ming Mansion Trap plumbing July-2011.jpg — Wu Samkors — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:HK_Sai_Wan_69_Pokfulam_Road_%E9%8C%A6%E6%98%8E%E9%96%A3_King_Ming_Mansion_Trap_plumbing_July-2011.jpg
+File:HK residential building Qusun wireless door bell August 2021 SS2.jpg — Wendaoz Saimu — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:HK_residential_building_Qusun_wireless_door_bell_August_2021_SS2.jpg
+File:Hacksaw with grey handle.jpg — Luke Milburn — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Hacksaw_with_grey_handle.jpg
+File:Hair Dryer Electric Plug with GFCI (33349600028).jpg — Tony Webster from Minneapolis, Minnesota, United States — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Hair_Dryer_Electric_Plug_with_GFCI_(33349600028).jpg
+File:Hammer Drill - unbranded.jpg — National Institute for Occupational Safety and Health — Public domain
+  https://commons.wikimedia.org/wiki/File:Hammer_Drill_-_unbranded.jpg
+File:Hammer ball peen (12640076755).jpg — Connie Posites — CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Hammer_ball_peen_(12640076755).jpg
+File:Hex-head-self-drilling-screw-1614969 340.png — Zheer16 @ Pixabay — CC0
+  https://commons.wikimedia.org/wiki/File:Hex-head-self-drilling-screw-1614969_340.png
+File:Hoe 2 (PSF).png — Pearson Scott Foresman — Public domain
+  https://commons.wikimedia.org/wiki/File:Hoe_2_(PSF).png
+File:Irrigation sprinkler, New Zealand.jpg — Michal Klajban — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Irrigation_sprinkler,_New_Zealand.jpg
+File:Jeweler's-screwdriver-set-bright.jpg — edited by Iainf 22:19, 29 July 2006 (UTC) — Public domain
+  https://commons.wikimedia.org/wiki/File:Jeweler%27s-screwdriver-set-bright.jpg
+File:Key Duplication Machine Code Cutter.jpg — Visualeagle — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Key_Duplication_Machine_Code_Cutter.jpg
+File:Kielnia 001.JPG — Mielon — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Kielnia_001.JPG
+File:Knapsack sprayer.jpg — Safapalanadan94 — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Knapsack_sprayer.jpg
+File:LED-E27-Light-Bulb-1134-cropped.jpg — User:Loadmaster, User:Bech — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:LED-E27-Light-Bulb-1134-cropped.jpg
+File:LED floodlights.jpg — Santeri Viinamäki — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:LED_floodlights.jpg
+File:Late 1900s zinc plated M12 8 G hex head machine bolt and nut by ESKA GmbH Automotive Germany view 1.jpg — R. Henrik Nilsson — CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Late_1900s_zinc_plated_M12_8_G_hex_head_machine_bolt_and_nut_by_ESKA_GmbH_Automotive_Germany_view_1.jpg
+File:Leather work gloves wear progress 2020-09-18 10-42-37 487.jpg — el cajon yacht club — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Leather_work_gloves_wear_progress_2020-09-18_10-42-37_487.jpg
+File:Locking pliers.jpg —  — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Locking_pliers.jpg
+File:Long-nosePliers.jpg — Raysonho @ Open Grid Scheduler / Grid Engine — CC0
+  https://commons.wikimedia.org/wiki/File:Long-nosePliers.jpg
+File:Lufkin Universal 50 ft tape measure.jpg — Junkyardsparkle — CC0
+  https://commons.wikimedia.org/wiki/File:Lufkin_Universal_50_ft_tape_measure.jpg
+File:Machete knife blade.jpg —  — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Machete_knife_blade.jpg
+File:Masons trowel.jpg — Mike Lupinacci — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Masons_trowel.jpg
+File:Measuring-tape.jpg — Evan-Amos — Public domain
+  https://commons.wikimedia.org/wiki/File:Measuring-tape.jpg
+File:Meba Aluminum Weatherproof Electrical Device Box 01.png — MebaMCB China — CC0
+  https://commons.wikimedia.org/wiki/File:Meba_Aluminum_Weatherproof_Electrical_Device_Box_01.png
+File:Mechanic's tool set with three socket wrenches and a variety of sockets from Blackhawk (cropped).jpg — J.C. Fields (Talk) (Uploads) — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Mechanic%27s_tool_set_with_three_socket_wrenches_and_a_variety_of_sockets_from_Blackhawk_(cropped).jpg
+File:Melnor Garden Hose Water Nozzle 5 LR.jpg — PumpkinSky — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Melnor_Garden_Hose_Water_Nozzle_5_LR.jpg
+File:Mid-1960s wooden main distribution board fuses.jpg — Phiarc — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Mid-1960s_wooden_main_distribution_board_fuses.jpg
+File:N95mask.jpg — Hanabishi — CC0
+  https://commons.wikimedia.org/wiki/File:N95mask.jpg
+File:Nails.jpg — Walter J. Pilsak — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Nails.jpg
+File:Nails Flat Head Steel Industry 4607200 Edited 2020 (49931938461).jpg — Tool Dude8mm — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Nails_Flat_Head_Steel_Industry_4607200_Edited_2020_(49931938461).jpg
+File:Optical fibre cable reel Finland.jpg — Antti Leppänen — CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Optical_fibre_cable_reel_Finland.jpg
+File:PIR Motion Sensor-Sensinova (SN-PR11).png — Versatile Techno — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:PIR_Motion_Sensor-Sensinova_(SN-PR11).png
+File:PTFE-Band.jpg — Dr. Reiner Düren aka (RedPiranha) — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:PTFE-Band.jpg
+File:PVC-U Druckrohr Transparent .jpg — GWT Technik — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:PVC-U_Druckrohr_Transparent_.jpg
+File:Padlock klódka ubt.JPG — Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com] — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Padlock_kl%C3%B3dka_ubt.JPG
+File:Paint Tray (7052031477).jpg — Chris RubberDragon — CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Paint_Tray_(7052031477).jpg
+File:Paint bucket and brush.jpg — Ionenlaser — CC0
+  https://commons.wikimedia.org/wiki/File:Paint_bucket_and_brush.jpg
+File:Paint roller 2.jpg — Maggie — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Paint_roller_2.jpg
+File:Paving stones concrete s-shape 2025-03-11.jpg — Goodidea — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Paving_stones_concrete_s-shape_2025-03-11.jpg
+File:Pile of Sand for Building in Anambra State.jpg — Johnnybam — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Pile_of_Sand_for_Building_in_Anambra_State.jpg
+File:Pily rozne 01.jpg — Mnemosine — Public domain
+  https://commons.wikimedia.org/wiki/File:Pily_rozne_01.jpg
+File:Plain washer1.jpg — Tiesse — Public domain
+  https://commons.wikimedia.org/wiki/File:Plain_washer1.jpg
+File:Plastic-Dowel Screw 123026-480x360 (5000494090).jpg — Emilian Robert Vicol from Com. Balanesti, Romania — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Plastic-Dowel_Screw_123026-480x360_(5000494090).jpg
+File:Portland cement CEM I 42,5 R (bag).jpg — Krugerr — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Portland_cement_CEM_I_42,5_R_(bag).jpg
+File:Power cables.jpg — Pawarbhushan — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Power_cables.jpg
+File:Power strips with extension cord.jpg — Dmitry Makeev — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Power_strips_with_extension_cord.jpg
+File:Precision Screwdriver Set 1.jpg — oomlout — CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Precision_Screwdriver_Set_1.jpg
+File:Premier Inn bathroom toilet, Horsham, West Sussex.jpg — Acabashi — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Premier_Inn_bathroom_toilet,_Horsham,_West_Sussex.jpg
+File:Raccords PVC.jpg — Rieul Techer — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Raccords_PVC.jpg
+File:Rake.jpg — Unknown authorUnknown author — Public domain
+  https://commons.wikimedia.org/wiki/File:Rake.jpg
+File:Rocker light switch.jpg — DemonDays64 — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Rocker_light_switch.jpg
+File:Rubber door stop in action.jpg — Strait at English Wikipedia — Public domain
+  https://commons.wikimedia.org/wiki/File:Rubber_door_stop_in_action.jpg
+File:Safety Harness.jpg — SafetyEdition — CC0
+  https://commons.wikimedia.org/wiki/File:Safety_Harness.jpg
+File:Schleifpapier verschiedene Sorten.jpg — Simon Eugster – Simon / ?! 12:43, 14 May 2008 (UTC) — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Schleifpapier_verschiedene_Sorten.jpg
+File:Screw Head - Hex External with round base.jpg — Raimond Spekking — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Screw_Head_-_Hex_External_with_round_base.jpg
+File:Screw for wood.JPG — Haragayato — CC BY-SA 2.5
+  https://commons.wikimedia.org/wiki/File:Screw_for_wood.JPG
+File:Secateur ouvert.jpg — KoS — Public domain
+  https://commons.wikimedia.org/wiki/File:Secateur_ouvert.jpg
+File:Set of eight hex allen keys on ring on table.jpg — Leon Brooks — Public domain
+  https://commons.wikimedia.org/wiki/File:Set_of_eight_hex_allen_keys_on_ring_on_table.jpg
+File:Set of six combination spanners.jpg — Fructibus — CC0
+  https://commons.wikimedia.org/wiki/File:Set_of_six_combination_spanners.jpg
+File:Shovel 2.jpg — Beendy234 — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Shovel_2.jpg
+File:Siliconchik.JPG — Дар Ветер — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Siliconchik.JPG
+File:Sink and taps in the men's locker room 3 BW.jpg — W.carter — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Sink_and_taps_in_the_men%27s_locker_room_3_BW.jpg
+File:Skovl.jpg — SvenPek — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Skovl.jpg
+File:Socket for Light Bulb.jpg — University of Dundee Museum Services — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Socket_for_Light_Bulb.jpg
+File:Spray Paint Can.png — Sustainableuog — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Spray_Paint_Can.png
+File:Stainless Steel Butt-Hinges 5" long Tni.png — Ronak45 — CC0
+  https://commons.wikimedia.org/wiki/File:Stainless_Steel_Butt-Hinges_5%22_long_Tni.png
+File:Steel wire 02 ies.jpg — Frank Vincentz — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Steel_wire_02_ies.jpg
+File:Switch box with fan regulator.jpg — Swethasakthivel — CC0
+  https://commons.wikimedia.org/wiki/File:Switch_box_with_fan_regulator.jpg
+File:Systainer-classic-makpac-festool-sys-mft-metaloc-t-loc-toolbox.jpg — Paul Sladen — CC0
+  https://commons.wikimedia.org/wiki/File:Systainer-classic-makpac-festool-sys-mft-metaloc-t-loc-toolbox.jpg
+File:Tés de plomberie.jpg — Mini.fb — CC0
+  https://commons.wikimedia.org/wiki/File:T%C3%A9s_de_plomberie.jpg
+File:Texaco Home Lubricant (37417005666).jpg — Cindy Shebley — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Texaco_Home_Lubricant_(37417005666).jpg
+File:Trennscheibe Vorn.png — Goele — Public domain
+  https://commons.wikimedia.org/wiki/File:Trennscheibe_Vorn.png
+File:Trysquare.jpg — Luigi Zanasi — CC BY-SA 2.0 ca
+  https://commons.wikimedia.org/wiki/File:Trysquare.jpg
+File:Two wheelbarrows.jpg — Oto Zapletal — CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Two_wheelbarrows.jpg
+File:Used-Diamond-Blade 62870-480x360 (4999891675).jpg — Emilian Robert Vicol from Com. Balanesti, Romania — CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Used-Diamond-Blade_62870-480x360_(4999891675).jpg
+File:Various sledge hammers and an axe in hardware store in Germany.jpg — Pittigrilli — CC0
+  https://commons.wikimedia.org/wiki/File:Various_sledge_hammers_and_an_axe_in_hardware_store_in_Germany.jpg
+File:ViaFerrataLanyardPetzlScorpio.jpg — Ismith — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:ViaFerrataLanyardPetzlScorpio.jpg
+File:WD-40 in Can.jpg — The original uploader was SElephant at Chinese Wikipedia. — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:WD-40_in_Can.jpg
+File:Warnweste gelb.jpg — Magnus Mertens — CC BY-SA 2.0 de
+  https://commons.wikimedia.org/wiki/File:Warnweste_gelb.jpg
+File:Wash basins, Maximum Security Prison, Robben Island (01).jpg — Moheen Reeyad — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Wash_basins,_Maximum_Security_Prison,_Robben_Island_(01).jpg
+File:Water level 1.jpg —  — GPL
+  https://commons.wikimedia.org/wiki/File:Water_level_1.jpg
+File:Welock Touch41 fingerprint lock on door.png — WELOCK — CC0
+  https://commons.wikimedia.org/wiki/File:Welock_Touch41_fingerprint_lock_on_door.png
+File:Winkelschleifer Trennscheibe Metall.jpg — Ralf Pfeifer — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Winkelschleifer_Trennscheibe_Metall.jpg
+File:Wood glue.jpg — Cjp24 — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Wood_glue.jpg
+File:Yellow hard hat.jpg — רנדום — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Yellow_hard_hat.jpg
+
+Foto del login (public/login-hero.jpg): "Hardware store - Arlington, MA - 01.jpg", Wikimedia Commons, CC0.
+  https://commons.wikimedia.org/wiki/File:Hardware_store_-_Arlington,_MA_-_01.jpg

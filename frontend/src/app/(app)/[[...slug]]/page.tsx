@@ -68,7 +68,7 @@ const COLUMNAS_VENTAS: ColumnDef<Factura, unknown>[] = [
     header: "Estado",
     accessorFn: (f) => f.estado,
     cell: (c) => (
-      <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+      <span className="rounded-full bg-canvas px-2 py-0.5 text-[12px] font-semibold text-text-secondary">
         {String(c.getValue())}
       </span>
     ),
@@ -77,7 +77,7 @@ const COLUMNAS_VENTAS: ColumnDef<Factura, unknown>[] = [
     id: "dian",
     header: "DIAN",
     accessorFn: (f) => f.documentoFiscal?.estado ?? "—",
-    cell: (c) => <span className="text-[11px] text-text-tertiary">{String(c.getValue())}</span>,
+    cell: (c) => <span className="text-[12px] text-text-tertiary">{String(c.getValue())}</span>,
   },
 ];
 
@@ -106,7 +106,7 @@ function Dashboard() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[24px] font-bold tracking-tight text-text-primary">Hola, {first} 👋</h1>
-          <p className="mt-1 text-[13px] text-text-secondary">Gestión de ventas de la ferretería · punto de venta, facturación DIAN y cartera.</p>
+          <p className="mt-1 text-[14px] text-text-secondary">Gestión de ventas de la ferretería · punto de venta, facturación DIAN y cartera.</p>
         </div>
         {/* La acción del encabezado es la de la CAJA: abrirla si está cerrada,
             ir a vender si ya está abierta. El «Nueva venta» fijo de antes
@@ -142,10 +142,10 @@ function Dashboard() {
               <Icon name="receipt" size={16} className="text-brand" />
               <h3 className="text-[14px] font-bold text-text-primary">Ventas recientes</h3>
             </div>
-            <Link href="/ventas/facturas" className="text-[12px] font-semibold text-brand hover:underline">Ver todas</Link>
+            <Link href="/ventas/facturas" className="text-[13px] font-semibold text-brand hover:underline">Ver todas</Link>
           </div>
           {!facturas ? (
-            <p className="py-8 text-center text-[12px] text-text-tertiary">Cargando…</p>
+            <p className="py-8 text-center text-[13px] text-text-tertiary">Cargando…</p>
           ) : (
             <DataTable
               columns={COLUMNAS_VENTAS}
@@ -160,7 +160,7 @@ function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-[13px] font-bold uppercase tracking-wider text-text-tertiary">Módulos</h2>
+        <h2 className="mb-3 text-[14px] font-bold uppercase tracking-wider text-text-tertiary">Módulos</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {moduleCards.map((m) => (
             <Link key={m.label} href={m.href} className="group flex flex-col rounded-xl border border-border-subtle bg-surface p-4 transition-all hover:border-brand hover:shadow-sm">
@@ -168,7 +168,7 @@ function Dashboard() {
                 <Icon name={m.icon} size={18} />
               </span>
               <span className="mt-3 text-[14px] font-bold text-text-primary">{m.label}</span>
-              <span className="mt-0.5 text-[12px] text-text-tertiary">
+              <span className="mt-0.5 text-[13px] text-text-tertiary">
                 {m.destinos === 1 ? "1 pantalla" : `${m.destinos} pantallas`}
               </span>
             </Link>

@@ -82,7 +82,7 @@ export function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
+      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] font-medium transition-colors ${
         danger
           ? "text-error-text hover:bg-error-soft"
           : "text-text-secondary hover:bg-surface-2"

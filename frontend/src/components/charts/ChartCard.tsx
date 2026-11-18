@@ -20,14 +20,14 @@ export function ChartCard({
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-[14px] font-bold text-text-primary">{title}</h3>
-          {subtitle && <p className="text-[12px] text-text-tertiary">{subtitle}</p>}
+          {subtitle && <p className="text-[13px] text-text-tertiary">{subtitle}</p>}
         </div>
         {right}
       </div>
       {vacio ? (
         <div className="flex h-[200px] flex-col items-center justify-center gap-2 text-text-tertiary">
           <Icon name="bar-chart-3" size={22} className="opacity-40" />
-          <p className="text-[12px]">{vacio}</p>
+          <p className="text-[13px]">{vacio}</p>
         </div>
       ) : (
         children

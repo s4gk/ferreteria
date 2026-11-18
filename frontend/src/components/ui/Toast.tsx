@@ -39,7 +39,7 @@ export function Toaster() {
       {items.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-[13px] font-medium text-text-primary shadow-xl shadow-black/10"
+          className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-[14px] font-medium text-text-primary shadow-xl shadow-black/10"
         >
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-soft">
             <Icon name={t.icon} size={12} className="text-brand" />

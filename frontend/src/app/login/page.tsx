@@ -58,40 +58,48 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen bg-canvas">
-      {/* Panel de marca (izquierda) */}
-      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-sidebar p-12 lg:flex">
-        <div className="brand-gradient pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full opacity-20 blur-3xl" />
-        <div className="brand-gradient pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full opacity-10 blur-3xl" />
+    <div className="flex min-h-screen">
+      {/* Panel de marca (izquierda): ilustración + texto sobre degradado oscuro */}
+      <aside className="relative hidden w-[48%] flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/login-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#061a3d]/95 via-[#0a3a8a]/45 to-[#061a3d]/70" />
 
         <div className="relative flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-white shadow-md">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-white shadow-lg ring-1 ring-white/30 backdrop-blur">
             <Icon name="wrench" size={24} />
           </span>
           <div className="flex flex-col leading-tight">
-            <span className="text-[22px] font-bold tracking-tight text-text-primary">Ferretería ERP</span>
-            <span className="text-[11px] font-medium text-text-sidebar-muted">Gestión interna · Multi-bodega Colombia</span>
+            <span className="text-[22px] font-bold tracking-tight">Ferretería ERP</span>
+            <span className="text-[12px] font-medium text-white/70">Gestión interna · Multi-bodega Colombia</span>
           </div>
         </div>
 
         <div className="relative max-w-md">
-          <h2 className="text-[28px] font-bold leading-tight text-text-primary">
+          <h2 className="text-[32px] font-bold leading-tight">
             Toda la ferretería en un solo lugar.
           </h2>
-          <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
-            Inventario multi-bodega con kardex inmutable, punto de venta keyboard-first,
-            cartera, compras y facturación electrónica DIAN. Cada usuario ve exactamente
-            lo que le corresponde.
+          <p className="mt-3 text-[14px] leading-relaxed text-white/80">
+            Inventario multi-bodega, punto de venta ágil, cartera, compras y facturación
+            electrónica DIAN. Cada usuario ve exactamente lo que le corresponde.
           </p>
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mt-7 flex flex-col gap-2.5">
             {[
               { icon: "boxes", text: "Kardex inmutable y costo promedio ponderado" },
               { icon: "shopping-cart", text: "POS con búsqueda instantánea y pagos múltiples" },
               { icon: "file-spreadsheet", text: "Facturación electrónica DIAN (UBL 2.1 / CUFE)" },
             ].map((f) => (
-              <li key={f.text} className="flex items-center gap-3 text-[13px] text-text-secondary">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sidebar-hover">
-                  <Icon name={f.icon} size={15} className="text-brand" />
+              <li
+                key={f.text}
+                className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2 text-[13.5px] ring-1 ring-white/15 backdrop-blur-md"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/20">
+                  <Icon name={f.icon} size={15} className="text-white" />
                 </span>
                 {f.text}
               </li>
@@ -99,18 +107,18 @@ function LoginForm() {
           </ul>
         </div>
 
-        <p className="relative text-[11px] text-text-sidebar-muted">
+        <p className="relative text-[12px] text-white/60">
           © 2026 Ferretería ERP · Todos los derechos reservados
         </p>
       </aside>
 
       {/* Formulario (derecha) */}
-      <main className="flex flex-1 flex-col items-center justify-center p-6">
+      <main className="login-bg relative flex flex-1 flex-col items-center justify-center p-6">
         <div className="absolute right-5 top-5">
           <ThemeToggle />
         </div>
 
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface-solid p-7 shadow-xl backdrop-blur-2xl backdrop-saturate-150 sm:p-9">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white">
               <Icon name="wrench" size={18} />
@@ -119,13 +127,13 @@ function LoginForm() {
           </div>
 
           <h1 className="text-[22px] font-bold text-text-primary">Inicia sesión</h1>
-          <p className="mt-1 text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[14px] text-text-tertiary">
             Ingresa tus credenciales para acceder a tu espacio de trabajo.
           </p>
 
           <form onSubmit={submit} className="mt-7 flex flex-col gap-4">
             <div>
-              <label className="mb-1.5 block text-[12px] font-semibold text-text-secondary">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-secondary">
                 Correo electrónico
               </label>
               <div className="relative">
@@ -141,13 +149,13 @@ function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tu@empresa.com"
-                  className="w-full rounded-lg border border-border-default bg-surface px-3 py-2.5 pl-9 text-[13px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-border-focus"
+                  className="w-full rounded-lg border border-border-default bg-surface px-3 py-2.5 pl-9 text-[14px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-border-focus"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[12px] font-semibold text-text-secondary">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-secondary">
                 Contraseña
               </label>
               <div className="relative">
@@ -162,7 +170,7 @@ function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-border-default bg-surface px-3 py-2.5 pl-9 pr-10 text-[13px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-border-focus"
+                  className="w-full rounded-lg border border-border-default bg-surface px-3 py-2.5 pl-9 pr-10 text-[14px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-border-focus"
                 />
                 <button
                   type="button"
@@ -177,7 +185,7 @@ function LoginForm() {
 
             {needs2fa && (
               <div>
-                <label className="mb-1.5 block text-[12px] font-semibold text-text-secondary">
+                <label className="mb-1.5 block text-[13px] font-semibold text-text-secondary">
                   Código de verificación (2FA)
                 </label>
                 <div className="relative">
@@ -198,14 +206,14 @@ function LoginForm() {
                     className="w-full rounded-lg border border-border-default bg-surface px-3 py-2.5 pl-9 text-[15px] tracking-[0.3em] text-text-primary outline-none transition-colors placeholder:tracking-normal placeholder:text-text-tertiary focus:border-border-focus"
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-text-tertiary">
+                <p className="mt-1.5 text-[12px] text-text-tertiary">
                   Abre tu app de autenticación (Google Authenticator, Authy…) e ingresa el código de 6 dígitos.
                 </p>
               </div>
             )}
 
             {error && (
-              <div className="flex items-center gap-2 rounded-lg border border-error/30 bg-error-soft px-3 py-2 text-[12px] text-error-text">
+              <div className="flex items-center gap-2 rounded-lg border border-error/30 bg-error-soft px-3 py-2 text-[13px] text-error-text">
                 <Icon name="alert-circle" size={15} className="shrink-0" />
                 {error}
               </div>
@@ -214,7 +222,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -234,7 +242,7 @@ function LoginForm() {
           <div className="mt-8">
             <div className="mb-3 flex items-center gap-3">
               <span className="h-px flex-1 bg-border-subtle" />
-              <span className="text-[11px] font-medium text-text-tertiary">
+              <span className="text-[12px] font-medium text-text-tertiary">
                 Cuenta de demostración
               </span>
               <span className="h-px flex-1 bg-border-subtle" />
@@ -251,10 +259,10 @@ function LoginForm() {
                     <Icon name={a.icon} size={14} className="text-brand" />
                   </span>
                   <span className="flex min-w-0 flex-col leading-tight">
-                    <span className="truncate text-[12px] font-semibold text-text-primary">
-                      {a.label} · {a.email}
+                    <span className="truncate text-[13px] font-semibold text-text-primary">
+                      {a.label} <span className="font-normal text-text-tertiary">· {a.hint}</span>
                     </span>
-                    <span className="truncate text-[10px] text-text-tertiary">{a.hint} — clic para autocompletar</span>
+                    <span className="truncate text-[12px] text-text-secondary">{a.email}</span>
                   </span>
                 </button>
               ))}

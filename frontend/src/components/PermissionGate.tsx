@@ -33,7 +33,7 @@ export function PermissionGate({
             <Icon name="lock" size={20} className="text-error-text" />
           </div>
           <h2 className="text-[15px] font-bold text-text-primary">Acceso restringido</h2>
-          <p className="mt-1.5 text-[13px] text-text-secondary">
+          <p className="mt-1.5 text-[14px] text-text-secondary">
             {user
               ? "Tu rol no tiene permisos para ver esta sección. Contacta a un administrador."
               : "Inicia sesión para continuar."}

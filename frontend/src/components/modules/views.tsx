@@ -11,6 +11,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/Icon";
+import { SheetCard } from "@/components/Sheet";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useAuth } from "@/context/AuthProvider";
 import { PERM } from "@/lib/auth";
 import { activeNavHref, activeModule, findCrumb, MOSTRAR_MUESTRAS } from "@/lib/nav";
@@ -71,8 +73,8 @@ function numeroCo(v: unknown): number | undefined {
 }
 
 // Estilos de formulario compartidos por las vistas que mutan (crear producto/bodega/traslado, ajustes).
-const FIELD = "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[13px] text-text-primary outline-none focus:border-border-focus";
-const LABEL = "mb-1.5 block text-[12px] font-semibold text-text-secondary";
+const FIELD = "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[14px] text-text-primary outline-none focus:border-border-focus";
+const LABEL = "mb-1.5 block text-[13px] font-semibold text-text-secondary";
 
 const MODULE_META: Record<string, { title: string; desc: string; phase: string }> = {
   inventario: { title: "Inventario y catálogo", desc: "Multi-UDM, kardex inmutable y multi-bodega. El saldo se deriva de los movimientos; nunca se edita a mano.", phase: "Fase 1" },
@@ -111,18 +113,16 @@ function PageHead({ pathname, actions }: { pathname: string; actions?: React.Rea
   const meta = MODULE_META[seg];
   const mod = activeModule(pathname);
   return (
+    // La migaja (sección › pantalla) ya la muestra la barra superior; aquí solo
+    // el título, grande, como el encabezado de una app de macOS.
     <header className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 text-[12px] text-text-tertiary">
-        <span>{crumb.section}</span>
-        <Icon name="chevron-right" size={13} />
-        <span className="font-semibold text-text-secondary">{crumb.label}</span>
-      </div>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand">
+        <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-brand-soft text-brand">
           <Icon name={mod?.icon ?? "package"} size={22} />
         </span>
         <div className="flex-1">
-          <h1 className="text-[22px] font-bold tracking-tight text-text-primary">
+          <p className="text-[12px] font-medium text-text-tertiary">{crumb.section}</p>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-text-primary">
             {crumb.label ?? meta?.title}
           </h1>
           {/* Aquí iba la etiqueta «Fase 1–2» del roadmap. Era una nota de
@@ -143,7 +143,7 @@ function Stat({ icon, label, value, tone = "brand" }: { icon: string; label: str
         <Icon name={icon} size={17} />
       </span>
       <p className="mt-3 text-[20px] font-bold tracking-tight text-text-primary">{value}</p>
-      <p className="text-[12px] text-text-tertiary">{label}</p>
+      <p className="text-[13px] text-text-tertiary">{label}</p>
     </div>
   );
 }
@@ -154,7 +154,7 @@ function Card({ title, icon, children, right }: { title?: string; icon?: string;
       {title && (
         <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
           {icon && <Icon name={icon} size={16} className="text-brand" />}
-          <h3 className="text-[14px] font-bold text-text-primary">{title}</h3>
+          <h3 className="text-[15px] font-semibold tracking-tight text-text-primary">{title}</h3>
           <div className="ml-auto">{right}</div>
         </div>
       )}
@@ -177,11 +177,11 @@ function Table({ cols, rows, onRow, activeRow }: { cols: Col[]; rows: Record<str
   if (rows.length === 0) return <Empty />;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[14px]">
         <thead>
           <tr className="border-b border-border-subtle text-left">
             {cols.map((c) => (
-              <th key={c.key} className={`px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary ${c.align === "right" ? "text-right" : ""}`}>
+              <th key={c.key} className={`whitespace-nowrap px-3 py-2.5 text-[12px] font-semibold text-text-tertiary ${c.align === "right" ? "text-right" : ""}`}>
                 {c.label}
               </th>
             ))}
@@ -195,9 +195,14 @@ function Table({ cols, rows, onRow, activeRow }: { cols: Col[]; rows: Record<str
               className={`group border-b border-border-subtle last:border-0 ${onRow ? "cursor-pointer" : ""} ${activeRow === i ? "bg-brand-soft/40" : "hover:bg-surface-2"}`}
             >
               {cols.map((c) => (
-                <td key={c.key} className={`px-3 py-2.5 text-text-secondary ${c.align === "right" ? "text-right tabular-nums" : ""}`}>
-                  {c.badge && typeof r[c.key] === "string" ? (
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeTone(r[c.key] as string)}`}>
+                <td key={c.key} className={`px-3 py-3 text-text-secondary ${c.align === "right" ? "text-right tabular-nums" : ""}`}>
+                  {/* El estado normal ("OK") va discreto: así resaltan solo las excepciones. */}
+                  {c.badge && r[c.key] === "OK" ? (
+                    <span className="inline-flex items-center gap-1.5 text-[12px] text-text-tertiary">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success" /> OK
+                    </span>
+                  ) : c.badge && typeof r[c.key] === "string" ? (
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${badgeTone(r[c.key] as string)}`}>
                       {r[c.key]}
                     </span>
                   ) : (
@@ -215,8 +220,14 @@ function Table({ cols, rows, onRow, activeRow }: { cols: Col[]; rows: Record<str
 
 function Loading() {
   return (
-    <div className="flex items-center gap-2 px-3 py-8 text-[13px] text-text-tertiary">
-      <Icon name="loader" size={15} className="animate-spin" /> Cargando…
+    // Esqueleto con la forma de una lista en vez de un "Cargando…" suelto.
+    <div className="flex flex-col gap-3 px-3 py-4" aria-label="Cargando…" role="status">
+      {[0.92, 0.78, 0.86, 0.7, 0.82].map((w, i) => (
+        <div key={i} className="flex items-center gap-4">
+          <div className="h-3.5 animate-pulse rounded-full bg-surface-2" style={{ width: `${w * 40}%` }} />
+          <div className="h-3.5 flex-1 animate-pulse rounded-full bg-surface-2 opacity-60" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -330,7 +341,7 @@ function CampoBodega({
 
 function ErrorBox({ msg }: { msg?: string }) {
   return (
-    <div className="flex items-center gap-2 px-3 py-6 text-[13px] text-error-text">
+    <div className="flex items-center gap-2 px-3 py-6 text-[14px] text-error-text">
       <Icon name="alert-circle" size={15} /> No se pudo cargar. {msg}
     </div>
   );
@@ -339,7 +350,7 @@ function Empty({ text = "Sin registros." }: { text?: string }) {
   return (
     <div className="flex flex-col items-center gap-1.5 px-3 py-10 text-center text-text-tertiary">
       <Icon name="package-x" size={20} />
-      <span className="text-[12px]">{text}</span>
+      <span className="text-[13px]">{text}</span>
     </div>
   );
 }
@@ -416,7 +427,7 @@ export function ProductSearchPanel() {
           onChange={(e) => setQ(e.target.value)}
           autoFocus
           placeholder="Busca por nombre, SKU o código de barras…"
-          className="w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 pl-9 text-[13px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-border-focus"
+          className="w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 pl-9 text-[14px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-border-focus"
         />
       </div>
       <div className="px-1">
@@ -433,8 +444,8 @@ export function ProductSearchPanel() {
                     <Icon name="package" size={15} className="text-brand" />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13px] font-semibold text-text-primary">{p.nombre}</span>
-                    <span className="truncate text-[11px] text-text-tertiary">
+                    <span className="truncate text-[14px] font-semibold text-text-primary">{p.nombre}</span>
+                    <span className="truncate text-[12px] text-text-tertiary">
                       SKU {p.sku}{p.categoria ? ` · ${p.categoria.nombre}` : ""}{base ? ` · UDM ${base}` : ""}
                     </span>
                   </div>
@@ -645,19 +656,19 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
 
   return (
     <Card title="Importar catálogo desde Excel o CSV" icon="upload" right={
-      <button onClick={() => descargarArchivo("plantilla-catalogo.csv", PLANTILLA_CATALOGO)} className="flex items-center gap-1.5 text-[11px] font-semibold text-brand hover:underline">
+      <button onClick={() => descargarArchivo("plantilla-catalogo.csv", PLANTILLA_CATALOGO)} className="flex items-center gap-1.5 text-[12px] font-semibold text-brand hover:underline">
         <Icon name="download" size={13} /> Descargar plantilla
       </button>
     }>
       <div className="flex flex-col gap-3 p-2">
-        <p className="text-[12px] text-text-secondary">
+        <p className="text-[13px] text-text-secondary">
           Exporta tu catálogo a CSV y pégalo aquí (o sube el archivo). La primera línea debe ser el encabezado.
           Manda el <strong>SKU</strong>: si ya existe se actualiza en vez de duplicarse, así que puedes corregir el
           archivo y volver a importarlo. El <strong>stock inicial solo se aplica a productos nuevos</strong>.
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="cursor-pointer rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
+          <label className="cursor-pointer rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">
             <input type="file" accept=".csv,.txt,text/csv" className="hidden" onChange={(e) => {
               const file = e.target.files?.[0];
               if (!file) return;
@@ -668,7 +679,7 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
             Subir archivo CSV
           </label>
           {parseado && (
-            <span className="text-[11px] text-text-tertiary">
+            <span className="text-[12px] text-text-tertiary">
               {num(parseado.filas.length)} filas · columnas reconocidas: {parseado.columnas.join(", ") || "ninguna"}
             </span>
           )}
@@ -680,22 +691,22 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
           rows={7}
           spellCheck={false}
           placeholder={"sku;nombre;categoria;udm;precio;costo;stock;bodega\nTUB-PVC-12;Tubo PVC 1/2\";Fontanería;UND;18.500;12.000;40;YOP"}
-          className="w-full rounded-lg border border-border-default bg-canvas px-3 py-2 font-mono text-[12px] text-text-primary outline-none focus:border-border-focus"
+          className="w-full rounded-lg border border-border-default bg-canvas px-3 py-2 font-mono text-[13px] text-text-primary outline-none focus:border-border-focus"
         />
 
         {parseado?.errores.length ? (
-          <div className="flex flex-col gap-1 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text">
+          <div className="flex flex-col gap-1 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text">
             {parseado.errores.slice(0, 6).map((e, i) => <span key={i}>{e}</span>)}
             {parseado.errores.length > 6 && <span>… y {parseado.errores.length - 6} más</span>}
           </div>
         ) : null}
-        {err && <div className="rounded-lg bg-error-soft px-3 py-2 text-[12px] font-semibold text-error-text">{err}</div>}
+        {err && <div className="rounded-lg bg-error-soft px-3 py-2 text-[13px] font-semibold text-error-text">{err}</div>}
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => void enviar(false)}
             disabled={!parseado?.filas.length || !!busy}
-            className="flex items-center gap-1.5 rounded-lg border border-border-default px-4 py-2 text-[13px] font-semibold text-text-primary hover:bg-surface-2 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-border-default px-4 py-2 text-[14px] font-semibold text-text-primary hover:bg-surface-2 disabled:opacity-50"
           >
             {busy === "validar" ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="search" size={15} />} Validar
           </button>
@@ -703,7 +714,7 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
             <button
               onClick={() => void enviar(true)}
               disabled={!!busy}
-              className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {busy === "aplicar" ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="upload" size={15} />}
               Importar {num(r.total - r.errores)} {r.total - r.errores === 1 ? "producto" : "productos"}
@@ -713,7 +724,7 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
 
         {r && (
           <>
-            <div className="flex flex-wrap gap-2 text-[12px]">
+            <div className="flex flex-wrap gap-2 text-[13px]">
               <span className="rounded-full bg-surface-2 px-2.5 py-1 font-semibold text-text-secondary">{num(r.total)} filas</span>
               <span className="rounded-full bg-success-soft px-2.5 py-1 font-semibold text-success-text">
                 {informe!.aplicado ? `${num(r.creados ?? 0)} creados` : `${num(r.crear)} nuevos`}
@@ -729,7 +740,7 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
             </div>
 
             {informe!.aplicado && (
-              <div className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-[12px] font-semibold text-success-text">
+              <div className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-[13px] font-semibold text-success-text">
                 <Icon name="check" size={15} /> Importación aplicada.
                 {r.errores > 0 && " Corrige las filas con error y vuelve a importar el archivo: los SKU ya creados se actualizan, no se duplican."}
               </div>
@@ -741,7 +752,7 @@ function ImportarCatalogoPanel({ onImportado }: { onImportado: () => void }) {
                   cols={[{ key: "fila", label: "Fila", align: "right" }, { key: "sku", label: "SKU" }, { key: "que", label: "Qué pasa" }]}
                   rows={conProblema.slice(0, 100).map((f) => ({
                     fila: f.fila,
-                    sku: <span className="font-mono text-[12px]">{f.sku || "—"}</span>,
+                    sku: <span className="font-mono text-[13px]">{f.sku || "—"}</span>,
                     que: f.accion === "error"
                       ? <span className="font-semibold text-error-text">{f.motivo}</span>
                       : <span className="text-warning-text">{f.avisos.join(" · ")}</span>,
@@ -841,21 +852,21 @@ function AjustePreciosPanel({ onAplicado }: { onAplicado: () => void }) {
           </div>
         </div>
 
-        <p className="text-[11px] text-text-tertiary">
+        <p className="text-[12px] text-text-tertiary">
           {f.modo === "margen"
             ? "Precio nuevo = costo promedio × (1 + margen). Es lo que se usa cuando el proveedor sube lista: el costo ya subió solo con las compras y esto le devuelve el margen."
             : "Precio nuevo = precio actual × (1 + variación). Un valor negativo rebaja."}
           {" "}No se tocan los servicios ni los productos inactivos.
         </p>
 
-        {err && <div className="rounded-lg bg-error-soft px-3 py-2 text-[12px] font-semibold text-error-text">{err}</div>}
+        {err && <div className="rounded-lg bg-error-soft px-3 py-2 text-[13px] font-semibold text-error-text">{err}</div>}
 
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => void enviar(false)} disabled={!!busy} className="flex items-center gap-1.5 rounded-lg border border-border-default px-4 py-2 text-[13px] font-semibold text-text-primary hover:bg-surface-2 disabled:opacity-50">
+          <button onClick={() => void enviar(false)} disabled={!!busy} className="flex items-center gap-1.5 rounded-lg border border-border-default px-4 py-2 text-[14px] font-semibold text-text-primary hover:bg-surface-2 disabled:opacity-50">
             {busy === "previa" ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="search" size={15} />} Ver qué cambia
           </button>
           {informe && !informe.aplicado && r && r.cambian > 0 && (
-            <button onClick={() => void enviar(true)} disabled={!!busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
+            <button onClick={() => void enviar(true)} disabled={!!busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
               {busy === "aplicar" ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Aplicar a {num(r.cambian)} {r.cambian === 1 ? "producto" : "productos"}
             </button>
           )}
@@ -865,7 +876,7 @@ function AjustePreciosPanel({ onAplicado }: { onAplicado: () => void }) {
                 "cambio-de-precios.csv",
                 aCsv(["sku", "nombre", "precio_actual", "precio_nuevo"], informe.cambios.map((c) => [c.sku, c.nombre, c.precioActual, c.precioNuevo])),
               )}
-              className="flex items-center gap-1.5 text-[12px] font-semibold text-brand hover:underline"
+              className="flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline"
             >
               <Icon name="download" size={13} /> Bajar la lista
             </button>
@@ -874,7 +885,7 @@ function AjustePreciosPanel({ onAplicado }: { onAplicado: () => void }) {
 
         {r && (
           <>
-            <div className="flex flex-wrap gap-2 text-[12px]">
+            <div className="flex flex-wrap gap-2 text-[13px]">
               <span className="rounded-full bg-surface-2 px-2.5 py-1 font-semibold text-text-secondary">{num(r.alcanzados)} en el filtro</span>
               <span className={`rounded-full px-2.5 py-1 font-semibold ${informe!.aplicado ? "bg-success-soft text-success-text" : "bg-info-soft text-info-text"}`}>
                 {informe!.aplicado ? `${num(r.cambian)} actualizados` : `${num(r.cambian)} cambian`}
@@ -884,7 +895,7 @@ function AjustePreciosPanel({ onAplicado }: { onAplicado: () => void }) {
             </div>
 
             {informe!.recortada && (
-              <p className="text-[11px] text-warning-text">La tabla muestra los primeros 300; el ajuste se aplica a los {num(r.cambian)}.</p>
+              <p className="text-[12px] text-warning-text">La tabla muestra los primeros 300; el ajuste se aplica a los {num(r.cambian)}.</p>
             )}
 
             {informe!.cambios.length > 0 && (
@@ -895,7 +906,7 @@ function AjustePreciosPanel({ onAplicado }: { onAplicado: () => void }) {
                     const antes = Number(c.precioActual); const desp = Number(c.precioNuevo);
                     const pct = antes > 0 ? ((desp - antes) / antes) * 100 : 0;
                     return {
-                      sku: <span className="font-mono text-[12px]">{c.sku}</span>,
+                      sku: <span className="font-mono text-[13px]">{c.sku}</span>,
                       nombre: c.nombre,
                       antes: money(antes),
                       despues: <span className="font-semibold text-text-primary">{money(desp)}</span>,
@@ -908,8 +919,8 @@ function AjustePreciosPanel({ onAplicado }: { onAplicado: () => void }) {
 
             {informe!.omitidos.length > 0 && (
               <details className="rounded-lg border border-border-subtle p-2">
-                <summary className="cursor-pointer text-[12px] font-semibold text-text-secondary">Ver los {num(r.omitidos)} omitidos</summary>
-                <div className="mt-2 flex flex-col gap-1 text-[11px] text-text-tertiary">
+                <summary className="cursor-pointer text-[13px] font-semibold text-text-secondary">Ver los {num(r.omitidos)} omitidos</summary>
+                <div className="mt-2 flex flex-col gap-1 text-[12px] text-text-tertiary">
                   {informe!.omitidos.map((o) => <span key={o.id}>{o.sku} · {o.nombre} — {o.motivo}</span>)}
                 </div>
               </details>
@@ -954,36 +965,51 @@ function ProductosView({ pathname }: { pathname: string }) {
     <>
       <PageHead pathname={pathname} actions={
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success-text">
+          <span className="mr-1 text-[13px] text-text-tertiary">
             {productos === null ? "Contando…" : `${num(filtered.length)} productos`}
           </span>
-          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-text-tertiary">
-            <input type="checkbox" checked={verInactivos} onChange={(e) => setVerInactivos(e.target.checked)} /> Ver descontinuados
-          </label>
-          {verCosto && (
-            <button onClick={() => { setPrecios((v) => !v); setOpen(false); setImportando(false); }} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
-              <Icon name={precios ? "x" : "dollar-sign"} size={14} /> {precios ? "Cerrar" : "Ajustar precios"}
-            </button>
-          )}
-          <button onClick={() => { setImportando((v) => !v); setOpen(false); setPrecios(false); }} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
-            <Icon name={importando ? "x" : "upload"} size={14} /> {importando ? "Cerrar" : "Importar catálogo"}
-          </button>
-          <button onClick={() => { setOpen((v) => !v); setImportando(false); setPrecios(false); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
-            <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nuevo producto"}
+          {/* Acciones secundarias agrupadas: a la vista solo queda la principal. */}
+          <Dropdown
+            width={240}
+            trigger={
+              <span title="Más acciones" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-default bg-surface text-text-secondary transition-colors hover:bg-surface-2">
+                <Icon name="ellipsis" size={16} />
+              </span>
+            }
+          >
+            {({ close }) => (
+              <div className="flex flex-col">
+                {verCosto && (
+                  <button onClick={() => { setPrecios((v) => !v); setOpen(false); setImportando(false); close(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-text-primary hover:bg-surface-2">
+                    <Icon name="dollar-sign" size={15} className="text-text-tertiary" /> {precios ? "Cerrar ajuste de precios" : "Ajustar precios"}
+                  </button>
+                )}
+                <button onClick={() => { setImportando((v) => !v); setOpen(false); setPrecios(false); close(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-text-primary hover:bg-surface-2">
+                  <Icon name="upload" size={15} className="text-text-tertiary" /> {importando ? "Cerrar importación" : "Importar catálogo"}
+                </button>
+                <div className="my-1 h-px bg-border-subtle" />
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-text-primary hover:bg-surface-2">
+                  <input type="checkbox" checked={verInactivos} onChange={(e) => setVerInactivos(e.target.checked)} /> Ver descontinuados
+                </label>
+              </div>
+            )}
+          </Dropdown>
+          <button onClick={() => { setOpen(true); setImportando(false); setPrecios(false); }} className="btn-primary flex items-center gap-1.5 rounded-full px-4">
+            <Icon name="plus" size={15} /> Nuevo producto
           </button>
         </div>
       } />
       {err && <ErrorBox />}
       {precios && <AjustePreciosPanel onAplicado={() => setReload((n) => n + 1)} />}
       {importando && <ImportarCatalogoPanel onImportado={() => setReload((n) => n + 1)} />}
-      {open && <NuevoProductoForm onDone={() => { setOpen(false); setReload((n) => n + 1); }} />}
+      {open && <NuevoProductoForm onClose={() => setOpen(false)} onDone={() => { setOpen(false); setReload((n) => n + 1); }} />}
       {editando && <ProductoEditor producto={editando} onClose={() => { setEditando(null); setReload((n) => n + 1); }} />}
       <Card title="Catálogo" icon="boxes" right={
         <div className="flex items-center gap-2">
-          <span className="hidden text-[11px] text-text-tertiary sm:inline">Clic en un producto para editar</span>
+          <span className="hidden text-[12px] text-text-tertiary sm:inline">Clic en un producto para editar</span>
           <div className="relative">
             <Icon name="search" size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar…" className="w-44 rounded-lg border border-border-subtle bg-canvas px-2.5 py-1.5 pl-8 text-[12px] outline-none focus:border-border-focus" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar…" className="w-44 rounded-lg border border-border-subtle bg-canvas px-2.5 py-1.5 pl-8 text-[13px] outline-none focus:border-border-focus" />
           </div>
         </div>
       }>
@@ -1010,10 +1036,10 @@ function ProductosView({ pathname }: { pathname: string }) {
                     {/* Un kit se vende como uno solo pero descuenta otros: sin
                         avisarlo en la lista, su stock "0" parece un error. */}
                     {p.esKit && (
-                      <span className="rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-semibold text-brand">Kit</span>
+                      <span className="rounded-full bg-brand-soft px-1.5 py-px text-[11px] font-semibold text-brand">Kit</span>
                     )}
                     {p.esServicio && (
-                      <span className="rounded-full bg-surface-2 px-1.5 py-px text-[10px] font-semibold text-text-secondary">Servicio</span>
+                      <span className="rounded-full bg-surface-2 px-1.5 py-px text-[11px] font-semibold text-text-secondary">Servicio</span>
                     )}
                   </span>
                 ),
@@ -1033,7 +1059,7 @@ function ProductosView({ pathname }: { pathname: string }) {
   );
 }
 
-function NuevoProductoForm({ onDone }: { onDone: () => void }) {
+function NuevoProductoForm({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
   const api = useApi();
   const { authFetch } = useAuth();
   const [udms, setUdms] = useState<Udm[]>([]);
@@ -1096,7 +1122,7 @@ function NuevoProductoForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Card title="Nuevo producto" icon="package-plus">
+    <SheetCard onClose={onClose} title="Nuevo producto" icon="package-plus">
       <form onSubmit={submit} className="flex flex-col gap-4 p-2">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -1138,7 +1164,7 @@ function NuevoProductoForm({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         <div className="rounded-lg border border-border-subtle bg-canvas p-3">
-          <p className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary"><Icon name="boxes" size={14} className="text-brand" /> Carga inicial (opcional)</p>
+          <p className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary"><Icon name="boxes" size={14} className="text-brand" /> Carga inicial (opcional)</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className={LABEL}>Cantidad inicial</label>
@@ -1152,15 +1178,15 @@ function NuevoProductoForm({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         {msg && (
-          <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+          <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
             <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
           </div>
         )}
-        <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+        <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
           {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Crear producto
         </button>
       </form>
-    </Card>
+    </SheetCard>
   );
 }
 
@@ -1273,15 +1299,15 @@ function PanelKit({ producto, bodegaId }: { producto: Producto; bodegaId: string
 
   return (
     <section className="rounded-lg border border-border-subtle p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary">
+      <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary">
         <Icon name="boxes" size={14} className="text-brand" /> Kit / combo
       </p>
 
       {impedimento ? (
-        <p className="rounded-md bg-info-soft px-2.5 py-2 text-[11px] text-info-text">{impedimento}</p>
+        <p className="rounded-md bg-info-soft px-2.5 py-2 text-[12px] text-info-text">{impedimento}</p>
       ) : (
         <>
-          <p className="mb-2 text-[11px] text-text-tertiary">
+          <p className="mb-2 text-[12px] text-text-tertiary">
             Al vender este producto se descuentan del inventario las piezas de abajo, no él.
             La factura sigue mostrando una sola línea con el kit y su precio.
           </p>
@@ -1289,14 +1315,14 @@ function PanelKit({ producto, bodegaId }: { producto: Producto; bodegaId: string
           {piezas === null ? <Loading /> : (
             <div className="flex flex-col gap-1.5">
               {piezas.length === 0 && (
-                <span className="text-[12px] text-text-tertiary">Sin piezas: hoy se vende como un producto normal.</span>
+                <span className="text-[13px] text-text-tertiary">Sin piezas: hoy se vende como un producto normal.</span>
               )}
               {piezas.map((x, i) => (
                 <div key={x.productoComponenteId} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5">
                   <Icon name={x.producto.esServicio ? "wrench" : "package"} size={13} className="shrink-0 text-brand" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] text-text-primary">{x.producto.nombre}</p>
-                    <p className="font-mono text-[10px] text-text-tertiary">
+                    <p className="truncate text-[14px] text-text-primary">{x.producto.nombre}</p>
+                    <p className="font-mono text-[11px] text-text-tertiary">
                       {x.producto.sku}
                       {x.producto.esServicio && " · servicio, no descuenta stock"}
                       {x.stock !== undefined && !x.producto.esServicio && ` · hay ${num(x.stock)}`}
@@ -1312,7 +1338,7 @@ function PanelKit({ producto, bodegaId }: { producto: Producto; bodegaId: string
                     className={`${FIELD} w-20 py-1 text-right`}
                     aria-label={`Cantidad de ${x.producto.nombre} por kit`}
                   />
-                  <span className="text-[11px] text-text-tertiary">por kit</span>
+                  <span className="text-[12px] text-text-tertiary">por kit</span>
                   <button
                     onClick={() => { setPiezas((s) => (s ?? []).filter((_, j) => j !== i)); setSucio(true); }}
                     className="text-text-tertiary hover:text-error-text" aria-label={`Quitar ${x.producto.nombre}`}
@@ -1338,11 +1364,11 @@ function PanelKit({ producto, bodegaId }: { producto: Producto; bodegaId: string
                     <li key={p.id}>
                       <button
                         type="button" onClick={() => agregar(p)} disabled={!!veto}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2 disabled:opacity-45"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2 disabled:opacity-45"
                       >
                         <Icon name="package" size={13} className="text-brand" />
                         <span className="min-w-0 flex-1 truncate text-text-primary">{p.nombre}</span>
-                        <span className="text-[11px] text-text-tertiary">{veto ?? p.sku}</span>
+                        <span className="text-[12px] text-text-tertiary">{veto ?? p.sku}</span>
                       </button>
                     </li>
                   );
@@ -1352,7 +1378,7 @@ function PanelKit({ producto, bodegaId }: { producto: Producto; bodegaId: string
           </div>
 
           {armables !== null && (
-            <p className="mt-2 rounded-md bg-canvas px-2.5 py-1.5 text-[11px] text-text-secondary">
+            <p className="mt-2 rounded-md bg-canvas px-2.5 py-1.5 text-[12px] text-text-secondary">
               Con las existencias de esta bodega se pueden armar{" "}
               <strong className="text-text-primary">{num(armables)}</strong>{" "}
               {armables === 1 ? "kit" : "kits"} · manda la pieza más escasa.
@@ -1360,12 +1386,12 @@ function PanelKit({ producto, bodegaId }: { producto: Producto; bodegaId: string
           )}
 
           {msg && (
-            <p className={`mt-2 text-[12px] ${msg.ok ? "text-success-text" : "text-error-text"}`}>{msg.text}</p>
+            <p className={`mt-2 text-[13px] ${msg.ok ? "text-success-text" : "text-error-text"}`}>{msg.text}</p>
           )}
 
           <button
             onClick={() => void guardar()} disabled={busy || !sucio}
-            className="mt-2 flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+            className="mt-2 flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             <Icon name={busy ? "loader" : "check"} size={15} className={busy ? "animate-spin" : ""} />
             {sucio ? "Guardar kit" : "Sin cambios"}
@@ -1423,7 +1449,7 @@ function PanelImagen({ producto }: { producto: Producto }) {
 
   return (
     <section className="rounded-lg border border-border-subtle p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary">
+      <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary">
         <Icon name="package" size={14} className="text-brand" /> Foto
       </p>
       <div className="flex items-start gap-3">
@@ -1435,11 +1461,11 @@ function PanelImagen({ producto }: { producto: Producto }) {
           </span>
         )}
         <div className="flex flex-1 flex-col gap-2">
-          <p className="text-[11px] text-text-tertiary">
+          <p className="text-[12px] text-text-tertiary">
             Se ve en el buscador del punto de venta y en el carrito. Se reduce sola antes de subir.
           </p>
           <div className="flex flex-wrap gap-2">
-            <label className={`cursor-pointer rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover ${busy ? "pointer-events-none opacity-60" : ""}`}>
+            <label className={`cursor-pointer rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover ${busy ? "pointer-events-none opacity-60" : ""}`}>
               {busy ? "Subiendo…" : tiene ? "Cambiar foto" : "Subir foto"}
               <input
                 type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
@@ -1447,12 +1473,12 @@ function PanelImagen({ producto }: { producto: Producto }) {
               />
             </label>
             {tiene && (
-              <button onClick={() => void quitar()} disabled={busy} className="rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-60">
+              <button onClick={() => void quitar()} disabled={busy} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-60">
                 Quitar
               </button>
             )}
           </div>
-          {msg && <p className={`text-[12px] ${msg.ok ? "text-success-text" : "text-error-text"}`}>{msg.text}</p>}
+          {msg && <p className={`text-[13px] ${msg.ok ? "text-success-text" : "text-error-text"}`}>{msg.text}</p>}
         </div>
       </div>
     </section>
@@ -1605,13 +1631,13 @@ function ProductoEditor({ producto, onClose }: { producto: Producto; onClose: ()
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-[15px] font-bold text-text-primary">{producto.nombre}</h3>
-            <p className="text-[11px] text-text-tertiary">SKU {producto.sku}</p>
+            <p className="text-[12px] text-text-tertiary">SKU {producto.sku}</p>
           </div>
           <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
 
         <section className="rounded-lg border border-border-subtle p-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary"><Icon name="sliders-horizontal" size={14} className="text-brand" /> Datos y precio</p>
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary"><Icon name="sliders-horizontal" size={14} className="text-brand" /> Datos y precio</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className={LABEL}>Nombre</label>
@@ -1637,35 +1663,35 @@ function ProductoEditor({ producto, onClose }: { producto: Producto; onClose: ()
               <input className={FIELD} value={f.codigoBarras} onChange={(e) => setF((s) => ({ ...s, codigoBarras: e.target.value }))} placeholder="Opcional" />
             </div>
           </div>
-          <label className="mt-3 flex items-center gap-2 text-[13px] text-text-secondary">
+          <label className="mt-3 flex items-center gap-2 text-[14px] text-text-secondary">
             <input type="checkbox" checked={f.activo} onChange={(e) => setF((s) => ({ ...s, activo: e.target.checked }))} className="h-4 w-4 rounded border-border-default" /> Producto activo (disponible para vender)
           </label>
-          <label className="mt-2 flex items-center gap-2 text-[13px] text-text-secondary">
+          <label className="mt-2 flex items-center gap-2 text-[14px] text-text-secondary">
             <input type="checkbox" checked={f.pesable} onChange={(e) => setF((s) => ({ ...s, pesable: e.target.checked }))} className="h-4 w-4 rounded border-border-default" /> Producto a granel (se vende por peso/báscula)
           </label>
-          <label className="mt-2 flex items-center gap-2 text-[13px] text-text-secondary">
+          <label className="mt-2 flex items-center gap-2 text-[14px] text-text-secondary">
             <input type="checkbox" checked={f.esServicio} onChange={(e) => setF((s) => ({ ...s, esServicio: e.target.checked, manejaLote: e.target.checked ? false : s.manejaLote, manejaSerie: e.target.checked ? false : s.manejaSerie }))} className="h-4 w-4 rounded border-border-default" /> Es un servicio (mano de obra, instalación, domicilio): no tiene existencias
           </label>
-          <label className={`mt-2 flex items-center gap-2 text-[13px] text-text-secondary ${f.esServicio ? "opacity-50" : ""}`}>
+          <label className={`mt-2 flex items-center gap-2 text-[14px] text-text-secondary ${f.esServicio ? "opacity-50" : ""}`}>
             <input type="checkbox" disabled={f.esServicio} checked={f.manejaLote} onChange={(e) => setF((s) => ({ ...s, manejaLote: e.target.checked }))} className="h-4 w-4 rounded border-border-default" /> Maneja lote (vencimiento y origen del empaque)
           </label>
-          <label className={`mt-2 flex items-center gap-2 text-[13px] text-text-secondary ${f.esServicio ? "opacity-50" : ""}`}>
+          <label className={`mt-2 flex items-center gap-2 text-[14px] text-text-secondary ${f.esServicio ? "opacity-50" : ""}`}>
             <input type="checkbox" disabled={f.esServicio} checked={f.manejaSerie} onChange={(e) => setF((s) => ({ ...s, manejaSerie: e.target.checked }))} className="h-4 w-4 rounded border-border-default" /> Maneja número de serie (garantías por unidad)
           </label>
           {f.esServicio && (
-            <p className="mt-1.5 text-[11px] text-text-tertiary">
+            <p className="mt-1.5 text-[12px] text-text-tertiary">
               Un servicio se factura y liquida IVA como cualquier línea, pero nunca toca el inventario. El taller
               factura aquí su mano de obra (por convención, SKU <span className="font-mono">SERV-MO</span>).
             </p>
           )}
           {(f.manejaLote || f.manejaSerie) && (
-            <p className="mt-1.5 text-[11px] text-text-tertiary">
+            <p className="mt-1.5 text-[12px] text-text-tertiary">
               Con esto activo, el POS pedirá {f.manejaSerie ? "las series de cada unidad" : "el lote"} al vender.
               Los lotes y series se cargan en Inventario › Lotes y series.
             </p>
           )}
           <BotonAccion icono="check" textoCargando="Guardando…" cargando={busy} onClick={guardarDatos}
-            className="mt-3 flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover">
+            className="mt-3 flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover">
             Guardar datos
           </BotonAccion>
         </section>
@@ -1675,15 +1701,15 @@ function ProductoEditor({ producto, onClose }: { producto: Producto; onClose: ()
         <PanelKit producto={producto} bodegaId={aj.bodegaId} />
 
         <section className="rounded-lg border border-border-subtle p-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary"><Icon name="package-check" size={14} className="text-brand" /> Códigos de barras</p>
-          <p className="mb-2 text-[11px] text-text-tertiary">EAN/UPC del empaque, o el PLU (código corto) que imprime la balanza para productos a granel.</p>
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary"><Icon name="package-check" size={14} className="text-brand" /> Códigos de barras</p>
+          <p className="mb-2 text-[12px] text-text-tertiary">EAN/UPC del empaque, o el PLU (código corto) que imprime la balanza para productos a granel.</p>
           <div className="flex flex-col gap-1.5">
-            {codigos.length === 0 && <span className="text-[12px] text-text-tertiary">Sin códigos registrados.</span>}
+            {codigos.length === 0 && <span className="text-[13px] text-text-tertiary">Sin códigos registrados.</span>}
             {codigos.map((c) => (
-              <div key={c.id} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5 text-[13px]">
+              <div key={c.id} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5 text-[14px]">
                 <Icon name="package-check" size={13} className="text-brand" />
                 <span className="font-mono text-text-primary">{c.codigo}</span>
-                {c.udm && <span className="text-[11px] text-text-tertiary">({c.udm.codigo})</span>}
+                {c.udm && <span className="text-[12px] text-text-tertiary">({c.udm.codigo})</span>}
                 <button onClick={() => quitarCodigo(c.id)} disabled={busy} className="ml-auto text-text-tertiary hover:text-error-text"><Icon name="x" size={14} /></button>
               </div>
             ))}
@@ -1701,17 +1727,17 @@ function ProductoEditor({ producto, onClose }: { producto: Producto; onClose: ()
               </select>
             </div>
             <BotonAccion icono="plus" textoCargando="Agregando…" cargando={busy} onClick={agregarCodigo}
-              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover">
+              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover">
               Agregar
             </BotonAccion>
           </div>
         </section>
 
         <section className="rounded-lg border border-border-subtle p-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary"><Icon name="layers" size={14} className="text-brand" /> Unidades de venta / compra</p>
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary"><Icon name="layers" size={14} className="text-brand" /> Unidades de venta / compra</p>
           <div className="flex flex-col gap-1.5">
             {udmsProd.map((u) => (
-              <div key={u.udm.id} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5 text-[13px]">
+              <div key={u.udm.id} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5 text-[14px]">
                 <span className="font-semibold text-text-primary">{u.udm.codigo}</span>
                 <span className="text-text-tertiary">{u.udm.nombre}</span>
                 <span className="ml-auto text-text-secondary">{u.esBase ? "base ×1" : `×${Number(u.factor)}`}</span>
@@ -1732,28 +1758,28 @@ function ProductoEditor({ producto, onClose }: { producto: Producto; onClose: ()
               <input className={FIELD} type="number" min="0" step="any" value={nu.factor} onChange={(e) => setNu((s) => ({ ...s, factor: e.target.value }))} placeholder="12" />
             </div>
             <BotonAccion icono="plus" textoCargando="Agregando…" cargando={busy} onClick={agregarUdm}
-              className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">
+              className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">
               Agregar
             </BotonAccion>
           </div>
-          <p className="mt-1.5 text-[11px] text-text-tertiary">Ej. «caja» = 12 → al vender 1 caja se descuentan 12 en la UDM base.</p>
+          <p className="mt-1.5 text-[12px] text-text-tertiary">Ej. «caja» = 12 → al vender 1 caja se descuentan 12 en la UDM base.</p>
         </section>
 
         <section className="rounded-lg border border-border-subtle p-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary"><Icon name="warehouse" size={14} className="text-brand" /> Stock por bodega</p>
-          {!saldos ? <Loading /> : saldos.length === 0 ? <p className="text-[12px] text-text-tertiary">Sin existencias todavía.</p> : (
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary"><Icon name="warehouse" size={14} className="text-brand" /> Stock por bodega</p>
+          {!saldos ? <Loading /> : saldos.length === 0 ? <p className="text-[13px] text-text-tertiary">Sin existencias todavía.</p> : (
             <div className="flex flex-col gap-1">
               {saldos.map((s) => (
-                <div key={s.id} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5 text-[13px]">
+                <div key={s.id} className="flex items-center gap-2 rounded-md bg-canvas px-2.5 py-1.5 text-[14px]">
                   <span className="font-medium text-text-primary">{s.bodega.nombre}</span>
                   <span className="ml-auto font-semibold text-text-primary">{num(s.cantidad)}</span>
-                  {verCosto && <span className="w-24 text-right text-[12px] text-text-tertiary">{money(s.costoPromedio)}</span>}
+                  {verCosto && <span className="w-24 text-right text-[13px] text-text-tertiary">{money(s.costoPromedio)}</span>}
                 </div>
               ))}
             </div>
           )}
           <div className="mt-3 rounded-lg border border-border-subtle bg-canvas p-2.5">
-            <p className="mb-2 text-[11px] font-semibold text-text-secondary">Ajustar stock (postea al kardex)</p>
+            <p className="mb-2 text-[12px] font-semibold text-text-secondary">Ajustar stock (postea al kardex)</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <CampoBodega label={null} bodegas={bodegas} value={aj.bodegaId} onChange={(id) => setAj((s) => ({ ...s, bodegaId: id }))} />
               <select className={FIELD} value={aj.signo} onChange={(e) => setAj((s) => ({ ...s, signo: e.target.value }))}>
@@ -1768,13 +1794,13 @@ function ProductoEditor({ producto, onClose }: { producto: Producto; onClose: ()
               <input className={`${FIELD} col-span-2 sm:col-span-3`} value={aj.motivo} onChange={(e) => setAj((s) => ({ ...s, motivo: e.target.value }))} placeholder="Motivo del ajuste" />
             </div>
             <BotonAccion icono="check" textoCargando="Aplicando…" cargando={busy} onClick={ajustar}
-              className="mt-2 flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+              className="mt-2 flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
               Aplicar ajuste
             </BotonAccion>
           </div>
         </section>
 
-        {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+        {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
       </div>
     </div>
   );
@@ -1838,13 +1864,13 @@ function ExistenciasView({ pathname }: { pathname: string }) {
     <>
       {/* Con una sola bodega el filtro no filtra nada: «Todas» y la única son la misma lista. */}
       <PageHead pathname={pathname} actions={bodegas.length > 1 ? (
-        <select value={bodega} onChange={(e) => setBodega(e.target.value)} className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-[12px] text-text-primary outline-none focus:border-border-focus">
+        <select value={bodega} onChange={(e) => setBodega(e.target.value)} className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-[13px] text-text-primary outline-none focus:border-border-focus">
           <option value="">Todas las bodegas</option>
           {bodegas.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
         </select>
       ) : undefined} />
       {err && <ErrorBox />}
-      <Card title="Existencias por bodega" icon="warehouse" right={<span className="text-[11px] text-text-tertiary">Clic en una fila para ver el kardex</span>}>
+      <Card title="Existencias por bodega" icon="warehouse" right={<span className="text-[12px] text-text-tertiary">Clic en una fila para ver el kardex</span>}>
         {!saldos ? <Loading /> : (
           <Table
             cols={[{ key: "producto", label: "Producto" }, { key: "bodega", label: "Bodega" }, { key: "cant", label: "Cantidad", align: "right" }, ...(verCosto ? [{ key: "costo", label: "Costo prom.", align: "right" as const }, { key: "valor", label: "Valor", align: "right" as const }] : [])]}
@@ -1913,12 +1939,12 @@ function BodegasView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nueva bodega"}
         </button>
       } />
       {open && (
-        <Card title="Nueva bodega" icon="package-plus">
+        <SheetCard onClose={() => setOpen(false)} title="Nueva bodega" icon="package-plus">
           <form onSubmit={submit} className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -1938,20 +1964,20 @@ function BodegasView({ pathname }: { pathname: string }) {
                 <input className={FIELD} value={f.direccion} onChange={(e) => setF((s) => ({ ...s, direccion: e.target.value }))} placeholder="Cra 10 #5-20" />
               </div>
             </div>
-            <label className="flex items-center gap-2 text-[13px] text-text-secondary">
+            <label className="flex items-center gap-2 text-[14px] text-text-secondary">
               <input type="checkbox" checked={f.esPrincipal} onChange={(e) => setF((s) => ({ ...s, esPrincipal: e.target.checked }))} className="h-4 w-4 rounded border-border-default" />
               Marcar como bodega principal
             </label>
             {msg && (
-              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                 <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
               </div>
             )}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Crear bodega
             </button>
           </form>
-        </Card>
+        </SheetCard>
       )}
       {!bodegas ? <Loading /> : (
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1960,22 +1986,22 @@ function BodegasView({ pathname }: { pathname: string }) {
             return (
               <div key={b.id} className="rounded-xl border border-border-subtle bg-surface p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-active text-[12px] font-bold text-brand">{b.codigo}</span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-active text-[13px] font-bold text-brand">{b.codigo}</span>
                   <div className="flex-1">
                     <p className="text-[14px] font-bold text-text-primary">{b.nombre}</p>
-                    <p className="text-[11px] text-text-tertiary">{b.ciudad ?? "—"}</p>
+                    <p className="text-[12px] text-text-tertiary">{b.ciudad ?? "—"}</p>
                   </div>
-                  {b.esPrincipal && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">Principal</span>}
+                  {b.esPrincipal && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">Principal</span>}
                 </div>
                 <div className={`mt-4 grid gap-2 ${verCosto ? "grid-cols-2" : "grid-cols-1"}`}>
                   <div className="rounded-lg bg-canvas p-2.5">
                     <p className="text-[16px] font-bold text-text-primary">{num(a.productos)}</p>
-                    <p className="text-[11px] text-text-tertiary">Productos</p>
+                    <p className="text-[12px] text-text-tertiary">Productos</p>
                   </div>
                   {verCosto && (
                     <div className="rounded-lg bg-canvas p-2.5">
                       <p className="text-[16px] font-bold text-text-primary">{money(a.valor)}</p>
-                      <p className="text-[11px] text-text-tertiary">Valorizado</p>
+                      <p className="text-[12px] text-text-tertiary">Valorizado</p>
                     </div>
                   )}
                 </div>
@@ -2036,12 +2062,12 @@ function AjustesView({ pathname }: { pathname: string }) {
     } finally { setBusy(false); }
   }
 
-  const inp = "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[13px] text-text-primary outline-none focus:border-border-focus";
-  const lbl = "mb-1.5 block text-[12px] font-semibold text-text-secondary";
+  const inp = "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[14px] text-text-primary outline-none focus:border-border-focus";
+  const lbl = "mb-1.5 block text-[13px] font-semibold text-text-secondary";
 
   return (
     <>
-      <PageHead pathname={pathname} actions={<span className="rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success-text">Escribe en el kardex</span>} />
+      <PageHead pathname={pathname} actions={<span className="rounded-full bg-success-soft px-2.5 py-1 text-[12px] font-semibold text-success-text">Escribe en el kardex</span>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Card title="Nuevo ajuste de inventario" icon="sliders-horizontal">
           <form onSubmit={submit} className="flex flex-col gap-4 p-2">
@@ -2052,10 +2078,10 @@ function AjustesView({ pathname }: { pathname: string }) {
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                   {results.map((p) => (
                     <li key={p.id}>
-                      <button type="button" onClick={() => pick(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
+                      <button type="button" onClick={() => pick(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
                         <Icon name="package" size={14} className="text-brand" />
                         <span className="font-medium text-text-primary">{p.nombre}</span>
-                        <span className="ml-auto text-[11px] text-text-tertiary">{p.sku}</span>
+                        <span className="ml-auto text-[12px] text-text-tertiary">{p.sku}</span>
                       </button>
                     </li>
                   ))}
@@ -2077,7 +2103,7 @@ function AjustesView({ pathname }: { pathname: string }) {
                 <label className={lbl}>Signo</label>
                 <div className="flex gap-2">
                   {(["POSITIVO", "NEGATIVO"] as const).map((s) => (
-                    <button key={s} type="button" onClick={() => setSigno(s)} className={`flex flex-1 items-center justify-center gap-1 rounded-lg border px-3 py-2.5 text-[13px] font-semibold transition-colors ${signo === s ? (s === "POSITIVO" ? "border-success-text bg-success-soft text-success-text" : "border-error-text bg-error-soft text-error-text") : "border-border-default text-text-secondary hover:bg-surface-2"}`}>
+                    <button key={s} type="button" onClick={() => setSigno(s)} className={`flex flex-1 items-center justify-center gap-1 rounded-lg border px-3 py-2.5 text-[14px] font-semibold transition-colors ${signo === s ? (s === "POSITIVO" ? "border-success-text bg-success-soft text-success-text" : "border-error-text bg-error-soft text-error-text") : "border-border-default text-text-secondary hover:bg-surface-2"}`}>
                       <Icon name={s === "POSITIVO" ? "arrow-up" : "arrow-down"} size={14} /> {s === "POSITIVO" ? "Entrada" : "Salida"}
                     </button>
                   ))}
@@ -2093,17 +2119,17 @@ function AjustesView({ pathname }: { pathname: string }) {
               <input className={inp} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Conteo físico, avería, sobrante…" />
             </div>
             {msg && (
-              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                 <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
               </div>
             )}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Aplicar ajuste
             </button>
           </form>
         </Card>
         <Card title="Cómo funciona" icon="shield-check">
-          <div className="flex flex-col gap-3 p-3 text-[13px] text-text-secondary">
+          <div className="flex flex-col gap-3 p-3 text-[14px] text-text-secondary">
             <p>El ajuste <strong className="text-text-primary">no edita un saldo a mano</strong>: registra un movimiento en el kardex (append-only) y el saldo se recalcula con costo promedio ponderado.</p>
             <p>La cantidad se convierte a la <strong className="text-text-primary">UDM base</strong> del producto según el factor configurado (ej. 1 caja = 12 unidades).</p>
             <p>Tras aplicar, míralo reflejado en <strong className="text-text-primary">Existencias y kardex</strong>.</p>
@@ -2124,7 +2150,7 @@ function AlertasView({ pathname }: { pathname: string }) {
 
   return (
     <>
-      <PageHead pathname={pathname} actions={data ? <span className="rounded-full bg-warning-soft px-2.5 py-1 text-[11px] font-semibold text-warning-text">{num(data.length)} por reordenar</span> : undefined} />
+      <PageHead pathname={pathname} actions={data ? <span className="rounded-full bg-warning-soft px-2.5 py-1 text-[12px] font-semibold text-warning-text">{num(data.length)} por reordenar</span> : undefined} />
       {err && <ErrorBox />}
       <Card title="Productos en o bajo el stock mínimo" icon="gauge">
         {!data ? <Loading /> : (
@@ -2223,18 +2249,18 @@ function TrasladosView({ pathname }: { pathname: string }) {
         destino deben ser distintos», se explica y se deja el histórico visible.
       */}
       <PageHead pathname={pathname} actions={bodegas.length >= 2 ? (
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nuevo traslado"}
         </button>
       ) : undefined} />
       {bodegas.length === 1 && (
-        <div className="mb-3 flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2.5 text-[12px] text-info-text">
+        <div className="mb-3 flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2.5 text-[13px] text-info-text">
           <Icon name="info" size={15} className="mt-0.5 shrink-0" />
           Solo hay una bodega ({bodegas[0].nombre}), así que no hay traslados que hacer. Esta pantalla se activa sola al crear una segunda bodega en Inventario › Bodegas.
         </div>
       )}
       {open && bodegas.length >= 2 && (
-        <Card title="Nuevo traslado entre bodegas" icon="arrow-left-right">
+        <SheetCard onClose={() => setOpen(false)} title="Nuevo traslado entre bodegas" icon="arrow-left-right">
           <form onSubmit={submit} className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -2257,10 +2283,10 @@ function TrasladosView({ pathname }: { pathname: string }) {
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                   {results.map((p) => (
                     <li key={p.id}>
-                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
+                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
                         <Icon name="package" size={14} className="text-brand" />
                         <span className="font-medium text-text-primary">{p.nombre}</span>
-                        <span className="ml-auto text-[11px] text-text-tertiary">{p.sku}</span>
+                        <span className="ml-auto text-[12px] text-text-tertiary">{p.sku}</span>
                       </button>
                     </li>
                   ))}
@@ -2272,9 +2298,9 @@ function TrasladosView({ pathname }: { pathname: string }) {
                 {lineas.map((l, i) => (
                   <div key={l.producto.id} className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                     <Icon name="package" size={14} className="text-brand" />
-                    <span className="flex-1 truncate text-[13px] font-medium text-text-primary">{l.producto.nombre}</span>
-                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-24 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[13px] outline-none focus:border-border-focus" />
-                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="rounded-lg border border-border-default bg-surface px-2 py-1.5 text-[12px] outline-none focus:border-border-focus">
+                    <span className="flex-1 truncate text-[14px] font-medium text-text-primary">{l.producto.nombre}</span>
+                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-24 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[14px] outline-none focus:border-border-focus" />
+                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="rounded-lg border border-border-default bg-surface px-2 py-1.5 text-[13px] outline-none focus:border-border-focus">
                       {(l.producto.udms ?? []).map((u) => <option key={u.udm.id} value={u.udm.id}>{u.udm.codigo}{u.esBase ? " (base)" : ""}</option>)}
                     </select>
                     <button type="button" onClick={() => setLineas((s) => s.filter((_, j) => j !== i))} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
@@ -2287,15 +2313,15 @@ function TrasladosView({ pathname }: { pathname: string }) {
               <input className={FIELD} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Surtido, reabastecimiento…" />
             </div>
             {msg && (
-              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                 <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
               </div>
             )}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="arrow-left-right" size={15} />} Registrar traslado
             </button>
           </form>
-        </Card>
+        </SheetCard>
       )}
       <Card title="Traslados entre bodegas" icon="arrow-left-right">
         {!traslados ? <Loading /> : traslados.length === 0 ? <Empty text="Aún no hay traslados. Crea el primero con «Nuevo traslado»." /> : (
@@ -2349,7 +2375,7 @@ function LotesView({ pathname }: { pathname: string }) {
       <div className="mb-4 flex gap-1 rounded-lg border border-border-subtle bg-surface p-1">
         {([["lotes", "Lotes y vencimientos", "layers"], ["series", "Números de serie", "shield-check"]] as const).map(([k, label, icon]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[12px] font-semibold ${tab === k ? "bg-brand text-white" : "text-text-secondary hover:bg-surface-2"}`}>
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[13px] font-semibold ${tab === k ? "bg-brand text-white" : "text-text-secondary hover:bg-surface-2"}`}>
             <Icon name={icon} size={14} /> {label}
           </button>
         ))}
@@ -2404,7 +2430,7 @@ function LotesPanel() {
     <>
       {criticos.length > 0 && (
         <div className="mb-4 rounded-xl border border-warning-border bg-warning-soft p-4">
-          <div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-warning-text">
+          <div className="mb-2 flex items-center gap-2 text-[14px] font-bold text-warning-text">
             <Icon name="alert-triangle" size={16} />
             {alertas!.vencidos.length > 0
               ? `${alertas!.vencidos.length} lote(s) vencido(s) todavía con existencias`
@@ -2412,7 +2438,7 @@ function LotesPanel() {
           </div>
           <div className="flex flex-wrap gap-2">
             {criticos.slice(0, 8).map((l) => (
-              <span key={l.id} className="rounded-md bg-surface px-2 py-1 text-[11px] text-text-secondary">
+              <span key={l.id} className="rounded-md bg-surface px-2 py-1 text-[12px] text-text-secondary">
                 <b>{l.producto.nombre}</b> · lote {l.codigo} · {l.saldoTotal} und ·{" "}
                 {l.diasParaVencer !== null && l.diasParaVencer < 0 ? `vencido hace ${-l.diasParaVencer} d` : `vence en ${l.diasParaVencer} d`}
               </span>
@@ -2426,15 +2452,15 @@ function LotesPanel() {
           <Icon name="search" size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
           <input className={`${FIELD} pl-9`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por lote, producto o SKU…" />
         </div>
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nuevo lote"}
         </button>
       </div>
 
       {open && (
-        <Card title="Crear lote" icon="layers">
+        <SheetCard onClose={() => setOpen(false)} title="Crear lote" icon="layers">
           <div className="flex flex-col gap-3 p-2">
-            <p className="text-[12px] text-text-secondary">
+            <p className="text-[13px] text-text-secondary">
               El lote agrupa unidades que comparten origen y vencimiento. El producto debe tener activada
               la opción <b>&ldquo;maneja lote&rdquo;</b> en su editor; si no, el sistema lo rechaza.
             </p>
@@ -2443,8 +2469,8 @@ function LotesPanel() {
               {prod ? (
                 <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                   <Icon name="package" size={14} className="text-brand" />
-                  <span className="flex-1 truncate text-[13px]">{prod.nombre}</span>
-                  <span className="text-[11px] text-text-tertiary">{prod.sku}</span>
+                  <span className="flex-1 truncate text-[14px]">{prod.nombre}</span>
+                  <span className="text-[12px] text-text-tertiary">{prod.sku}</span>
                   <button onClick={() => setProd(null)} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
                 </div>
               ) : (
@@ -2454,8 +2480,8 @@ function LotesPanel() {
                     <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                       {results.map((p) => (
                         <li key={p.id}>
-                          <button type="button" onClick={() => { setProd(p); setResults([]); setBusca(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
-                            <Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[11px] text-text-tertiary">{p.sku}</span>
+                          <button type="button" onClick={() => { setProd(p); setResults([]); setBusca(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
+                            <Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[12px] text-text-tertiary">{p.sku}</span>
                           </button>
                         </li>
                       ))}
@@ -2468,18 +2494,18 @@ function LotesPanel() {
               <div><label className={LABEL}>Código del lote *</label><input className={FIELD} value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Ej: L-2026-04" /></div>
               <div><label className={LABEL}>Vence (opcional)</label><input type="date" className={FIELD} value={vence} onChange={(e) => setVence(e.target.value)} /></div>
             </div>
-            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
-            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="plus" size={15} />} Crear lote
             </button>
           </div>
-        </Card>
+        </SheetCard>
       )}
 
       <Card title={`Lotes${lotes ? ` (${lotes.length})` : ""}`} icon="layers">
-        {!lotes ? <div className="p-6 text-center text-[13px] text-text-tertiary">Cargando…</div>
+        {!lotes ? <div className="p-6 text-center text-[14px] text-text-tertiary">Cargando…</div>
           : lotes.length === 0 ? (
-            <div className="p-6 text-center text-[13px] text-text-tertiary">
+            <div className="p-6 text-center text-[14px] text-text-tertiary">
               Todavía no hay lotes. Actívale &ldquo;maneja lote&rdquo; a un producto y créale el primero.
             </div>
           ) : (
@@ -2492,13 +2518,13 @@ function LotesPanel() {
               ]}
               rows={lotes.map((l) => ({
                 prod: <span title={l.producto.sku}>{l.producto.nombre}</span>,
-                lote: <span className="font-mono text-[12px]">{l.codigo}</span>,
+                lote: <span className="font-mono text-[13px]">{l.codigo}</span>,
                 cant: num(l.saldoTotal),
                 bod: l.porBodega.length ? l.porBodega.map((b) => `${b.codigoBodega} ${num(b.cantidad)}`).join(" · ") : "—",
                 vence: l.fechaVencimiento ? new Date(l.fechaVencimiento).toLocaleDateString("es-CO") : "—",
                 estado: etiquetaVencimiento[l.estadoVencimiento],
                 acc: (
-                  <button onClick={() => setEntrada(l)} className="rounded-md border border-border-default px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-2">
+                  <button onClick={() => setEntrada(l)} className="rounded-md border border-border-default px-2 py-1 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
                     Entrada
                   </button>
                 ),
@@ -2562,7 +2588,7 @@ function EntradaLoteModal({ lote, onClose, onHecho }: { lote: LoteRow; onClose: 
           <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
         <div className="space-y-3 p-4">
-          <p className="text-[12px] text-text-secondary">{lote.producto.nombre} · existencias actuales: <b>{num(lote.saldoTotal)}</b></p>
+          <p className="text-[13px] text-text-secondary">{lote.producto.nombre} · existencias actuales: <b>{num(lote.saldoTotal)}</b></p>
           <div className="grid grid-cols-2 gap-3">
             <CampoBodega label="Bodega *" bodegas={bodegas} value={f.bodegaId} onChange={(id) => setF((s) => ({ ...s, bodegaId: id }))} />
             <div><label className={LABEL}>Unidad *</label><select className={FIELD} value={f.udmId} onChange={(e) => setF((s) => ({ ...s, udmId: e.target.value }))}>{udms.map((u) => <option key={u.udm.id} value={u.udm.id}>{u.udm.codigo}</option>)}</select></div>
@@ -2570,11 +2596,11 @@ function EntradaLoteModal({ lote, onClose, onHecho }: { lote: LoteRow; onClose: 
             <div><label className={LABEL}>Costo unitario</label><input type="number" min="0" step="any" className={FIELD} value={f.costoUnitario} onChange={(e) => setF((s) => ({ ...s, costoUnitario: e.target.value }))} placeholder="Recalcula el promedio" /></div>
           </div>
           <div><label className={LABEL}>Motivo</label><input className={FIELD} value={f.motivo} onChange={(e) => setF((s) => ({ ...s, motivo: e.target.value }))} placeholder="Opcional" /></div>
-          {msg && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {msg}</div>}
+          {msg && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {msg}</div>}
         </div>
         <div className="flex justify-end gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
-          <button onClick={() => void enviar()} disabled={busy} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <button onClick={() => void enviar()} disabled={busy} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
             {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="package-plus" size={15} />} Registrar entrada
           </button>
         </div>
@@ -2646,15 +2672,15 @@ function SeriesPanel() {
           <option value="">Todos los estados</option>
           {["DISPONIBLE", "VENDIDA", "EN_GARANTIA", "EN_RMA", "DADA_DE_BAJA"].map((e) => <option key={e} value={e}>{e.replace(/_/g, " ")}</option>)}
         </select>
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Registrar series"}
         </button>
       </div>
 
       {open && (
-        <Card title="Registrar números de serie" icon="shield-check">
+        <SheetCard onClose={() => setOpen(false)} title="Registrar números de serie" icon="shield-check">
           <div className="flex flex-col gap-3 p-2">
-            <p className="text-[12px] text-text-secondary">
+            <p className="text-[13px] text-text-secondary">
               Cada serie es <b>una unidad física</b>, así que al registrarlas entran al stock de la bodega
               (una unidad por serie). El producto debe tener activado <b>&ldquo;maneja serie&rdquo;</b>.
             </p>
@@ -2663,7 +2689,7 @@ function SeriesPanel() {
               {prod ? (
                 <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                   <Icon name="package" size={14} className="text-brand" />
-                  <span className="flex-1 truncate text-[13px]">{prod.nombre}</span>
+                  <span className="flex-1 truncate text-[14px]">{prod.nombre}</span>
                   <button onClick={() => setProd(null)} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
                 </div>
               ) : (
@@ -2673,8 +2699,8 @@ function SeriesPanel() {
                     <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                       {results.map((p) => (
                         <li key={p.id}>
-                          <button type="button" onClick={() => { setProd(p); setResults([]); setBusca(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
-                            <Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[11px] text-text-tertiary">{p.sku}</span>
+                          <button type="button" onClick={() => { setProd(p); setResults([]); setBusca(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
+                            <Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[12px] text-text-tertiary">{p.sku}</span>
                           </button>
                         </li>
                       ))}
@@ -2690,29 +2716,29 @@ function SeriesPanel() {
             <div>
               <label className={LABEL}>Números de serie * <span className="font-normal text-text-tertiary">(uno por línea, o separados por coma)</span></label>
               <textarea className={`${FIELD} min-h-[92px] font-mono`} value={numeros} onChange={(e) => setNumeros(e.target.value)} placeholder={"TP-9001\nTP-9002\nTP-9003"} />
-              {lista.length > 0 && <p className="mt-1 text-[11px] text-text-tertiary">{lista.length} serie(s) · entrarán {lista.length} unidad(es) al stock</p>}
+              {lista.length > 0 && <p className="mt-1 text-[12px] text-text-tertiary">{lista.length} serie(s) · entrarán {lista.length} unidad(es) al stock</p>}
             </div>
-            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
-            <button onClick={() => void registrar()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+            <button onClick={() => void registrar()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="shield-check" size={15} />} Registrar series
             </button>
           </div>
-        </Card>
+        </SheetCard>
       )}
 
       <Card title={`Series${series ? ` (${series.length})` : ""}`} icon="shield-check">
-        {!series ? <div className="p-6 text-center text-[13px] text-text-tertiary">Cargando…</div>
+        {!series ? <div className="p-6 text-center text-[14px] text-text-tertiary">Cargando…</div>
           : series.length === 0 ? (
-            <div className="p-6 text-center text-[13px] text-text-tertiary">
+            <div className="p-6 text-center text-[14px] text-text-tertiary">
               No hay series registradas con ese filtro.
             </div>
           ) : (
             <>
-              <p className="px-1 pb-2 text-[11px] text-text-tertiary">Clic en una fila para ver dónde está, a quién se le vendió y sus garantías.</p>
+              <p className="px-1 pb-2 text-[12px] text-text-tertiary">Clic en una fila para ver dónde está, a quién se le vendió y sus garantías.</p>
               <Table
                 cols={[{ key: "serie", label: "N° de serie" }, { key: "prod", label: "Producto" }, { key: "estado", label: "Estado", badge: true }, { key: "alta", label: "Registrada" }]}
                 rows={series.map((s) => ({
-                  serie: <span className="font-mono text-[12px] font-semibold">{s.numeroSerie}</span>,
+                  serie: <span className="font-mono text-[13px] font-semibold">{s.numeroSerie}</span>,
                   prod: s.producto.nombre,
                   estado: s.estado.replace(/_/g, " "),
                   alta: new Date(s.creadoEn).toLocaleDateString("es-CO"),
@@ -2753,45 +2779,45 @@ function SerieDetalleModal({ serie, onClose, onCambio }: { serie: SerieDetalle; 
           <h3 className="flex items-center gap-2 text-[14px] font-bold text-text-primary">
             <Icon name="shield-check" size={16} className="text-brand" />
             <span className="font-mono">{serie.numeroSerie}</span>
-            <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-text-secondary">{serie.estado.replace(/_/g, " ")}</span>
+            <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-semibold text-text-secondary">{serie.estado.replace(/_/g, " ")}</span>
           </h3>
           <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
 
         <div className="space-y-4 p-4">
           <div className="rounded-lg border border-border-subtle bg-canvas p-3">
-            <p className="text-[13px] font-semibold text-text-primary">{serie.producto.nombre}</p>
-            <p className="text-[11px] text-text-tertiary">SKU {serie.producto.sku} · registrada el {new Date(serie.creadoEn).toLocaleDateString("es-CO")}</p>
+            <p className="text-[14px] font-semibold text-text-primary">{serie.producto.nombre}</p>
+            <p className="text-[12px] text-text-tertiary">SKU {serie.producto.sku} · registrada el {new Date(serie.creadoEn).toLocaleDateString("es-CO")}</p>
           </div>
 
           <div>
-            <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-text-tertiary">Venta</h4>
+            <h4 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-text-tertiary">Venta</h4>
             {serie.venta ? (
-              <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[13px]">
+              <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[14px]">
                 <p><b>{serie.venta.cliente}</b>{serie.venta.documento ? ` · ${serie.venta.documento}` : ""}</p>
-                <p className="text-[12px] text-text-secondary">
+                <p className="text-[13px] text-text-secondary">
                   Factura {serie.venta.numeroFiscal ?? "—"} · {new Date(serie.venta.fecha).toLocaleDateString("es-CO")}
                   {serie.venta.telefono ? ` · tel ${serie.venta.telefono}` : ""}
                 </p>
               </div>
-            ) : <p className="text-[12px] text-text-tertiary">Todavía en inventario, no se ha vendido.</p>}
+            ) : <p className="text-[13px] text-text-tertiary">Todavía en inventario, no se ha vendido.</p>}
           </div>
 
           <div>
-            <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-text-tertiary">Garantías / RMA</h4>
+            <h4 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-text-tertiary">Garantías / RMA</h4>
             {serie.garantias.length ? (
               <ul className="space-y-1">
                 {serie.garantias.map((g) => (
-                  <li key={g.id} className="rounded-lg border border-border-subtle bg-canvas px-3 py-2 text-[12px]">
+                  <li key={g.id} className="rounded-lg border border-border-subtle bg-canvas px-3 py-2 text-[13px]">
                     <b>{g.estado}</b> · {g.descripcion ?? "sin descripción"} · {new Date(g.creadoEn).toLocaleDateString("es-CO")}
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[12px] text-text-tertiary">Sin garantías registradas.</p>}
+            ) : <p className="text-[13px] text-text-tertiary">Sin garantías registradas.</p>}
           </div>
 
           <div>
-            <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-text-tertiary">Recorrido</h4>
+            <h4 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-text-tertiary">Recorrido</h4>
             <Table
               cols={[{ key: "fecha", label: "Fecha" }, { key: "tipo", label: "Movimiento", badge: true }, { key: "bod", label: "Bodega" }, { key: "cant", label: "Cant.", align: "right" }, { key: "nota", label: "Nota" }]}
               rows={serie.movimientos.map((m) => ({
@@ -2809,16 +2835,16 @@ function SerieDetalleModal({ serie, onClose, onCambio }: { serie: SerieDetalle; 
               <div className="space-y-2 rounded-lg border border-error-border bg-error-soft p-3">
                 <label className={LABEL}>Motivo de la baja</label>
                 <input className={FIELD} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej: dañada en bodega" autoFocus />
-                {msg && <p className="text-[12px] text-error-text">{msg}</p>}
+                {msg && <p className="text-[13px] text-error-text">{msg}</p>}
                 <div className="flex gap-2">
-                  <button onClick={() => setBajaAbierta(false)} className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[12px] font-semibold text-text-secondary">Cancelar</button>
-                  <button onClick={() => void darBaja()} disabled={busy} className="flex items-center gap-2 rounded-lg bg-error-text px-3 py-2 text-[12px] font-semibold text-white disabled:opacity-60">
+                  <button onClick={() => setBajaAbierta(false)} className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] font-semibold text-text-secondary">Cancelar</button>
+                  <button onClick={() => void darBaja()} disabled={busy} className="flex items-center gap-2 rounded-lg bg-error-text px-3 py-2 text-[13px] font-semibold text-white disabled:opacity-60">
                     {busy ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="package-x" size={14} />} Confirmar baja
                   </button>
                 </div>
               </div>
             ) : (
-              <button onClick={() => setBajaAbierta(true)} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-error-text hover:bg-error-soft">
+              <button onClick={() => setBajaAbierta(true)} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-error-text hover:bg-error-soft">
                 <Icon name="package-x" size={14} /> Dar de baja esta unidad
               </button>
             )
@@ -2957,7 +2983,7 @@ function ConciliacionView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setCargar((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setCargar((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={cargar ? "x" : "upload"} size={14} /> {cargar ? "Cerrar" : "Cargar extracto"}
         </button>
       } />
@@ -2973,30 +2999,30 @@ function ConciliacionView({ pathname }: { pathname: string }) {
         </div>
       )}
 
-      <div className="mb-4 rounded-lg border border-border-subtle bg-surface px-4 py-3 text-[12px] text-text-secondary">
+      <div className="mb-4 rounded-lg border border-border-subtle bg-surface px-4 py-3 text-[13px] text-text-secondary">
         Aquí solo entra lo que pasa por el banco: transferencias, datáfono y cheques.
         El <b>efectivo no se concilia</b> — ese se controla en el arqueo del turno de caja.
       </div>
 
-      {msg && <div className={`mb-4 flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+      {msg && <div className={`mb-4 flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
 
       {cargar && (
         <Card title="Cargar el extracto del banco" icon="upload">
           <div className="flex flex-col gap-3 p-2">
-            <p className="text-[12px] text-text-secondary">
+            <p className="text-[13px] text-text-secondary">
               Pega las filas del extracto, una por línea: <b>fecha, descripción, monto, referencia</b> (la
               referencia es opcional). Sirve el CSV del banco tal cual — separador coma, punto y coma o
               tabulador; los montos aceptan <code>1.234.567,89</code> y los débitos en negativo o entre paréntesis.
               Volver a cargar el mismo archivo no duplica nada.
             </p>
             <textarea
-              className={`${FIELD} min-h-[140px] font-mono text-[12px]`}
+              className={`${FIELD} min-h-[140px] font-mono text-[13px]`}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder={"03/08/2026;ABONO PSE CONSTRUCCIONES LLANO;1.250.000;TRF-99812\n03/08/2026;CUOTA DE MANEJO;(19.900)\n02/08/2026;PAGO DATAFONO LOTE 4471;348.900"}
             />
             {texto.trim() && (
-              <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[12px]">
+              <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[13px]">
                 <p className="font-semibold text-text-primary">{previa.filas.length} línea(s) reconocidas</p>
                 {previa.errores.length > 0 && (
                   <ul className="mt-1 space-y-0.5 text-error-text">
@@ -3008,7 +3034,7 @@ function ConciliacionView({ pathname }: { pathname: string }) {
                 ))}
               </div>
             )}
-            <button onClick={() => void subirExtracto()} disabled={busy || !previa.filas.length} className="flex items-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            <button onClick={() => void subirExtracto()} disabled={busy || !previa.filas.length} className="flex items-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="upload" size={15} />} Cargar {previa.filas.length || ""} movimiento(s)
             </button>
           </div>
@@ -3017,11 +3043,11 @@ function ConciliacionView({ pathname }: { pathname: string }) {
 
       {sug && sug.length > 0 && (
         <Card title={`Cruces propuestos (${sug.length})`} icon="wand-sparkles" right={
-          <button onClick={() => void auto()} disabled={busy} className="rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+          <button onClick={() => void auto()} disabled={busy} className="rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
             Aplicar los seguros
           </button>
         }>
-          <p className="px-1 pb-2 text-[11px] text-text-tertiary">
+          <p className="px-1 pb-2 text-[12px] text-text-tertiary">
             Solo se aplican solos los de confianza alta. Cuando hay varios movimientos por el mismo monto
             no se adivina: cruzar mal es peor que no cruzar.
           </p>
@@ -3040,7 +3066,7 @@ function ConciliacionView({ pathname }: { pathname: string }) {
               acc: (
                 <button
                   onClick={() => void llamar(`/finanzas/movimientos/${s.movimientoBancarioId}/conciliar`, { method: "POST", body: JSON.stringify({ refTipo: s.interno.tipo, refId: s.interno.id }) })}
-                  className="rounded-md border border-border-default px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-2">
+                  className="rounded-md border border-border-default px-2 py-1 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
                   Cruzar
                 </button>
               ),
@@ -3052,7 +3078,7 @@ function ConciliacionView({ pathname }: { pathname: string }) {
       {/* Cruce manual: se elige uno de cada lado y se enlazan */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title={`Extracto sin conciliar (${bancoLibre.length})`} icon="landmark">
-          {bancoLibre.length === 0 ? <div className="p-6 text-center text-[13px] text-text-tertiary">Todo el extracto está cruzado.</div> : (
+          {bancoLibre.length === 0 ? <div className="p-6 text-center text-[14px] text-text-tertiary">Todo el extracto está cruzado.</div> : (
             <Table
               cols={[{ key: "fecha", label: "Fecha" }, { key: "desc", label: "Movimiento" }, { key: "monto", label: "Monto", align: "right" }]}
               rows={bancoLibre.map((m) => ({
@@ -3067,8 +3093,8 @@ function ConciliacionView({ pathname }: { pathname: string }) {
         </Card>
 
         <Card title={`Cobros y pagos del ERP sin aparecer en el banco (${pend?.length ?? 0})`} icon="receipt">
-          {!pend ? <div className="p-6 text-center text-[13px] text-text-tertiary">Cargando…</div>
-            : pend.length === 0 ? <div className="p-6 text-center text-[13px] text-text-tertiary">Nada pendiente: todo lo cobrado por banco ya apareció en el extracto.</div> : (
+          {!pend ? <div className="p-6 text-center text-[14px] text-text-tertiary">Cargando…</div>
+            : pend.length === 0 ? <div className="p-6 text-center text-[14px] text-text-tertiary">Nada pendiente: todo lo cobrado por banco ya apareció en el extracto.</div> : (
               <Table
                 cols={[{ key: "fecha", label: "Fecha" }, { key: "desc", label: "Documento" }, { key: "medio", label: "Medio" }, { key: "monto", label: "Monto", align: "right" }]}
                 rows={pend.map((p) => ({
@@ -3086,23 +3112,23 @@ function ConciliacionView({ pathname }: { pathname: string }) {
 
       {(seleccion.banco || seleccion.interno) && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand/40 bg-brand-soft p-4">
-          <div className="min-w-[180px] flex-1 text-[12px]">
+          <div className="min-w-[180px] flex-1 text-[13px]">
             <p className="font-semibold text-text-primary">Banco</p>
             <p className="text-text-secondary">{seleccion.banco ? `${seleccion.banco.descripcion} · ${money(seleccion.banco.monto)}` : "Elige una fila del extracto"}</p>
           </div>
           <Icon name="arrow-left-right" size={18} className="text-brand" />
-          <div className="min-w-[180px] flex-1 text-[12px]">
+          <div className="min-w-[180px] flex-1 text-[13px]">
             <p className="font-semibold text-text-primary">ERP</p>
             <p className="text-text-secondary">{seleccion.interno ? `${seleccion.interno.descripcion} · ${money(seleccion.interno.monto)}` : "Elige un documento del ERP"}</p>
           </div>
           {seleccion.banco && seleccion.interno && Math.abs(seleccion.banco.monto - seleccion.interno.monto) > 0.009 && (
-            <span className="rounded-md bg-warning-soft px-2 py-1 text-[11px] font-semibold text-warning-text">
+            <span className="rounded-md bg-warning-soft px-2 py-1 text-[12px] font-semibold text-warning-text">
               Difieren en {money(seleccion.banco.monto - seleccion.interno.monto)}
             </span>
           )}
-          <button onClick={() => setSeleccion({})} className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[12px] font-semibold text-text-secondary">Limpiar</button>
+          <button onClick={() => setSeleccion({})} className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] font-semibold text-text-secondary">Limpiar</button>
           <button onClick={() => void cruzarManual()} disabled={busy || !seleccion.banco || !seleccion.interno}
-            className="rounded-lg bg-brand px-4 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            className="rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
             Cruzar estos dos
           </button>
         </div>
@@ -3110,7 +3136,7 @@ function ConciliacionView({ pathname }: { pathname: string }) {
 
       <div className="mt-4">
         <Card title={`Conciliados (${conciliados.length})`} icon="check">
-          {conciliados.length === 0 ? <div className="p-6 text-center text-[13px] text-text-tertiary">Todavía no hay cruces en este período.</div> : (
+          {conciliados.length === 0 ? <div className="p-6 text-center text-[14px] text-text-tertiary">Todavía no hay cruces en este período.</div> : (
             <Table
               cols={[
                 { key: "fecha", label: "Fecha" }, { key: "banco", label: "Extracto" },
@@ -3123,7 +3149,7 @@ function ConciliacionView({ pathname }: { pathname: string }) {
                 monto: money(m.monto),
                 acc: (
                   <button onClick={() => void llamar(`/finanzas/movimientos/${m.id}/desconciliar`, { method: "POST" })}
-                    className="rounded-md border border-border-default px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-2">
+                    className="rounded-md border border-border-default px-2 py-1 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
                     Deshacer
                   </button>
                 ),
@@ -3227,7 +3253,7 @@ function ServiciosView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Recibir equipo"}
         </button>
       } />
@@ -3239,15 +3265,15 @@ function ServiciosView({ pathname }: { pathname: string }) {
       </div>
 
       {open && (
-        <Card title="Recibir un equipo en el taller" icon="wrench">
+        <SheetCard onClose={() => setOpen(false)} title="Recibir un equipo en el taller" icon="wrench">
           <div className="flex flex-col gap-3 p-2">
             <div className="relative">
               <label className={LABEL}>Cliente *</label>
               {cliente ? (
                 <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                   <Icon name="user" size={14} className="text-brand" />
-                  <span className="flex-1 truncate text-[13px]">{cliente.nombre}</span>
-                  <span className="text-[11px] text-text-tertiary">{cliente.documento}</span>
+                  <span className="flex-1 truncate text-[14px]">{cliente.nombre}</span>
+                  <span className="text-[12px] text-text-tertiary">{cliente.documento}</span>
                   <button onClick={() => setCliente(null)} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
                 </div>
               ) : (
@@ -3257,8 +3283,8 @@ function ServiciosView({ pathname }: { pathname: string }) {
                     <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                       {clientes.map((c) => (
                         <li key={c.id}>
-                          <button type="button" onClick={() => { setCliente(c); setClientes([]); setClienteQ(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
-                            <Icon name="user" size={14} className="text-brand" /><span className="flex-1 truncate">{c.nombre}</span><span className="text-[11px] text-text-tertiary">{c.documento}</span>
+                          <button type="button" onClick={() => { setCliente(c); setClientes([]); setClienteQ(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
+                            <Icon name="user" size={14} className="text-brand" /><span className="flex-1 truncate">{c.nombre}</span><span className="text-[12px] text-text-tertiary">{c.documento}</span>
                           </button>
                         </li>
                       ))}
@@ -3276,12 +3302,12 @@ function ServiciosView({ pathname }: { pathname: string }) {
               <label className={LABEL}>N° de serie <span className="font-normal text-text-tertiary">(si el equipo lo vendimos nosotros)</span></label>
               <input className={`${FIELD} font-mono`} value={f.serieNumero} onChange={(e) => setF((s) => ({ ...s, serieNumero: e.target.value }))} placeholder="Abre la garantía y liga la orden con la venta" />
             </div>
-            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
-            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="wrench" size={15} />} Crear orden
             </button>
           </div>
-        </Card>
+        </SheetCard>
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -3296,11 +3322,11 @@ function ServiciosView({ pathname }: { pathname: string }) {
       </div>
 
       <Card title={`Órdenes de trabajo${ordenes ? ` (${ordenes.length})` : ""}`} icon="wrench">
-        {!ordenes ? <div className="p-6 text-center text-[13px] text-text-tertiary">Cargando…</div>
-          : ordenes.length === 0 ? <div className="p-6 text-center text-[13px] text-text-tertiary">No hay órdenes con ese filtro.</div>
+        {!ordenes ? <div className="p-6 text-center text-[14px] text-text-tertiary">Cargando…</div>
+          : ordenes.length === 0 ? <div className="p-6 text-center text-[14px] text-text-tertiary">No hay órdenes con ese filtro.</div>
             : (
               <>
-                <p className="px-1 pb-2 text-[11px] text-text-tertiary">Clic en una orden para trabajarla: diagnóstico, repuestos, mano de obra y entrega.</p>
+                <p className="px-1 pb-2 text-[12px] text-text-tertiary">Clic en una orden para trabajarla: diagnóstico, repuestos, mano de obra y entrega.</p>
                 <Table
                   cols={[
                     { key: "num", label: "Orden" }, { key: "cliente", label: "Cliente" },
@@ -3308,7 +3334,7 @@ function ServiciosView({ pathname }: { pathname: string }) {
                     { key: "total", label: "Total", align: "right" }, { key: "estado", label: "Estado", badge: true },
                   ]}
                   rows={ordenes.map((o) => ({
-                    num: <span className="font-mono text-[12px] font-semibold">{o.numero}</span>,
+                    num: <span className="font-mono text-[13px] font-semibold">{o.numero}</span>,
                     cliente: o.cliente.nombre,
                     equipo: <span title={o.problemaReportado ?? ""}>{o.equipo ?? "—"}{o.garantia ? " 🛡" : ""}</span>,
                     tec: o.tecnico?.nombre ?? "—",
@@ -3409,33 +3435,33 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
           <h3 className="flex items-center gap-2 text-[14px] font-bold text-text-primary">
             <Icon name="wrench" size={16} className="text-brand" />
             <span className="font-mono">{orden.numero}</span>
-            <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-text-secondary">{bonito(orden.estado)}</span>
-            {orden.garantia && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">Garantía {bonito(orden.garantia.estado)}</span>}
+            <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-semibold text-text-secondary">{bonito(orden.estado)}</span>
+            {orden.garantia && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[12px] font-semibold text-accent">Garantía {bonito(orden.garantia.estado)}</span>}
           </h3>
           <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
 
         <div className="space-y-4 p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[13px]">
+            <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[14px]">
               <p className="font-semibold text-text-primary">{orden.cliente.nombre}</p>
-              <p className="text-[11px] text-text-tertiary">{orden.cliente.documento}{orden.cliente.telefono ? ` · tel ${orden.cliente.telefono}` : ""}</p>
-              <p className="mt-1 text-[12px] text-text-secondary">Recibido el {new Date(orden.creadoEn).toLocaleDateString("es-CO")}{orden.tecnico ? ` · técnico ${orden.tecnico.nombre}` : ""}</p>
+              <p className="text-[12px] text-text-tertiary">{orden.cliente.documento}{orden.cliente.telefono ? ` · tel ${orden.cliente.telefono}` : ""}</p>
+              <p className="mt-1 text-[13px] text-text-secondary">Recibido el {new Date(orden.creadoEn).toLocaleDateString("es-CO")}{orden.tecnico ? ` · técnico ${orden.tecnico.nombre}` : ""}</p>
             </div>
-            <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[13px]">
+            <div className="rounded-lg border border-border-subtle bg-canvas p-3 text-[14px]">
               <p className="font-semibold text-text-primary">{orden.equipo ?? "Equipo sin describir"}</p>
-              <p className="mt-1 text-[12px] text-text-secondary">{orden.problemaReportado ?? "Sin falla reportada"}</p>
-              {orden.garantia?.serie && <p className="mt-1 font-mono text-[11px] text-text-tertiary">Serie {orden.garantia.serie.numeroSerie}</p>}
+              <p className="mt-1 text-[13px] text-text-secondary">{orden.problemaReportado ?? "Sin falla reportada"}</p>
+              {orden.garantia?.serie && <p className="mt-1 font-mono text-[12px] text-text-tertiary">Serie {orden.garantia.serie.numeroSerie}</p>}
             </div>
           </div>
 
           {/* Estado */}
           {orden.siguientesEstados.filter((e) => e !== "ANULADA").length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-semibold text-text-secondary">Pasar a:</span>
+              <span className="text-[13px] font-semibold text-text-secondary">Pasar a:</span>
               {orden.siguientesEstados.filter((e) => e !== "ANULADA").map((e) => (
                 <button key={e} onClick={() => void cambiarEstado(e)} disabled={busy}
-                  className="rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-60">
+                  className="rounded-lg border border-border-default px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-60">
                   {bonito(e)}
                 </button>
               ))}
@@ -3446,12 +3472,12 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
           <div>
             <label className={LABEL}>Diagnóstico del técnico</label>
             <textarea className={`${FIELD} min-h-[64px]`} value={diagnostico} onChange={(e) => setDiagnostico(e.target.value)} disabled={!editable} placeholder="Qué encontró al revisar" />
-            {editable && <button onClick={() => void guardarDiagnostico()} disabled={busy} className="mt-2 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">Guardar diagnóstico</button>}
+            {editable && <button onClick={() => void guardarDiagnostico()} disabled={busy} className="mt-2 rounded-lg border border-border-default px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Guardar diagnóstico</button>}
           </div>
 
           {/* Repuestos */}
           <div>
-            <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-text-tertiary">Repuestos ({money(orden.totalMateriales)})</h4>
+            <h4 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-text-tertiary">Repuestos ({money(orden.totalMateriales)})</h4>
             {orden.materiales.length > 0 && (
               <Table
                 cols={[{ key: "prod", label: "Repuesto" }, { key: "cant", label: "Cant.", align: "right" }, { key: "costo", label: "Costo unit.", align: "right" }, { key: "sub", label: "Subtotal", align: "right" }, { key: "acc", label: "" }]}
@@ -3466,13 +3492,13 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
             )}
             {editable && (
               <div className="mt-2 space-y-2 rounded-lg border border-border-subtle bg-canvas p-3">
-                <p className="text-[11px] text-text-tertiary">El repuesto sale del inventario de esa bodega; si lo quitas, vuelve.</p>
+                <p className="text-[12px] text-text-tertiary">El repuesto sale del inventario de esa bodega; si lo quitas, vuelve.</p>
                 <div className="flex flex-wrap items-end gap-2">
                   <div className="relative min-w-[200px] flex-1">
                     <label className={LABEL}>Repuesto</label>
                     {rep ? (
                       <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2">
-                        <span className="flex-1 truncate text-[13px]">{rep.producto.nombre}</span>
+                        <span className="flex-1 truncate text-[14px]">{rep.producto.nombre}</span>
                         <button onClick={() => setRep(null)} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={14} /></button>
                       </div>
                     ) : (
@@ -3481,7 +3507,7 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
                         {reps.length > 0 && (
                           <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                             {reps.map((p) => (
-                              <li key={p.id}><button type="button" onClick={() => { setRep({ producto: p, cantidad: "1" }); setReps([]); setRepQ(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2"><Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[11px] text-text-tertiary">{p.sku}</span></button></li>
+                              <li key={p.id}><button type="button" onClick={() => { setRep({ producto: p, cantidad: "1" }); setReps([]); setRepQ(""); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2"><Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[12px] text-text-tertiary">{p.sku}</span></button></li>
                             ))}
                           </ul>
                         )}
@@ -3490,7 +3516,7 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
                   </div>
                   <div><label className={LABEL}>Cant.</label><input type="number" min="0" step="any" className={`${FIELD} w-24`} value={rep?.cantidad ?? "1"} onChange={(e) => setRep((r) => r && { ...r, cantidad: e.target.value })} disabled={!rep} /></div>
                   <CampoBodega bodegas={bodegas} value={bodegaId} onChange={setBodegaId} etiqueta={(b) => b.codigo ?? b.nombre} />
-                  <button onClick={() => void agregarRepuesto()} disabled={busy || !rep} className="rounded-lg bg-brand px-3 py-2.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">Usar repuesto</button>
+                  <button onClick={() => void agregarRepuesto()} disabled={busy || !rep} className="rounded-lg bg-brand px-3 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">Usar repuesto</button>
                 </div>
               </div>
             )}
@@ -3498,7 +3524,7 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
 
           {/* Mano de obra */}
           <div>
-            <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-text-tertiary">Mano de obra ({money(orden.totalManoObra)})</h4>
+            <h4 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-text-tertiary">Mano de obra ({money(orden.totalManoObra)})</h4>
             {orden.manoObra.length > 0 && (
               <Table
                 cols={[{ key: "desc", label: "Trabajo" }, { key: "h", label: "Horas", align: "right" }, { key: "vh", label: "Valor hora", align: "right" }, { key: "sub", label: "Subtotal", align: "right" }, { key: "acc", label: "" }]}
@@ -3515,51 +3541,51 @@ function OrdenServicioModal({ orden, onClose, onCambio, onRecargar }: {
                 <div className="min-w-[180px] flex-1"><label className={LABEL}>Trabajo</label><input className={FIELD} value={mo.descripcion} onChange={(e) => setMo((s) => ({ ...s, descripcion: e.target.value }))} placeholder="Ej: rebobinado de inducido" /></div>
                 <div><label className={LABEL}>Horas</label><input type="number" min="0" step="any" className={`${FIELD} w-24`} value={mo.horas} onChange={(e) => setMo((s) => ({ ...s, horas: e.target.value }))} /></div>
                 <div><label className={LABEL}>Valor hora</label><input type="number" min="0" step="any" className={`${FIELD} w-32`} value={mo.valorHora} onChange={(e) => setMo((s) => ({ ...s, valorHora: e.target.value }))} /></div>
-                <button onClick={() => void agregarMo()} disabled={busy} className="rounded-lg bg-brand px-3 py-2.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">Sumar</button>
+                <button onClick={() => void agregarMo()} disabled={busy} className="rounded-lg bg-brand px-3 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">Sumar</button>
               </div>
             )}
           </div>
 
           <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-canvas px-4 py-3">
-            <span className="text-[13px] font-semibold text-text-secondary">Total del servicio (a costo)</span>
+            <span className="text-[14px] font-semibold text-text-secondary">Total del servicio (a costo)</span>
             <span className="text-[18px] font-bold text-brand">{money(orden.total)}</span>
           </div>
 
           {orden.facturaId ? (
-            <div className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-[12px] font-semibold text-success-text">
+            <div className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-[13px] font-semibold text-success-text">
               <Icon name="check" size={15} /> Esta orden ya fue facturada.
               <button onClick={() => setFacturaVer(orden.facturaId!)} className="underline">Ver la factura</button>
             </div>
           ) : orden.cobrable ? (
             <button
               onClick={() => router.push(`/pos?servicio=${orden.id}`)}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover"
             >
               <Icon name="shopping-cart" size={15} /> Cobrar en el POS
             </button>
           ) : (
-            <p className="text-[11px] text-text-tertiary">
+            <p className="text-[12px] text-text-tertiary">
               El cobro se hace por el POS cuando la orden esté TERMINADA. Ahí los repuestos se facturan a precio de
               venta (aquí se ven a costo) y la mano de obra entra como servicio.
             </p>
           )}
 
-          {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
+          {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
 
           {editable && (
             anular ? (
               <div className="space-y-2 rounded-lg border border-error-border bg-error-soft p-3">
                 <label className={LABEL}>Motivo de la anulación</label>
                 <input className={FIELD} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej: el cliente se llevó el equipo sin reparar" autoFocus />
-                <p className="text-[11px] text-error-text">Se devolverán al inventario todos los repuestos consumidos.</p>
+                <p className="text-[12px] text-error-text">Se devolverán al inventario todos los repuestos consumidos.</p>
                 <div className="flex gap-2">
-                  <button onClick={() => setAnular(false)} className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[12px] font-semibold text-text-secondary">Cancelar</button>
+                  <button onClick={() => setAnular(false)} className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] font-semibold text-text-secondary">Cancelar</button>
                   <button onClick={() => { if (motivo.trim()) void llamar(`/servicios/${orden.id}/anular`, { method: "POST", body: JSON.stringify({ motivo: motivo.trim() }) }); }}
-                    disabled={busy || !motivo.trim()} className="rounded-lg bg-error-text px-3 py-2 text-[12px] font-semibold text-white disabled:opacity-60">Confirmar anulación</button>
+                    disabled={busy || !motivo.trim()} className="rounded-lg bg-error-text px-3 py-2 text-[13px] font-semibold text-white disabled:opacity-60">Confirmar anulación</button>
                 </div>
               </div>
             ) : (
-              <button onClick={() => setAnular(true)} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-error-text hover:bg-error-soft">
+              <button onClick={() => setAnular(true)} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-error-text hover:bg-error-soft">
                 <Icon name="alert-triangle" size={14} /> Anular orden
               </button>
             )
@@ -3604,11 +3630,11 @@ function GarantiasView({ pathname }: { pathname: string }) {
           {ESTADOS_GARANTIA.map((e) => <option key={e} value={e}>{bonito(e)}</option>)}
         </select>
       </div>
-      {err && <div className="mb-3 flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
+      {err && <div className="mb-3 flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
       <Card title={`Garantías / RMA${data ? ` (${data.length})` : ""}`} icon="shield-check">
-        {!data ? <div className="p-6 text-center text-[13px] text-text-tertiary">Cargando…</div>
+        {!data ? <div className="p-6 text-center text-[14px] text-text-tertiary">Cargando…</div>
           : data.length === 0 ? (
-            <div className="p-6 text-center text-[13px] text-text-tertiary">
+            <div className="p-6 text-center text-[14px] text-text-tertiary">
               No hay garantías. Se abren solas al recibir en el taller un equipo con número de serie nuestro.
             </div>
           ) : (
@@ -3620,7 +3646,7 @@ function GarantiasView({ pathname }: { pathname: string }) {
                 { key: "acc", label: "" },
               ]}
               rows={data.map((g) => ({
-                serie: <span className="font-mono text-[12px]">{g.serie?.numeroSerie ?? "—"}</span>,
+                serie: <span className="font-mono text-[13px]">{g.serie?.numeroSerie ?? "—"}</span>,
                 prod: g.serie?.producto.nombre ?? "—",
                 orden: g.ordenServicio?.numero ?? "—",
                 cliente: g.ordenServicio?.tercero.nombre ?? "—",
@@ -3628,7 +3654,7 @@ function GarantiasView({ pathname }: { pathname: string }) {
                 estado: bonito(g.estado),
                 acc: ["RESUELTA", "RECHAZADA"].includes(g.estado) ? "" : (
                   <select
-                    className="rounded-md border border-border-default bg-surface px-1.5 py-1 text-[11px] outline-none"
+                    className="rounded-md border border-border-default bg-surface px-1.5 py-1 text-[12px] outline-none"
                     value=""
                     onChange={(e) => { if (e.target.value) void cambiar(g.id, e.target.value); }}
                   >
@@ -3730,11 +3756,11 @@ function TrazaLinea({ linea, bodegaId, onCambio }: {
       {producto.manejaLote && (
         <div className="flex items-center gap-2">
           <Icon name="layers" size={13} className="shrink-0 text-text-tertiary" />
-          <span className="text-[11px] text-text-tertiary">Lote</span>
+          <span className="text-[12px] text-text-tertiary">Lote</span>
           <select
             value={linea.loteId ?? ""}
             onChange={(e) => onCambio({ loteId: e.target.value || undefined })}
-            className="min-w-0 flex-1 rounded-md border border-border-default bg-surface px-2 py-1 text-[11px] outline-none focus:border-border-focus"
+            className="min-w-0 flex-1 rounded-md border border-border-default bg-surface px-2 py-1 text-[12px] outline-none focus:border-border-focus"
           >
             <option value="">Automático (el que vence primero)</option>
             {lotes.map((lo) => (
@@ -3744,7 +3770,7 @@ function TrazaLinea({ linea, bodegaId, onCambio }: {
               </option>
             ))}
           </select>
-          {lotes.length === 0 && <span className="text-[10px] text-warning-text">sin lotes con saldo</span>}
+          {lotes.length === 0 && <span className="text-[11px] text-warning-text">sin lotes con saldo</span>}
         </div>
       )}
 
@@ -3752,13 +3778,13 @@ function TrazaLinea({ linea, bodegaId, onCambio }: {
         <div>
           <div className="mb-1 flex items-center gap-2">
             <Icon name="shield-check" size={13} className="shrink-0 text-text-tertiary" />
-            <span className="text-[11px] text-text-tertiary">Series a entregar</span>
-            <span className={`text-[11px] font-semibold ${elegidas.length === cantidad ? "text-success-text" : "text-warning-text"}`}>
+            <span className="text-[12px] text-text-tertiary">Series a entregar</span>
+            <span className={`text-[12px] font-semibold ${elegidas.length === cantidad ? "text-success-text" : "text-warning-text"}`}>
               {elegidas.length} de {cantidad}
             </span>
           </div>
           {series.length === 0 ? (
-            <p className="text-[10px] text-warning-text">No hay unidades con serie disponibles de este producto.</p>
+            <p className="text-[11px] text-warning-text">No hay unidades con serie disponibles de este producto.</p>
           ) : (
             <div className="flex flex-wrap gap-1">
               {series.map((s) => {
@@ -3768,7 +3794,7 @@ function TrazaLinea({ linea, bodegaId, onCambio }: {
                     key={s.id}
                     type="button"
                     onClick={() => toggleSerie(s.id)}
-                    className={`rounded-md border px-2 py-1 font-mono text-[11px] ${sel ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:bg-surface-2"}`}
+                    className={`rounded-md border px-2 py-1 font-mono text-[12px] ${sel ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:bg-surface-2"}`}
                   >
                     {s.numeroSerie}
                   </button>
@@ -3860,14 +3886,14 @@ function ClientePickerModal({ valor, onElegir, onCerrar }: {
         <div className="flex flex-1 flex-col gap-3 overflow-auto p-4">
           <div className="grid grid-cols-3 gap-1.5">
             {([["final", "Consumidor final"], ["registrado", "Registrado"], ["ocasional", "Ocasional"]] as const).map(([m, label]) => (
-              <button key={m} type="button" onClick={() => { setModo(m); setErr(""); }} className={`rounded-lg border px-2 py-2.5 text-[12px] font-semibold transition-colors ${modo === m ? "border-brand bg-brand-soft text-brand" : "border-border-default text-text-secondary hover:bg-surface-2"}`}>{label}</button>
+              <button key={m} type="button" onClick={() => { setModo(m); setErr(""); }} className={`rounded-lg border px-2 py-2.5 text-[13px] font-semibold transition-colors ${modo === m ? "border-brand bg-brand-soft text-brand" : "border-border-default text-text-secondary hover:bg-surface-2"}`}>{label}</button>
             ))}
           </div>
 
           {modo === "final" && (
             <>
-              <p className="text-[12px] text-text-tertiary">Factura a NIT 222222222222 · Consumidor final (sin datos). Es lo normal en el mostrador.</p>
-              <button type="button" onClick={() => onElegir({ modo: "final" })} className="flex h-9 items-center justify-center gap-2 rounded-md bg-brand text-[12px] font-bold text-white hover:bg-brand-hover">
+              <p className="text-[13px] text-text-tertiary">Factura a NIT 222222222222 · Consumidor final (sin datos). Es lo normal en el mostrador.</p>
+              <button type="button" onClick={() => onElegir({ modo: "final" })} className="flex h-9 items-center justify-center gap-2 rounded-md bg-brand text-[13px] font-bold text-white hover:bg-brand-hover">
                 <Icon name="check" size={14} /> Usar consumidor final
               </button>
             </>
@@ -3883,9 +3909,9 @@ function ClientePickerModal({ valor, onElegir, onCerrar }: {
                     <li key={c.id}>
                       <button type="button" onClick={() => onElegir({ modo: "registrado", cliente: c })} className="flex w-full items-center gap-2.5 rounded-lg border border-border-subtle px-3 py-2 text-left hover:bg-surface-2">
                         <Icon name="contact" size={15} className="shrink-0 text-brand" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-text-primary">{c.nombre}</span>
-                        {c.listaPrecio?.nombre && <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">{c.listaPrecio.nombre}</span>}
-                        {c.documento && <span className="shrink-0 text-[11px] text-text-tertiary">{c.documento}</span>}
+                        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-text-primary">{c.nombre}</span>
+                        {c.listaPrecio?.nombre && <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">{c.listaPrecio.nombre}</span>}
+                        {c.documento && <span className="shrink-0 text-[12px] text-text-tertiary">{c.documento}</span>}
                       </button>
                     </li>
                   ))}
@@ -3900,7 +3926,7 @@ function ClientePickerModal({ valor, onElegir, onCerrar }: {
                     setOcasional((s) => ({ ...s, documento: esDoc ? t.replace(/[.-]/g, "") : s.documento, nombre: esDoc ? s.nombre : t }));
                     setModo("ocasional"); setQ("");
                   }}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-soft px-3 py-2.5 text-[12px] font-semibold text-brand hover:bg-brand hover:text-white"
+                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-soft px-3 py-2.5 text-[13px] font-semibold text-brand hover:bg-brand hover:text-white"
                 >
                   <Icon name="user-plus" size={14} /> Usar «{q.trim()}» como ocasional
                 </button>
@@ -3911,21 +3937,21 @@ function ClientePickerModal({ valor, onElegir, onCerrar }: {
           {modo === "ocasional" && (
             <div className="flex flex-col gap-2">
               <div className="flex gap-2">
-                <select value={ocasional.tipoDocumento} onChange={(e) => setOcasional((s) => ({ ...s, tipoDocumento: e.target.value }))} className="rounded-lg border border-border-default bg-surface px-2 py-2 text-[12px] outline-none focus:border-border-focus">
+                <select value={ocasional.tipoDocumento} onChange={(e) => setOcasional((s) => ({ ...s, tipoDocumento: e.target.value }))} className="rounded-lg border border-border-default bg-surface px-2 py-2 text-[13px] outline-none focus:border-border-focus">
                   {["CC", "NIT", "CE", "PASAPORTE", "TI", "NUIP"].map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
                 <input value={ocasional.documento} onChange={(e) => setOcasional((s) => ({ ...s, documento: e.target.value }))} placeholder="N° documento" className={FIELD} />
               </div>
               <input value={ocasional.nombre} onChange={(e) => setOcasional((s) => ({ ...s, nombre: e.target.value }))} placeholder="Nombre / razón social" className={FIELD} />
               <input value={ocasional.email} onChange={(e) => setOcasional((s) => ({ ...s, email: e.target.value }))} placeholder="Correo (opcional)" className={FIELD} />
-              <p className="text-[11px] text-text-tertiary">Sale a su nombre; no se guarda como cliente.</p>
-              <button type="button" onClick={guardarOcasional} className="flex h-9 items-center justify-center gap-2 rounded-md bg-brand text-[12px] font-bold text-white hover:bg-brand-hover">
+              <p className="text-[12px] text-text-tertiary">Sale a su nombre; no se guarda como cliente.</p>
+              <button type="button" onClick={guardarOcasional} className="flex h-9 items-center justify-center gap-2 rounded-md bg-brand text-[13px] font-bold text-white hover:bg-brand-hover">
                 <Icon name="check" size={14} /> Usar este cliente
               </button>
             </div>
           )}
 
-          {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
+          {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
         </div>
       </div>
     </div>
@@ -4242,26 +4268,34 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
         negativos anulan el padding del layout. Y no lleva `PageHead` a
         propósito —la migaja ya la pinta la barra superior—: esos 86 px de
         cabecera decorativa son, en el mostrador, dos fichas más de catálogo.
+
+        ⚠️ Los márgenes tienen que espejar EXACTAMENTE el padding de `<main>`
+        en `(app)/layout.tsx` (p-4 / md:p-6 / lg:px-1 lg:pb-2 lg:pt-5). Si no
+        coinciden, el POS se sale del área y el layout lo recorta: el carrito
+        pierde el total y el botón de cobrar. En escritorio flota como un panel
+        más, alineado con la barra superior y a 12 px de ella (el gap del marco).
       */}
-      <div className="-m-4 flex min-h-0 flex-1 flex-col md:-m-6">
+      <div className="-m-4 flex min-h-0 flex-1 flex-col md:-m-6 lg:-mx-1 lg:-mb-2 lg:-mt-2 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border-subtle lg:bg-surface glass-panel">
 
         {/* Franja del turno: lo único del POS que no cabe en la barra superior. */}
         <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border-subtle bg-surface px-3">
-          <span className="flex items-center gap-1.5 rounded-md border border-border-subtle bg-canvas px-2 py-0.5 text-[11px]">
-            <span className="h-2 w-2 rounded-full bg-success-text" />
-            <span className="font-semibold text-text-primary">{turno.caja.nombre}</span>
-            <span className="text-text-tertiary">· {turno.caja.bodega.nombre}</span>
+          <span className="flex min-w-0 items-center gap-1.5 rounded-md border border-border-subtle bg-canvas px-2 py-0.5 text-[12px]">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-success-text" />
+            <span className="truncate font-semibold text-text-primary">{turno.caja.nombre}</span>
+            <span className="hidden whitespace-nowrap text-text-tertiary sm:inline">· {turno.caja.bodega.nombre}</span>
           </span>
           <div className="flex-1" />
-          <button onClick={() => setSangria(true)} className="flex items-center gap-1 rounded-md border border-border-default px-2 py-0.5 text-[11px] font-semibold text-text-secondary hover:bg-surface-2">
+          <button onClick={() => setSangria(true)} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-default px-2 py-0.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
             <Icon name="dollar-sign" size={12} /> Sangría
           </button>
-          <button onClick={() => setCerrando(true)} className="flex items-center gap-1 rounded-md border border-border-default px-2 py-0.5 text-[11px] font-semibold text-text-secondary hover:bg-surface-2">
+          <button onClick={() => setCerrando(true)} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-default px-2 py-0.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
             <Icon name="lock" size={12} /> Cerrar turno
           </button>
         </div>
 
-        <div className="flex min-h-0 flex-1">
+        {/* En pantallas angostas el carrito va DEBAJO del catálogo: con sus
+            372 px al lado, en un teléfono el catálogo quedaba en 20 px. */}
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
 
           {/* ── Catálogo táctil ── */}
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-3">
@@ -4276,7 +4310,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void escanear(q).then((hecho) => { if (hecho) setTimeout(() => setScanMsg(null), 2500); }); } }}
                   autoFocus
                   placeholder="Escanea el código o busca por nombre, SKU o código…"
-                  className="h-9 w-full rounded-md border border-border-default bg-surface pl-8 pr-8 text-[13px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-brand"
+                  className="h-9 w-full rounded-md border border-border-default bg-surface pl-8 pr-8 text-[14px] text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-brand"
                 />
                 {buscando && (
                   <button onClick={() => { setQ(""); setResults([]); searchRef.current?.focus(); }} aria-label="Limpiar búsqueda" className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-text-tertiary hover:bg-surface-2">
@@ -4285,7 +4319,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                 )}
               </div>
               {scanMsg && (
-                <div className={`mt-1.5 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium ${scanMsg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+                <div className={`mt-1.5 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium ${scanMsg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                   <Icon name={scanMsg.ok ? "check" : "alert-circle"} size={13} /> {scanMsg.text}
                 </div>
               )}
@@ -4295,7 +4329,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
             <div className="no-scrollbar mt-3 flex shrink-0 gap-2 overflow-x-auto">
               <button
                 onClick={() => setCatSel(null)}
-                className={`flex h-7 shrink-0 items-center rounded-full border px-3 text-[11px] font-semibold transition-colors ${catSel === null ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:bg-surface-2"}`}
+                className={`flex h-7 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${catSel === null ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:bg-surface-2"}`}
               >
                 Más vendidos
               </button>
@@ -4303,7 +4337,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                 <button
                   key={c.id}
                   onClick={() => setCatSel(c.id)}
-                  className={`flex h-7 shrink-0 items-center rounded-full border px-3 text-[11px] font-semibold transition-colors ${catSel === c.id ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:bg-surface-2"}`}
+                  className={`flex h-7 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${catSel === c.id ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:bg-surface-2"}`}
                 >
                   {c.nombre}
                 </button>
@@ -4312,7 +4346,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
 
             <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
               {mostrados.length === 0 ? (
-                <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-border-default p-6 text-center text-[12px] text-text-tertiary">
+                <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-border-default p-6 text-center text-[13px] text-text-tertiary">
                   {buscando
                     ? `Ningún producto coincide con «${q.trim()}».`
                     : cargandoRejilla
@@ -4345,11 +4379,11 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                           iconoSize={24}
                         />
                         <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
-                          <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-text-primary">{p.nombre}</span>
+                          <span className="line-clamp-2 text-[12px] font-semibold leading-tight text-text-primary">{p.nombre}</span>
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-[12px] font-bold text-text-primary">{money(p.precioVenta ?? 0)}</span>
+                            <span className="text-[13px] font-bold text-text-primary">{money(p.precioVenta ?? 0)}</span>
                             {hay !== null && (
-                              <span className={`shrink-0 text-[10px] font-semibold ${agotado ? "text-error-text" : bajo ? "text-warning-text" : "text-text-tertiary"}`}>
+                              <span className={`shrink-0 text-[11px] font-semibold ${agotado ? "text-error-text" : bajo ? "text-warning-text" : "text-text-tertiary"}`}>
                                 {agotado ? "Sin stock" : `${num(hay)} disp.`}
                               </span>
                             )}
@@ -4364,7 +4398,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
           </div>
 
           {/* ── Carrito ── */}
-          <aside className="flex w-[372px] shrink-0 flex-col border-l border-border-subtle bg-surface">
+          <aside className="flex max-h-[50%] w-full shrink-0 flex-col border-t border-border-subtle bg-surface md:max-h-none md:w-[372px] md:border-l md:border-t-0">
             <div className="flex min-h-0 flex-1 flex-col gap-2.5 p-3">
 
               {puedeCotizar ? (
@@ -4374,14 +4408,14 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                       key={m}
                       type="button"
                       onClick={() => { setModoDoc(m); setVenta(null); setCotGuardada(null); }}
-                      className={`flex h-8 items-center justify-center gap-1.5 rounded text-[12px] font-semibold transition-colors ${modoDoc === m ? "bg-brand font-bold text-white shadow-sm" : "text-text-secondary hover:bg-surface"}`}
+                      className={`flex h-8 items-center justify-center gap-1.5 rounded text-[13px] font-semibold transition-colors ${modoDoc === m ? "bg-brand font-bold text-white shadow-sm" : "text-text-secondary hover:bg-surface"}`}
                     >
                       <Icon name={icon} size={13} /> {label}
                     </button>
                   ))}
                 </div>
               ) : (
-                <div className="flex shrink-0 items-center gap-2 rounded-md bg-brand-soft px-2.5 py-2 text-[11px] font-semibold text-brand">
+                <div className="flex shrink-0 items-center gap-2 rounded-md bg-brand-soft px-2.5 py-2 text-[12px] font-semibold text-brand">
                   <Icon name={cotizacionId ? "repeat" : servicioOs ? "wrench" : "clipboard-list"} size={13} />{" "}
                   {cotizacionId ? "Convirtiendo cotización a venta" : servicioOs ? `Cobrando la orden de taller ${servicioOs.numero}` : "Entregando pedido"}
                 </div>
@@ -4396,8 +4430,8 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                   <Icon name={cliente.modo === "final" ? "user" : "user-check"} size={12} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                  <span className="truncate text-[12px] font-semibold text-text-primary">{nombreCliente(cliente)}</span>
-                  <span className="truncate text-[10px] text-text-tertiary">{detalleCliente(cliente)}</span>
+                  <span className="truncate text-[13px] font-semibold text-text-primary">{nombreCliente(cliente)}</span>
+                  <span className="truncate text-[11px] text-text-tertiary">{detalleCliente(cliente)}</span>
                 </span>
                 <Icon name="chevron-right" size={14} className="shrink-0 text-text-tertiary" />
               </button>
@@ -4408,14 +4442,14 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                     <Icon name="calendar" size={12} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                    <span className="truncate text-[12px] font-semibold text-text-primary">Válida hasta el {validaHasta}</span>
-                    <span className="truncate text-[10px] text-text-tertiary">No descuenta existencias</span>
+                    <span className="truncate text-[13px] font-semibold text-text-primary">Válida hasta el {validaHasta}</span>
+                    <span className="truncate text-[11px] text-text-tertiary">No descuenta existencias</span>
                   </span>
                   <select
                     value={diasValidez}
                     onChange={(e) => setDiasValidez(e.target.value)}
                     aria-label="Días de validez"
-                    className="h-7 shrink-0 rounded border border-border-default bg-surface px-1 text-[10px] font-semibold text-text-primary outline-none focus:border-border-focus"
+                    className="h-7 shrink-0 rounded border border-border-default bg-surface px-1 text-[11px] font-semibold text-text-primary outline-none focus:border-border-focus"
                   >
                     {["8", "15", "30", "60"].map((d) => <option key={d} value={d}>{d} días</option>)}
                   </select>
@@ -4423,18 +4457,18 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
               )}
 
               <div className="flex shrink-0 items-baseline justify-between">
-                <span className="text-[12px] font-bold text-text-primary">
+                <span className="text-[13px] font-bold text-text-primary">
                   {cart.length === 0 ? "Sin líneas" : `${num(cart.length)} ${cart.length === 1 ? "línea" : "líneas"} · ${num(itemsCarrito)} ítems`}
                 </span>
                 {cart.length > 0 && (
-                  <button onClick={() => { limpiar(); setVenta(null); setCotGuardada(null); }} className="text-[12px] font-semibold text-text-tertiary hover:text-error-text">Vaciar</button>
+                  <button onClick={() => { limpiar(); setVenta(null); setCotGuardada(null); }} className="text-[13px] font-semibold text-text-tertiary hover:text-error-text">Vaciar</button>
                 )}
               </div>
 
               {/* Zona que crece: líneas, avisos y el resultado del último cobro. */}
               <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
                 {cart.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border-default p-6 text-center text-[12px] text-text-tertiary">
+                  <div className="rounded-lg border border-dashed border-border-default p-6 text-center text-[13px] text-text-tertiary">
                     Toca un producto del catálogo o escanéalo para empezar.
                   </div>
                 ) : (
@@ -4448,8 +4482,8 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                     return (
                       <div key={`${l.producto.id}-${l.udmId}`} className={`shrink-0 rounded-md border p-2 ${excede ? "border-error-text/40 bg-error-soft/50" : "border-border-subtle bg-canvas"}`}>
                         <div className="flex items-start gap-2">
-                          <span className="min-w-0 flex-1 truncate pt-0.5 text-[12px] font-semibold text-text-primary">{l.producto.nombre}</span>
-                          <span className="pt-0.5 text-[12px] font-bold text-text-primary">{money(Number(l.precio) * Number(l.cantidad))}</span>
+                          <span className="min-w-0 flex-1 truncate pt-0.5 text-[13px] font-semibold text-text-primary">{l.producto.nombre}</span>
+                          <span className="pt-0.5 text-[13px] font-bold text-text-primary">{money(Number(l.precio) * Number(l.cantidad))}</span>
                           <button onClick={() => delLinea(i)} aria-label="Quitar línea" className="-mr-0.5 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-text-tertiary hover:bg-surface-2 hover:text-error-text">
                             <Icon name="x" size={14} />
                           </button>
@@ -4465,7 +4499,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                             value={l.cantidad}
                             onChange={(e) => setLinea(i, { cantidad: e.target.value })}
                             aria-label="Cantidad"
-                            className={`h-7 w-10 shrink-0 rounded border bg-surface px-0.5 text-center text-[12px] font-bold outline-none ${excede ? "border-error-text text-error-text" : "border-border-default text-text-primary focus:border-border-focus"}`}
+                            className={`h-7 w-10 shrink-0 rounded border bg-surface px-0.5 text-center text-[13px] font-bold outline-none ${excede ? "border-error-text text-error-text" : "border-border-default text-text-primary focus:border-border-focus"}`}
                           />
                           <button onClick={() => sumarCantidad(i, 1)} aria-label="Agregar uno" className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border-default bg-surface text-text-primary hover:bg-surface-2">
                             <Icon name="plus" size={14} />
@@ -4474,11 +4508,11 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                             value={l.udmId}
                             onChange={(e) => setLinea(i, { udmId: e.target.value })}
                             aria-label="Unidad de medida"
-                            className="h-7 min-w-0 flex-1 rounded border border-border-default bg-surface px-1 text-[10px] text-text-primary outline-none focus:border-border-focus"
+                            className="h-7 min-w-0 flex-1 rounded border border-border-default bg-surface px-1 text-[11px] text-text-primary outline-none focus:border-border-focus"
                           >
                             {(l.producto.udms ?? []).map((u) => <option key={u.udm.id} value={u.udm.id}>{u.udm.codigo}{u.esBase ? "" : ` ×${u.factor}`}</option>)}
                           </select>
-                          <span className="shrink-0 text-[11px] text-text-tertiary">$</span>
+                          <span className="shrink-0 text-[12px] text-text-tertiary">$</span>
                           <input
                             type="number"
                             min="0"
@@ -4486,11 +4520,11 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                             value={l.precio}
                             onChange={(e) => setLinea(i, { precio: e.target.value })}
                             aria-label="Precio unitario"
-                            className="h-7 w-[64px] shrink-0 rounded border border-border-default bg-surface px-1 text-right text-[11px] text-text-primary outline-none focus:border-border-focus"
+                            className="h-7 w-[64px] shrink-0 rounded border border-border-default bg-surface px-1 text-right text-[12px] text-text-primary outline-none focus:border-border-focus"
                           />
                         </div>
                         {excede && (
-                          <p className="mt-1 text-[10px] font-semibold text-error-text">Solo hay {num(Math.max(hay - otras, 0))} en {turno.caja.bodega.nombre}.</p>
+                          <p className="mt-1 text-[11px] font-semibold text-error-text">Solo hay {num(Math.max(hay - otras, 0))} en {turno.caja.bodega.nombre}.</p>
                         )}
                         <TrazaLinea linea={l} bodegaId={turno.caja.bodega.id} onCambio={(cambio) => setLinea(i, cambio)} />
                       </div>
@@ -4499,27 +4533,27 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                 )}
 
                 {venta && (
-                  <div className="shrink-0 rounded-lg border border-success-text/30 bg-success-soft p-3 text-[12px] text-success-text">
-                    <div className="flex items-center gap-2 text-[13px] font-bold"><Icon name="check" size={16} /> Venta registrada · {venta.estado}</div>
+                  <div className="shrink-0 rounded-lg border border-success-text/30 bg-success-soft p-3 text-[13px] text-success-text">
+                    <div className="flex items-center gap-2 text-[14px] font-bold"><Icon name="check" size={16} /> Venta registrada · {venta.estado}</div>
                     <div className="mt-1.5 flex flex-col gap-0.5">
                       {venta.documentoFiscal && <div>Factura <strong>{venta.documentoFiscal.prefijo}-{venta.documentoFiscal.numero}</strong> · DIAN {venta.documentoFiscal.estado}</div>}
                       <div>Total cobrado <strong>{money(venta.total)}</strong> (IVA {money(venta.impuestoTotal)})</div>
                     </div>
-                    <button onClick={() => setFacturaVer(venta.id)} className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-success-text/15 px-3 text-[12px] font-bold text-success-text hover:bg-success-text/25">
+                    <button onClick={() => setFacturaVer(venta.id)} className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-success-text/15 px-3 text-[13px] font-bold text-success-text hover:bg-success-text/25">
                       <Icon name="receipt" size={14} /> Ver / imprimir factura
                     </button>
                   </div>
                 )}
 
                 {cotGuardada && (
-                  <div className="shrink-0 rounded-lg border border-brand/30 bg-brand-soft p-3 text-[12px] text-brand">
-                    <div className="flex items-center gap-2 text-[13px] font-bold"><Icon name="file-text" size={16} /> Cotización {cotGuardada.numero} guardada</div>
+                  <div className="shrink-0 rounded-lg border border-brand/30 bg-brand-soft p-3 text-[13px] text-brand">
+                    <div className="flex items-center gap-2 text-[14px] font-bold"><Icon name="file-text" size={16} /> Cotización {cotGuardada.numero} guardada</div>
                     <div className="mt-1">Válida hasta {new Date(cotGuardada.validaHasta).toLocaleDateString("es-CO")}. En Ventas › Cotizaciones puedes convertirla.</div>
                   </div>
                 )}
 
                 {faltantes.length > 0 && (
-                  <div className="flex shrink-0 items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text">
+                  <div className="flex shrink-0 items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text">
                     <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
                     <div className="flex flex-col gap-0.5">
                       <span className="font-semibold">No hay existencias para cobrar esta venta</span>
@@ -4532,7 +4566,7 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
                 )}
 
                 {seriesFaltantes.length > 0 && (
-                  <div className="flex shrink-0 items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning-text">
+                  <div className="flex shrink-0 items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-text">
                     <Icon name="alert-triangle" size={15} className="mt-0.5 shrink-0" />
                     <span>Marca las series de {seriesFaltantes.map((l) => l.producto.nombre).join(", ")}: cada unidad se entrega con su número.</span>
                   </div>
@@ -4540,10 +4574,10 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
               </div>
 
               <div className="flex shrink-0 flex-col gap-1.5 border-t border-border-subtle pt-3">
-                <div className="flex items-center justify-between text-[12px]"><span className="text-text-secondary">Subtotal</span><span className="font-semibold text-text-primary">{money(subtotal)}</span></div>
-                <div className="flex items-center justify-between text-[12px]"><span className="text-text-secondary">IVA (est.)</span><span className="font-semibold text-text-primary">{money(iva)}</span></div>
+                <div className="flex items-center justify-between text-[13px]"><span className="text-text-secondary">Subtotal</span><span className="font-semibold text-text-primary">{money(subtotal)}</span></div>
+                <div className="flex items-center justify-between text-[13px]"><span className="text-text-secondary">IVA (est.)</span><span className="font-semibold text-text-primary">{money(iva)}</span></div>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[13px] font-bold text-text-primary">Total</span>
+                  <span className="text-[14px] font-bold text-text-primary">Total</span>
                   <span className="text-[20px] font-extrabold tracking-tight text-brand">{money(total)}</span>
                 </div>
               </div>
@@ -4551,11 +4585,11 @@ function POSVenta({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
               <button
                 onClick={abrirCheckout}
                 disabled={cart.length === 0 || seriesFaltantes.length > 0 || faltantes.length > 0}
-                className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-brand text-[13px] font-bold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-brand text-[14px] font-bold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Icon name={modoDoc === "venta" ? "banknote" : "file-text"} size={15} />
                 {modoDoc === "venta" ? "Cobrar" : "Guardar cotización"}
-                {modoDoc === "venta" && <span className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold">F12</span>}
+                {modoDoc === "venta" && <span className="rounded bg-white/20 px-1.5 py-0.5 text-[11px] font-bold">F12</span>}
               </button>
             </div>
           </aside>
@@ -4698,8 +4732,8 @@ function CheckoutModal({
             <div className="mt-2.5 flex items-center gap-1.5">
               {pasos.map((s, i) => (
                 <div key={s} className="flex flex-1 items-center gap-1.5">
-                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${i < paso ? "bg-success-text text-white" : i === paso ? "bg-brand text-white" : "bg-surface-2 text-text-tertiary"}`}>{i < paso ? "✓" : i + 1}</span>
-                  <span className={`text-[11px] font-semibold ${i === paso ? "text-text-primary" : "text-text-tertiary"}`}>{s}</span>
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${i < paso ? "bg-success-text text-white" : i === paso ? "bg-brand text-white" : "bg-surface-2 text-text-tertiary"}`}>{i < paso ? "✓" : i + 1}</span>
+                  <span className={`text-[12px] font-semibold ${i === paso ? "text-text-primary" : "text-text-tertiary"}`}>{s}</span>
                   {i < pasos.length - 1 && <span className="h-px flex-1 bg-border-subtle" />}
                 </div>
               ))}
@@ -4712,7 +4746,7 @@ function CheckoutModal({
           {esVenta && paso === 0 && (
             <div className="flex flex-col gap-3">
               {registrado && (
-                <label className="flex items-center gap-2 text-[13px] text-text-secondary">
+                <label className="flex items-center gap-2 text-[14px] text-text-secondary">
                   <input type="checkbox" checked={esCredito} onChange={(e) => setEsCredito(e.target.checked)} className="h-4 w-4 rounded border-border-default" /> Venta a crédito (cuenta por cobrar)
                 </label>
               )}
@@ -4722,7 +4756,7 @@ function CheckoutModal({
                     <label className={LABEL}>Método de pago</label>
                     <div className="grid grid-cols-2 gap-2">
                       {METODOS_PAGO.map((m) => (
-                        <button key={m.v} type="button" onClick={() => setMetodo(m.v)} className={`rounded-lg border px-3 py-2 text-[12px] font-semibold transition-colors ${metodo === m.v ? "border-brand bg-brand-soft text-brand" : "border-border-default text-text-secondary hover:bg-surface-2"}`}>{m.label}</button>
+                        <button key={m.v} type="button" onClick={() => setMetodo(m.v)} className={`rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors ${metodo === m.v ? "border-brand bg-brand-soft text-brand" : "border-border-default text-text-secondary hover:bg-surface-2"}`}>{m.label}</button>
                       ))}
                     </div>
                   </div>
@@ -4730,18 +4764,18 @@ function CheckoutModal({
                     <div>
                       <label className={LABEL}>Efectivo recibido (para el cambio)</label>
                       <input type="number" min="0" step="any" value={recibido} onChange={(e) => setRecibido(e.target.value)} placeholder={String(Math.round(total))} className={FIELD} />
-                      {cambio > 0 && <p className="mt-1 text-[13px] font-bold text-success-text">Cambio: {money(cambio)}</p>}
+                      {cambio > 0 && <p className="mt-1 text-[14px] font-bold text-success-text">Cambio: {money(cambio)}</p>}
                     </div>
                   )}
                 </>
               )}
-              {credito && <p className="rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning-text">El saldo quedará como cuenta por cobrar de {registrado?.nombre}.</p>}
+              {credito && <p className="rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-text">El saldo quedará como cuenta por cobrar de {registrado?.nombre}.</p>}
             </div>
           )}
 
           {/* Paso Confirmar */}
           {paso === pasos.length - 1 && (
-            <div className="flex flex-col gap-2 text-[13px]">
+            <div className="flex flex-col gap-2 text-[14px]">
               <div className="flex justify-between gap-3"><span className="text-text-secondary">Cliente</span><span className="truncate font-semibold text-text-primary">{nombreCliente(cliente)}</span></div>
               {esVenta ? (
                 <div className="flex justify-between"><span className="text-text-secondary">Pago</span><span className="font-semibold text-text-primary">{credito ? "Crédito" : (METODOS_PAGO.find((m) => m.v === metodo)?.label ?? metodo)}</span></div>
@@ -4749,7 +4783,7 @@ function CheckoutModal({
                 <div className="flex justify-between"><span className="text-text-secondary">Validez</span><span className="font-semibold text-text-primary">{diasValidez} días</span></div>
               )}
               <div className="flex justify-between"><span className="text-text-secondary">Ítems</span><span className="font-semibold text-text-primary">{num(cart.reduce((a, l) => a + Number(l.cantidad), 0))}</span></div>
-              {listaAplicada && <div className="flex items-center gap-1.5 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[11px] font-semibold text-brand"><Icon name="list-tree" size={13} /> Precios de lista {registrado?.listaPrecio?.nombre ?? ""} aplicados</div>}
+              {listaAplicada && <div className="flex items-center gap-1.5 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[12px] font-semibold text-brand"><Icon name="list-tree" size={13} /> Precios de lista {registrado?.listaPrecio?.nombre ?? ""} aplicados</div>}
               <div className="flex justify-between border-t border-border-subtle pt-2"><span className="text-text-secondary">Subtotal</span><span className="font-semibold text-text-primary">{money(subtotal)}</span></div>
               <div className="flex justify-between"><span className="text-text-secondary">IVA (est.)</span><span className="font-semibold text-text-primary">{money(iva)}</span></div>
               <div className="flex justify-between text-[17px]"><span className="font-bold text-text-primary">Total</span><span className="font-bold text-brand">{money(total)}</span></div>
@@ -4757,16 +4791,16 @@ function CheckoutModal({
             </div>
           )}
 
-          {err && <div className="mt-3 flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
+          {err && <div className="mt-3 flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
         </div>
 
         {/* Footer navegación */}
         <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={() => (paso === 0 ? onClose() : setPaso((p) => p - 1))} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">{paso === 0 ? "Cancelar" : "Atrás"}</button>
+          <button onClick={() => (paso === 0 ? onClose() : setPaso((p) => p - 1))} className="rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">{paso === 0 ? "Cancelar" : "Atrás"}</button>
           {paso < pasos.length - 1 ? (
-            <button onClick={() => { setErr(""); setPaso((p) => Math.min(p + 1, pasos.length - 1)); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover">Siguiente <Icon name="arrow-right" size={14} /></button>
+            <button onClick={() => { setErr(""); setPaso((p) => Math.min(p + 1, pasos.length - 1)); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover">Siguiente <Icon name="arrow-right" size={14} /></button>
           ) : (
-            <button onClick={() => void confirmar()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
+            <button onClick={() => void confirmar()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} {esVenta ? (credito ? "Facturar a crédito" : "Confirmar cobro") : "Guardar cotización"}
             </button>
           )}
@@ -4897,7 +4931,7 @@ export function AccionCaja() {
 
   if (turno) {
     return (
-      <Link href="/pos" className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover">
+      <Link href="/pos" className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover">
         <Icon name="shopping-cart" size={16} /> Ir a vender
       </Link>
     );
@@ -4909,7 +4943,7 @@ export function AccionCaja() {
     <button
       onClick={() => void abrir(candidata.id)}
       disabled={abriendo}
-      className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50"
+      className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50"
     >
       <Icon name={abriendo ? "loader" : "wallet"} size={16} className={abriendo ? "animate-spin" : ""} />
       {abriendo ? "Abriendo…" : "Abrir caja"}
@@ -4937,11 +4971,11 @@ function FranjaCaja({ compacta = false, sinBoton = false }: { compacta?: boolean
           <Icon name={abierta ? "key-round" : "lock"} size={16} className={tono.icono} />
         </span>
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[13px] font-bold text-text-primary">
+          <div className="flex items-center gap-1.5 text-[14px] font-bold text-text-primary">
             <span className={`h-2 w-2 rounded-full ${tono.punto}`} />
             {abierta ? "Caja abierta" : "Caja sin abrir"}
           </div>
-          <div className="text-[12px] text-text-secondary">
+          <div className="text-[13px] text-text-secondary">
             {abierta ? (
               <>
                 <strong className="text-text-primary">{turno!.caja.nombre}</strong> · {turno!.caja.bodega.nombre}
@@ -4972,7 +5006,7 @@ function FranjaCaja({ compacta = false, sinBoton = false }: { compacta?: boolean
               <>No hay ninguna caja libre: todas tienen un turno abierto.</>
             )}
           </div>
-          {err && <div className="mt-1 text-[12px] font-medium text-error-text">{err}</div>}
+          {err && <div className="mt-1 text-[13px] font-medium text-error-text">{err}</div>}
         </div>
       </div>
 
@@ -4982,14 +5016,14 @@ function FranjaCaja({ compacta = false, sinBoton = false }: { compacta?: boolean
           <button
             onClick={() => candidata && void abrir(candidata.id)}
             disabled={abriendo || !candidata}
-            className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             <Icon name={abriendo ? "loader" : "wallet"} size={15} className={abriendo ? "animate-spin" : ""} />
             {abriendo ? "Abriendo…" : "Abrir caja"}
           </button>
         )}
         {abierta && !compacta && (
-          <Link href="/pos" className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover">
+          <Link href="/pos" className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover">
             <Icon name="shopping-cart" size={15} /> Ir a vender
           </Link>
         )}
@@ -5024,7 +5058,7 @@ function POSConTurno({ pathname }: { pathname: string }) {
         <PageHead pathname={pathname} />
         <div className="flex flex-col gap-3">
           <FranjaCaja compacta />
-          <p className="text-[12px] text-text-tertiary">
+          <p className="text-[13px] text-text-tertiary">
             Para vender hace falta un turno abierto: así cada venta queda ligada a una caja y a un cajero,
             que es de donde sale el arqueo. Ábrela aquí o desde el <Link href="/" className="font-semibold text-brand hover:underline">Panel</Link>.
           </p>
@@ -5076,19 +5110,19 @@ function CerrarTurnoModal({ turno, onClose, onCerrado }: { turno: Turno; onClose
         </div>
         {!resumen ? (
           <form onSubmit={cerrar} className="flex flex-col gap-4 p-4">
-            <p className="text-[12px] text-text-secondary">Arqueo ciego: cuenta el efectivo en la caja e ingrésalo. El sistema calcula la diferencia contra el teórico.</p>
+            <p className="text-[13px] text-text-secondary">Arqueo ciego: cuenta el efectivo en la caja e ingrésalo. El sistema calcula la diferencia contra el teórico.</p>
             <div>
               <label className={LABEL}>Efectivo contado</label>
               <input className={FIELD} type="number" min="0" step="any" value={contado} onChange={(e) => setContado(e.target.value)} placeholder="0" autoFocus />
             </div>
-            {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
+            {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="lock" size={15} />} Cerrar turno
             </button>
           </form>
         ) : (
           <div className="flex flex-col gap-3 p-4">
-            <div className="flex flex-col gap-1.5 text-[13px]">
+            <div className="flex flex-col gap-1.5 text-[14px]">
               <div className="flex justify-between"><span className="text-text-secondary">Fondo inicial</span><span className="font-semibold text-text-primary">{money(resumen.fondoInicial)}</span></div>
               <div className="flex justify-between"><span className="text-text-secondary">Ventas en efectivo</span><span className="font-semibold text-text-primary">{money(resumen.ventasEfectivo)}</span></div>
               {Number(resumen.recaudoCartera ?? 0) > 0 && (
@@ -5104,7 +5138,7 @@ function CerrarTurnoModal({ turno, onClose, onCerrado }: { turno: Turno; onClose
                 <span>Diferencia</span><span>{dif > 0 ? "+" : ""}{money(resumen.diferencia)}</span>
               </div>
             </div>
-            <button onClick={onCerrado} className="rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover">Listo</button>
+            <button onClick={onCerrado} className="rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover">Listo</button>
           </div>
         )}
       </div>
@@ -5115,7 +5149,7 @@ function CerrarTurnoModal({ turno, onClose, onCerrado }: { turno: Turno; onClose
 /* ───────────────────────── vistas representativas (otros módulos) ───────────────────────── */
 
 function SampleTag() {
-  return <span className="rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-semibold text-info-text">Datos de muestra</span>;
+  return <span className="rounded-full bg-info-soft px-2.5 py-1 text-[12px] font-semibold text-info-text">Datos de muestra</span>;
 }
 
 type SampleView = { kpis?: Array<{ icon: string; label: string; value: string; tone?: "brand" | "success" | "warning" | "accent" }>; card: string; icon: string; cols: Col[]; rows: Record<string, string>[] };
@@ -5176,8 +5210,8 @@ function GenericView({ pathname }: { pathname: string }) {
       <section className="flex items-start gap-3 rounded-xl border border-dashed border-border-default bg-surface/60 p-5">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning-soft text-warning-text"><Icon name="wrench" size={18} /></span>
         <div>
-          <p className="text-[13px] font-semibold text-text-primary">Esta pantalla todavía no está disponible</p>
-          <p className="mt-0.5 text-[12px] leading-relaxed text-text-tertiary">
+          <p className="text-[14px] font-semibold text-text-primary">Esta pantalla todavía no está disponible</p>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-text-tertiary">
             El módulo se entrega en una fase posterior. No hay datos que mostrar aquí:
             lo que veas en otras pantallas del sistema sí es información real.
           </p>
@@ -5202,8 +5236,8 @@ function useFetch<T>(path: string, dep = 0): { data: T | null; err: boolean } {
   return { data, err };
 }
 
-const inpCls = "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[13px] text-text-primary outline-none focus:border-border-focus";
-const lblCls = "mb-1.5 block text-[12px] font-semibold text-text-secondary";
+const inpCls = "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[14px] text-text-primary outline-none focus:border-border-focus";
+const lblCls = "mb-1.5 block text-[13px] font-semibold text-text-secondary";
 
 type Tercero = { id: string; tipoDocumento: string; documento: string; dv: string | null; nombre: string; esCliente: boolean; esProveedor: boolean; telefono: string | null; ciudad: string | null; limiteCredito: string | number; saldoCartera: string | number; agenteRetenedor: boolean; listaPrecio: { nombre: string } | null };
 
@@ -5261,17 +5295,17 @@ function TercerosView({ pathname, rol }: { pathname: string; rol?: "cliente" | "
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nuevo tercero"}
         </button>
       } />
       {msg && !open && (
-        <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={msg.ok ? "check" : "alert-circle"} size={15} /> {msg.text}
         </div>
       )}
       {open && (
-        <Card title="Nuevo tercero" icon="contact">
+        <SheetCard onClose={() => setOpen(false)} title="Nuevo tercero" icon="contact">
           <form onSubmit={submit} className="grid grid-cols-1 gap-3 p-2 sm:grid-cols-2 lg:grid-cols-3">
             <div><label className={lblCls}>Tipo doc.</label><select className={inpCls} value={form.tipoDocumento} onChange={(e) => setForm({ ...form, tipoDocumento: e.target.value })}><option>NIT</option><option>CC</option><option>CE</option><option>PASAPORTE</option></select></div>
             <div><label className={lblCls}>Documento</label><input className={inpCls} value={form.documento} onChange={(e) => setForm({ ...form, documento: e.target.value })} /></div>
@@ -5282,23 +5316,23 @@ function TercerosView({ pathname, rol }: { pathname: string; rol?: "cliente" | "
             <div><label className={lblCls}>Ciudad</label><input className={inpCls} value={form.ciudad} onChange={(e) => setForm({ ...form, ciudad: e.target.value })} /></div>
             <label className="flex items-start gap-2 sm:col-span-2 lg:col-span-3">
               <input type="checkbox" className="mt-0.5" checked={form.agenteRetenedor} onChange={(e) => setForm({ ...form, agenteRetenedor: e.target.checked })} />
-              <span className="text-[12px] text-text-secondary">
+              <span className="text-[13px] text-text-secondary">
                 <strong>Nos practica retenciones</strong> al pagarnos (empresas, entidades, grandes
                 contribuyentes). Sus facturas se cobran por el neto según los conceptos activos en
                 Administración › Retenciones.
               </span>
             </label>
             <div className="flex items-end">
-              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
                 {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Guardar
               </button>
             </div>
-            {msg && <div className={`sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} /> {msg.text}</div>}
+            {msg && <div className={`sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} /> {msg.text}</div>}
           </form>
-        </Card>
+        </SheetCard>
       )}
       {err && <ErrorBox />}
-      <Card title={rol === "proveedor" ? "Proveedores" : "Terceros"} icon={rol === "proveedor" ? "truck" : "contact"} right={data ? <span className="text-[11px] text-text-tertiary">{num(data.length)} registros</span> : undefined}>
+      <Card title={rol === "proveedor" ? "Proveedores" : "Terceros"} icon={rol === "proveedor" ? "truck" : "contact"} right={data ? <span className="text-[12px] text-text-tertiary">{num(data.length)} registros</span> : undefined}>
         {!data ? <Loading /> : (
           <Table
             cols={[{ key: "nombre", label: "Nombre" }, { key: "doc", label: "Documento" }, { key: "tipo", label: "Tipo", badge: true }, { key: "tel", label: "Teléfono" }, { key: "ciudad", label: "Ciudad" }, { key: "lista", label: "Lista precios" }, { key: "credito", label: "Cupo", align: "right" }, { key: "retiene", label: "Retenciones" }]}
@@ -5316,7 +5350,7 @@ function TercerosView({ pathname, rol }: { pathname: string; rol?: "cliente" | "
                   title={t.agenteRetenedor
                     ? "Sus facturas se cobran por el neto. Clic para dejar de retenerle."
                     : "Hoy se le cobra la factura completa. Clic si este cliente nos retiene."}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${t.agenteRetenedor ? "bg-success-soft text-success-text" : "bg-surface-2 text-text-tertiary hover:bg-surface-3"}`}
+                  className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${t.agenteRetenedor ? "bg-success-soft text-success-text" : "bg-surface-2 text-text-tertiary hover:bg-surface-3"}`}
                 >
                   {t.agenteRetenedor ? "Sí retiene" : "No retiene"}
                 </BotonAccion>
@@ -5357,28 +5391,28 @@ function EmpleadosView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nuevo empleado"}
         </button>
       } />
       {open && (
-        <Card title="Nuevo empleado" icon="users">
+        <SheetCard onClose={() => setOpen(false)} title="Nuevo empleado" icon="users">
           <form onSubmit={submit} className="grid grid-cols-1 gap-3 p-2 sm:grid-cols-2 lg:grid-cols-4">
             <div><label className={lblCls}>Documento</label><input className={inpCls} value={form.documento} onChange={(e) => setForm({ ...form, documento: e.target.value })} /></div>
             <div><label className={lblCls}>Nombre</label><input className={inpCls} value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} /></div>
             <div><label className={lblCls}>Cargo</label><input className={inpCls} value={form.cargo} onChange={(e) => setForm({ ...form, cargo: e.target.value })} /></div>
             <div><label className={lblCls}>Teléfono</label><input className={inpCls} value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} /></div>
             <div className="flex items-end sm:col-span-2 lg:col-span-4">
-              <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+              <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
                 {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Guardar
               </button>
-              {msg && <span className={`ml-3 text-[12px] ${msg.ok ? "text-success-text" : "text-error-text"}`}>{msg.text}</span>}
+              {msg && <span className={`ml-3 text-[13px] ${msg.ok ? "text-success-text" : "text-error-text"}`}>{msg.text}</span>}
             </div>
           </form>
-        </Card>
+        </SheetCard>
       )}
       {err && <ErrorBox />}
-      <Card title="Empleados" icon="users" right={data ? <span className="text-[11px] text-text-tertiary">{num(data.length)} registros</span> : undefined}>
+      <Card title="Empleados" icon="users" right={data ? <span className="text-[12px] text-text-tertiary">{num(data.length)} registros</span> : undefined}>
         {!data ? <Loading /> : (
           <Table
             cols={[{ key: "nombre", label: "Nombre" }, { key: "doc", label: "Documento" }, { key: "cargo", label: "Cargo" }, { key: "tel", label: "Teléfono" }, { key: "ingreso", label: "Ingreso" }, { key: "estado", label: "Estado", badge: true }]}
@@ -5488,12 +5522,12 @@ function FiltroSelect({ label, value, onChange, opciones, todos = "Todos" }: {
   label: string; value: string; onChange: (v: string) => void; opciones: { v: string; label: string }[]; todos?: string;
 }) {
   return (
-    <label className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg border pl-3 pr-1 text-[13px] transition-colors ${value ? "border-brand bg-brand-soft/40" : "border-border-default bg-surface"}`}>
+    <label className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg border pl-3 pr-1 text-[14px] transition-colors ${value ? "border-brand bg-brand-soft/40" : "border-border-default bg-surface"}`}>
       <span className="text-text-secondary">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="max-w-[140px] cursor-pointer bg-transparent py-1 text-[13px] font-semibold text-text-primary outline-none"
+        className="max-w-[140px] cursor-pointer bg-transparent py-1 text-[14px] font-semibold text-text-primary outline-none"
       >
         <option value="">{todos}</option>
         {opciones.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
@@ -5510,14 +5544,14 @@ function SelectorPeriodo({ periodo, setPeriodo, custom, setCustom }: {
     <button
       key={p}
       onClick={() => setPeriodo(p)}
-      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors ${
         periodo === p ? "bg-text-primary text-text-inverse" : "text-text-secondary hover:bg-surface-2"
       }`}
     >
       {contenido}
     </button>
   );
-  const fecha = "h-9 rounded-lg border border-border-default bg-surface px-2 text-[12px] text-text-primary outline-none focus:border-border-focus";
+  const fecha = "h-9 rounded-lg border border-border-default bg-surface px-2 text-[13px] text-text-primary outline-none focus:border-border-focus";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center gap-0.5 rounded-lg border border-border-default bg-surface p-0.5">
@@ -5530,7 +5564,7 @@ function SelectorPeriodo({ periodo, setPeriodo, custom, setCustom }: {
         <div className="flex items-center gap-1.5">
           <input type="date" value={custom.desde} max={custom.hasta || undefined}
             onChange={(e) => setCustom({ ...custom, desde: e.target.value })} className={fecha} />
-          <span className="text-[12px] text-text-tertiary">a</span>
+          <span className="text-[13px] text-text-tertiary">a</span>
           <input type="date" value={custom.hasta} min={custom.desde || undefined}
             onChange={(e) => setCustom({ ...custom, hasta: e.target.value })} className={fecha} />
         </div>
@@ -5543,7 +5577,7 @@ function Metrica({ label, value, tone }: { label: string; value: string; tone?: 
   const color = tone === "warning" ? "text-warning-text" : tone === "error" ? "text-error-text" : "text-text-primary";
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[11px] text-text-tertiary">{label}</span>
+      <span className="text-[12px] text-text-tertiary">{label}</span>
       <span className={`text-[17px] font-bold tracking-tight tabular-nums ${color}`}>{value}</span>
     </div>
   );
@@ -5683,12 +5717,12 @@ function FacturasVentaView({ pathname }: { pathname: string }) {
         </span>
         <div className="flex flex-col">
           <h1 className="text-[22px] font-bold tracking-tight text-text-primary">Facturas de venta</h1>
-          <span className="min-h-[18px] text-[12px] text-text-tertiary">{hoyTexto}</span>
+          <span className="min-h-[18px] text-[13px] text-text-tertiary">{hoyTexto}</span>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SelectorPeriodo periodo={periodo} setPeriodo={setPeriodo} custom={custom} setCustom={setCustom} />
           {can(PERM.POS_SELL) && (
-            <Link href="/pos" className="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover">
+            <Link href="/pos" className="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover">
               <Icon name="plus" size={15} /> Nueva factura
             </Link>
           )}
@@ -5697,7 +5731,7 @@ function FacturasVentaView({ pathname }: { pathname: string }) {
 
       {err && <ErrorBox />}
       {aviso && (
-        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={aviso.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {aviso.text}
         </div>
       )}
@@ -5709,7 +5743,7 @@ function FacturasVentaView({ pathname }: { pathname: string }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por número, cliente, NIT o CUFE…"
-            className="w-full bg-transparent text-[13px] text-text-primary outline-none placeholder:text-text-tertiary"
+            className="w-full bg-transparent text-[14px] text-text-primary outline-none placeholder:text-text-tertiary"
           />
           {q && (
             <button onClick={() => setQ("")} aria-label="Limpiar búsqueda" className="shrink-0 text-text-tertiary hover:text-text-primary">
@@ -5727,14 +5761,14 @@ function FacturasVentaView({ pathname }: { pathname: string }) {
           onClick={exportar}
           disabled={filtradas.length === 0}
           title="Descarga un CSV que Excel abre directo"
-          className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-40"
+          className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[14px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-40"
         >
           <Icon name="download" size={15} /> Exportar
         </button>
       </div>
 
       {truncado && (
-        <div className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[12px] text-info-text">
+        <div className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[13px] text-info-text">
           <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
           El período tiene más de {num(TOPE_FACTURAS)} facturas: se muestran las {num(TOPE_FACTURAS)} más recientes y las cifras de arriba solo cuentan esas. Acota el rango para verlo completo.
         </div>
@@ -5773,7 +5807,7 @@ function FacturasVentaView({ pathname }: { pathname: string }) {
                   num: (
                     <span className={`flex flex-col leading-tight ${anulada ? "opacity-60" : ""}`}>
                       <span className={`font-semibold tabular-nums text-text-primary ${anulada ? "line-through" : ""}`}>{numeroFactura(f)}</span>
-                      <span className="text-[11px] text-text-tertiary">{horaCo(f.creadoEn)}</span>
+                      <span className="text-[12px] text-text-tertiary">{horaCo(f.creadoEn)}</span>
                     </span>
                   ),
                   cliente: <span className={anulada ? "opacity-60" : ""}>{f.tercero?.nombre ?? "Mostrador"}</span>,
@@ -5785,7 +5819,7 @@ function FacturasVentaView({ pathname }: { pathname: string }) {
                     </span>
                   ),
                   total: <span className={`font-semibold text-text-primary ${anulada ? "line-through opacity-60" : ""}`}>{money(f.total)}</span>,
-                  estado: <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${est.clase}`}>{est.texto}</span>,
+                  estado: <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${est.clase}`}>{est.texto}</span>,
                 };
               })}
             />
@@ -5851,13 +5885,13 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-[16px] font-bold tracking-tight tabular-nums text-text-primary">{numeroFactura(fila)}</span>
-            <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${est.clase}`}>{est.texto}</span>
+            <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${est.clase}`}>{est.texto}</span>
           </div>
-          <span className="truncate text-[12px] text-text-secondary">
+          <span className="truncate text-[13px] text-text-secondary">
             {fila.tercero?.nombre ?? "Consumidor final"}
             {fila.tercero?.documento ? ` · NIT ${fila.tercero.documento}` : ""}
           </span>
-          <span className="text-[11px] text-text-tertiary">
+          <span className="text-[12px] text-text-tertiary">
             {new Date(fila.creadoEn).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })} · {metodosDe(fila)}
           </span>
         </div>
@@ -5870,15 +5904,15 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
         {rep === undefined ? <Loading /> : rep === null ? <ErrorBox msg="No se pudo cargar el detalle." /> : (
           <>
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-text-tertiary">
                 {rep.lineas.length} {rep.lineas.length === 1 ? "producto" : "productos"}
               </span>
               <div className="flex flex-col gap-1.5">
                 {rep.lineas.map((l, i) => (
                   <div key={i} className="flex items-baseline gap-2.5">
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-text-primary" title={l.nombre}>{l.nombre}</span>
-                    <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">{num(l.cantidad)}</span>
-                    <span className="w-24 shrink-0 text-right text-[13px] tabular-nums text-text-secondary">{money(l.total)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-text-primary" title={l.nombre}>{l.nombre}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-text-tertiary">{num(l.cantidad)}</span>
+                    <span className="w-24 shrink-0 text-right text-[14px] tabular-nums text-text-secondary">{money(l.total)}</span>
                   </div>
                 ))}
               </div>
@@ -5888,21 +5922,21 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-baseline gap-2">
-                <span className="flex-1 text-[13px] text-text-secondary">Subtotal</span>
-                <span className="text-[13px] tabular-nums text-text-secondary">{money(rep.subtotal)}</span>
+                <span className="flex-1 text-[14px] text-text-secondary">Subtotal</span>
+                <span className="text-[14px] tabular-nums text-text-secondary">{money(rep.subtotal)}</span>
               </div>
               {Number(rep.descuentoTotal) > 0 && (
                 <div className="flex items-baseline gap-2">
-                  <span className="flex-1 text-[13px] text-text-secondary">Descuento</span>
-                  <span className="text-[13px] tabular-nums text-text-secondary">−{money(rep.descuentoTotal)}</span>
+                  <span className="flex-1 text-[14px] text-text-secondary">Descuento</span>
+                  <span className="text-[14px] tabular-nums text-text-secondary">−{money(rep.descuentoTotal)}</span>
                 </div>
               )}
               <div className="flex items-baseline gap-2">
-                <span className="flex-1 text-[13px] text-text-secondary">IVA</span>
-                <span className="text-[13px] tabular-nums text-text-secondary">{money(rep.impuestoTotal)}</span>
+                <span className="flex-1 text-[14px] text-text-secondary">IVA</span>
+                <span className="text-[14px] tabular-nums text-text-secondary">{money(rep.impuestoTotal)}</span>
               </div>
               <div className="flex items-baseline gap-2 pt-1">
-                <span className="flex-1 text-[13px] font-semibold text-text-primary">Total</span>
+                <span className="flex-1 text-[14px] font-semibold text-text-primary">Total</span>
                 <span className="text-[19px] font-bold tracking-tight tabular-nums text-text-primary">{money(rep.total)}</span>
               </div>
               {/* Las retenciones van DEBAJO del total: no lo modifican, dicen
@@ -5911,14 +5945,14 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
                 <>
                   {rep.retenciones.map((r, i) => (
                     <div key={i} className="flex items-baseline gap-2">
-                      <span className="flex-1 text-[12px] text-text-tertiary">
+                      <span className="flex-1 text-[13px] text-text-tertiary">
                         {r.nombre} ({(Number(r.tarifa) * 100).toFixed(2).replace(/\.?0+$/, "")} %)
                       </span>
-                      <span className="text-[12px] tabular-nums text-text-tertiary">−{money(r.valor)}</span>
+                      <span className="text-[13px] tabular-nums text-text-tertiary">−{money(r.valor)}</span>
                     </div>
                   ))}
                   <div className="flex items-baseline gap-2 border-t border-border-subtle pt-1.5">
-                    <span className="flex-1 text-[13px] font-semibold text-text-primary">Neto a pagar</span>
+                    <span className="flex-1 text-[14px] font-semibold text-text-primary">Neto a pagar</span>
                     <span className="text-[15px] font-bold tabular-nums text-text-primary">{money(rep.netoAPagar)}</span>
                   </div>
                 </>
@@ -5928,22 +5962,22 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
             {saldo > 0 && (
               <div className="flex flex-col gap-2 rounded-xl bg-warning-soft px-3 py-2.5">
                 <div className="flex items-baseline gap-2">
-                  <span className="flex-1 text-[12px] font-semibold text-warning-text">Saldo pendiente</span>
+                  <span className="flex-1 text-[13px] font-semibold text-warning-text">Saldo pendiente</span>
                   <span className="text-[15px] font-bold tabular-nums text-warning-text">{money(saldo)}</span>
                 </div>
                 {abonado > 0 && (
                   <div className="flex items-baseline gap-2">
-                    <span className="flex-1 text-[11px] text-warning-text">Ya abonado</span>
-                    <span className="text-[11px] tabular-nums text-warning-text">{money(abonado)}</span>
+                    <span className="flex-1 text-[12px] text-warning-text">Ya abonado</span>
+                    <span className="text-[12px] tabular-nums text-warning-text">{money(abonado)}</span>
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2 border-t border-warning-text/20 pt-2">
-                  <span className="flex-1 text-[11px] text-warning-text">
+                  <span className="flex-1 text-[12px] text-warning-text">
                     {dias < 0 ? `Vencida hace ${-dias} ${-dias === 1 ? "día" : "días"}` : dias === 0 ? "Vence hoy" : `Vence en ${dias} ${dias === 1 ? "día" : "días"}`}
                     {" · "}
                     {new Date(fila.cxc!.fechaVencimiento).toLocaleDateString("es-CO", { day: "2-digit", month: "long" })}
                   </span>
-                  <Link href="/clientes/cartera" className="rounded-lg bg-surface px-2.5 py-1 text-[11px] font-semibold text-warning-text hover:opacity-80">
+                  <Link href="/clientes/cartera" className="rounded-lg bg-surface px-2.5 py-1 text-[12px] font-semibold text-warning-text hover:opacity-80">
                     Registrar abono
                   </Link>
                 </div>
@@ -5953,25 +5987,25 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
             <div className="flex flex-col gap-2 rounded-xl border border-border-subtle px-3 py-2.5">
               <div className="flex items-center gap-2">
                 <Icon name="file-spreadsheet" size={15} className="shrink-0 text-text-tertiary" />
-                <span className="flex-1 text-[12px] font-semibold text-text-primary">Factura electrónica</span>
-                <span className="inline-flex items-center gap-1.5 text-[12px] text-text-secondary">
+                <span className="flex-1 text-[13px] font-semibold text-text-primary">Factura electrónica</span>
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-text-secondary">
                   <span className={`h-[7px] w-[7px] rounded-full ${dian.punto}`} /> {dian.texto}
                 </span>
               </div>
               {fila.documentoFiscal?.cufe ? (
-                <span className="break-all text-[11px] text-text-tertiary" title={fila.documentoFiscal.cufe}>
+                <span className="break-all text-[12px] text-text-tertiary" title={fila.documentoFiscal.cufe}>
                   CUFE {fila.documentoFiscal.cufe.slice(0, 24)}…
                 </span>
               ) : (
-                <span className="text-[11px] text-text-tertiary">
+                <span className="text-[12px] text-text-tertiary">
                   Todavía sin CUFE. Mientras la DIAN no la acepte, la factura se puede anular; después solo se corrige con nota crédito.
                 </span>
               )}
               {fila.documentoFiscal?.mensajeError && (
-                <span className="text-[11px] text-error-text">{fila.documentoFiscal.mensajeError}</span>
+                <span className="text-[12px] text-error-text">{fila.documentoFiscal.mensajeError}</span>
               )}
               {rep.dian.qrUrl && (
-                <a href={rep.dian.qrUrl} target="_blank" rel="noopener noreferrer" className="self-start text-[12px] font-semibold text-brand hover:underline">
+                <a href={rep.dian.qrUrl} target="_blank" rel="noopener noreferrer" className="self-start text-[13px] font-semibold text-brand hover:underline">
                   Verificar en el catálogo de la DIAN
                 </a>
               )}
@@ -5982,12 +6016,12 @@ function PanelFactura({ fila, onCerrar, onImprimir, onAnular }: {
 
       <div className="flex flex-col gap-1.5 border-t border-border-subtle px-4 py-2.5">
         {envio && (
-          <span className={`text-[11px] ${envio.tone === "ok" ? "font-semibold text-success-text" : "text-text-secondary"}`}>
+          <span className={`text-[12px] ${envio.tone === "ok" ? "font-semibold text-success-text" : "text-text-secondary"}`}>
             {envio.tone === "ok" ? "✓ " : ""}{envio.text}
           </span>
         )}
         <div className="flex items-center gap-2">
-          <button onClick={onImprimir} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover">
+          <button onClick={onImprimir} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover">
             <Icon name="download" size={15} /> Imprimir / PDF
           </button>
           <button onClick={() => void enviar("whatsapp")} disabled={!rep || enviando !== ""} title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp" className={`${iconoBtn} text-success-text`}>
@@ -6033,10 +6067,10 @@ function DocumentosDianView({ pathname }: { pathname: string }) {
 
   return (
     <>
-      <PageHead pathname={pathname} actions={data ? <span className="rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success-text">{money(totalDia)} facturado</span> : undefined} />
+      <PageHead pathname={pathname} actions={data ? <span className="rounded-full bg-success-soft px-2.5 py-1 text-[12px] font-semibold text-success-text">{money(totalDia)} facturado</span> : undefined} />
       {err && <ErrorBox />}
       {aviso && (
-        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={aviso.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {aviso.text}
         </div>
       )}
@@ -6066,9 +6100,9 @@ function DocumentosDianView({ pathname }: { pathname: string }) {
                 dian: f.documentoFiscal?.estado ? f.documentoFiscal.estado.replace(/_/g, " ") : "Por transmitir",
                 acc: (
                   <span className="inline-flex items-center gap-3">
-                    <button onClick={() => setVerId(f.id)} className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand hover:underline"><Icon name="receipt" size={13} /> Ver</button>
+                    <button onClick={() => setVerId(f.id)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline"><Icon name="receipt" size={13} /> Ver</button>
                     {anulable && can(PERM.VENTAS_ANULAR) && (
-                      <button onClick={() => setAnulando(f)} className="inline-flex items-center gap-1 text-[12px] font-semibold text-error-text hover:underline"><Icon name="x" size={13} /> Anular</button>
+                      <button onClick={() => setAnulando(f)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-error-text hover:underline"><Icon name="x" size={13} /> Anular</button>
                     )}
                   </span>
                 ),
@@ -6097,7 +6131,7 @@ function AnularModal({ numero, onClose, onConfirmar }: { numero: string; onClose
           <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
         <div className="space-y-3 p-4">
-          <p className="text-[12px] text-text-secondary">
+          <p className="text-[13px] text-text-secondary">
             Se devolverá el stock al inventario y se revertirá la cartera de esta factura.
             Solo se puede anular una factura que la DIAN todavía <b>no</b> aceptó; si ya está en firme,
             el camino correcto es una <b>nota crédito</b> (devolución).
@@ -6108,11 +6142,11 @@ function AnularModal({ numero, onClose, onConfirmar }: { numero: string; onClose
           </div>
         </div>
         <div className="flex justify-end gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
           <button
             onClick={() => onConfirmar(motivo)}
             disabled={motivo.trim().length < 4}
-            className="rounded-lg bg-error-text px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-error-text px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-50"
           >
             Anular factura
           </button>
@@ -6172,12 +6206,12 @@ function CarteraView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => void verificar(false)} disabled={chequeando} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-50">
+        <button onClick={() => void verificar(false)} disabled={chequeando} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-50">
           {chequeando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="check" size={14} />} Verificar saldos
         </button>
       } />
       {chequeo && (
-        <div className={`flex flex-wrap items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[12px] ${chequeo.ok ? "bg-success-soft text-success-text" : "bg-warning-soft text-warning-text"}`}>
+        <div className={`flex flex-wrap items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[13px] ${chequeo.ok ? "bg-success-soft text-success-text" : "bg-warning-soft text-warning-text"}`}>
           <span className="flex items-center gap-2">
             <Icon name={chequeo.ok ? "check" : "alert-triangle"} size={15} />
             {chequeo.ok
@@ -6186,7 +6220,7 @@ function CarteraView({ pathname }: { pathname: string }) {
             {chequeo.corregidos > 0 && ` Corregidos: ${chequeo.corregidos}.`}
           </span>
           {!chequeo.ok && chequeo.corregidos === 0 && (
-            <button onClick={() => void verificar(true)} disabled={chequeando} className="rounded-lg bg-warning-text px-3 py-1.5 text-[12px] font-semibold text-white hover:opacity-90 disabled:opacity-50">
+            <button onClick={() => void verificar(true)} disabled={chequeando} className="rounded-lg bg-warning-text px-3 py-1.5 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50">
               Corregir saldos
             </button>
           )}
@@ -6221,14 +6255,14 @@ function CarteraView({ pathname }: { pathname: string }) {
             rows={clientes.map((c) => ({
               cliente: (
                 <button onClick={() => setVerCuenta(c.id)} className="text-left font-semibold text-text-primary hover:text-brand hover:underline">
-                  {c.nombre}{c.bloqueado && <span className="ml-1.5 rounded-full bg-error-soft px-1.5 py-0.5 text-[10px] font-semibold text-error-text">Bloqueado</span>}
+                  {c.nombre}{c.bloqueado && <span className="ml-1.5 rounded-full bg-error-soft px-1.5 py-0.5 text-[11px] font-semibold text-error-text">Bloqueado</span>}
                 </button>
               ),
               doc: c.documento,
               saldo: <span className="font-semibold text-warning-text">{money(c.saldoCartera)}</span>,
               cupo: Number(c.limiteCredito) > 0 ? money(c.disponible) : "Sin límite",
               acc: (
-                <button onClick={() => setCobrar(c)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+                <button onClick={() => setCobrar(c)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
                   <Icon name="hand-coins" size={13} /> Registrar pago
                 </button>
               ),
@@ -6318,7 +6352,7 @@ function ReciboModal({ cliente, onClose, onHecho }: { cliente: ClienteSaldo; onC
         </div>
 
         <div className="flex-1 space-y-4 overflow-auto p-4">
-          <div className="rounded-lg bg-surface-2 px-3 py-2.5 text-[12px] text-text-secondary">
+          <div className="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-text-secondary">
             Debe <span className="font-semibold text-text-primary">{money(deuda)}</span> en {cuentas?.length ?? 0} factura(s).
           </div>
 
@@ -6342,16 +6376,16 @@ function ReciboModal({ cliente, onClose, onHecho }: { cliente: ClienteSaldo; onC
           </div>
 
           {metodo === "EFECTIVO" && (
-            <p className="text-[11px] text-text-tertiary">
+            <p className="text-[12px] text-text-tertiary">
               El efectivo se suma al arqueo de tu turno de caja abierto. Sin turno abierto no se puede recibir efectivo.
             </p>
           )}
 
           <div className="flex items-center justify-between border-t border-border-subtle pt-3">
-            <span className="text-[12px] font-semibold text-text-secondary">
+            <span className="text-[13px] font-semibold text-text-secondary">
               {dirigido ? "Imputación dirigida (tú eliges las facturas)" : "Imputación automática: paga primero lo más vencido"}
             </span>
-            <button onClick={() => setDirigido((d) => !d)} className="text-[12px] font-semibold text-brand hover:underline">
+            <button onClick={() => setDirigido((d) => !d)} className="text-[13px] font-semibold text-brand hover:underline">
               {dirigido ? "Usar automática" : "Elegir facturas"}
             </button>
           </div>
@@ -6370,7 +6404,7 @@ function ReciboModal({ cliente, onClose, onHecho }: { cliente: ClienteSaldo; onC
                 saldo: money(c.saldo),
                 abono: (
                   <input
-                    className="w-28 rounded-md border border-border-default bg-canvas px-2 py-1 text-right text-[12px]"
+                    className="w-28 rounded-md border border-border-default bg-canvas px-2 py-1 text-right text-[13px]"
                     inputMode="decimal"
                     value={aplic[c.id] ?? ""}
                     onChange={(e) => setAplic((a) => ({ ...a, [c.id]: e.target.value }))}
@@ -6381,17 +6415,17 @@ function ReciboModal({ cliente, onClose, onHecho }: { cliente: ClienteSaldo; onC
             />
           )}
 
-          {err && <div className="rounded-lg bg-error-soft px-3 py-2 text-[12px] font-semibold text-error-text">{err}</div>}
+          {err && <div className="rounded-lg bg-error-soft px-3 py-2 text-[13px] font-semibold text-error-text">{err}</div>}
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-3">
-          <span className="text-[13px] text-text-secondary">
+          <span className="text-[14px] text-text-secondary">
             Total a registrar <span className="ml-1 text-[15px] font-bold text-text-primary">{money(totalCobrar)}</span>
           </span>
           <button
             onClick={() => void guardar()}
             disabled={guardando || totalCobrar <= 0}
-            className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {guardando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="check" size={14} />} Registrar pago
           </button>
@@ -6554,7 +6588,7 @@ function AperturaCajaContenido({ pathname }: { pathname: string }) {
     <>
       <PageHead pathname={pathname} actions={
         turno ? (
-          <Link href="/pos" className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+          <Link href="/pos" className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
             <Icon name="shopping-cart" size={14} /> Ir al punto de venta
           </Link>
         ) : undefined
@@ -6566,14 +6600,14 @@ function AperturaCajaContenido({ pathname }: { pathname: string }) {
           {/* La MISMA franja del Panel y del POS: una sola forma de abrir caja
               en todo el sistema, en vez de una tarjeta distinta por pantalla. */}
           <FranjaCaja compacta />
-          <p className="text-[11px] text-text-tertiary">
+          <p className="text-[12px] text-text-tertiary">
             Al abrir la caja quedas habilitado para vender en el{" "}
             <Link href="/pos" className="font-semibold text-brand hover:underline">punto de venta</Link>, cobrar cartera y registrar sangrías.
           </p>
         </div>
       ) : (
         <Card title="Tu turno abierto" icon="wallet" right={
-          <span className="text-[11px] text-text-tertiary">
+          <span className="text-[12px] text-text-tertiary">
             desde {new Date(turno.abiertoEn).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" })}
           </span>
         }>
@@ -6582,13 +6616,13 @@ function AperturaCajaContenido({ pathname }: { pathname: string }) {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-soft text-success-text"><Icon name="wallet" size={18} /></span>
               <div className="flex-1">
                 <p className="text-[14px] font-bold text-text-primary">{turno.caja.nombre}</p>
-                <p className="text-[11px] text-text-tertiary">Sede {turno.caja.bodega.nombre} · base {money(turno.fondoInicial)}</p>
+                <p className="text-[12px] text-text-tertiary">Sede {turno.caja.bodega.nombre} · base {money(turno.fondoInicial)}</p>
               </div>
-              <span className="rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success-text">Abierta</span>
+              <span className="rounded-full bg-success-soft px-2.5 py-1 text-[12px] font-semibold text-success-text">Abierta</span>
             </div>
 
             {efectivo && (
-              <div className="grid grid-cols-2 gap-2 rounded-lg bg-surface-2 p-3 text-[12px] sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 rounded-lg bg-surface-2 p-3 text-[13px] sm:grid-cols-3">
                 <div><span className="text-text-tertiary">Base</span><div className="font-semibold text-text-primary">{money(efectivo.fondoInicial)}</div></div>
                 <div><span className="text-text-tertiary">Ventas efectivo</span><div className="font-semibold text-text-primary">{money(efectivo.ventasEfectivo)}</div></div>
                 <div><span className="text-text-tertiary">Cartera cobrada</span><div className="font-semibold text-text-primary">{money(efectivo.recaudoCartera)}</div></div>
@@ -6599,14 +6633,14 @@ function AperturaCajaContenido({ pathname }: { pathname: string }) {
             )}
 
             <div className="flex flex-wrap gap-2">
-              <Link href="/cajas/sangrias" className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-primary hover:bg-surface-2">
+              <Link href="/cajas/sangrias" className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-primary hover:bg-surface-2">
                 <Icon name="dollar-sign" size={15} /> Registrar sangría
               </Link>
-              <button onClick={() => setCerrando(true)} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover">
+              <button onClick={() => setCerrando(true)} className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover">
                 <Icon name="lock" size={15} /> Cerrar turno y arquear
               </button>
             </div>
-            <p className="text-[11px] text-text-tertiary">
+            <p className="text-[12px] text-text-tertiary">
               El cierre es un <span className="font-semibold">arqueo ciego</span>: cuentas el efectivo sin ver el teórico y el sistema calcula la diferencia.
             </p>
           </div>
@@ -6772,15 +6806,15 @@ function AdminCajasView({ pathname }: { pathname: string }) {
       <div key={c.id} className={`flex flex-col gap-2 rounded-lg border px-3 py-2.5 ${c.activa ? "border-border-subtle bg-canvas" : "border-dashed border-border-default bg-surface-2 opacity-80"}`}>
         <div className="flex items-center gap-2">
           <Icon name="wallet" size={15} className={c.activa ? "text-brand" : "text-text-tertiary"} />
-          <span className="flex-1 text-[13px] font-semibold text-text-primary">{c.nombre}</span>
+          <span className="flex-1 text-[14px] font-semibold text-text-primary">{c.nombre}</span>
           {!c.activa
-            ? <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-text-tertiary ring-1 ring-border-subtle">De baja</span>
+            ? <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-text-tertiary ring-1 ring-border-subtle">De baja</span>
             : c.turnoAbierto
-              ? <span className="rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success-text">Turno abierto</span>
-              : <span className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold text-text-tertiary ring-1 ring-border-subtle">Libre</span>}
+              ? <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-semibold text-success-text">Turno abierto</span>
+              : <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold text-text-tertiary ring-1 ring-border-subtle">Libre</span>}
         </div>
 
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-text-tertiary">
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-text-tertiary">
           <span>Base: <span className="font-semibold text-text-secondary">{money(c.fondoBase)}</span></span>
           <span>Sede: <span className="font-semibold text-text-secondary">{c.bodega.nombre}</span></span>
           <span>{num(c.totalTurnos)} turno{c.totalTurnos === 1 ? "" : "s"}</span>
@@ -6798,7 +6832,7 @@ function AdminCajasView({ pathname }: { pathname: string }) {
                 <select className={FIELD} value={edit.bodegaId} onChange={(e) => setEdit({ ...edit, bodegaId: e.target.value })} disabled={!!c.turnoAbierto}>
                   {bodegas.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
                 </select>
-                {c.turnoAbierto && <p className="text-[11px] text-warning-text">Con el turno abierto no se puede cambiar de sede.</p>}
+                {c.turnoAbierto && <p className="text-[12px] text-warning-text">Con el turno abierto no se puede cambiar de sede.</p>}
               </>
             )}
             <input className={FIELD} type="number" min="0" step="any" value={edit.fondoBase} onChange={(e) => setEdit({ ...edit, fondoBase: e.target.value })} placeholder="Base de efectivo" />
@@ -6807,43 +6841,43 @@ function AdminCajasView({ pathname }: { pathname: string }) {
                 icono="check" textoCargando="Guardando…"
                 disabled={!edit.nombre.trim()}
                 onClick={() => patch(c.id, { nombre: edit.nombre.trim(), bodegaId: edit.bodegaId, fondoBase: Number(edit.fondoBase) || 0 }, `Caja ${edit.nombre} actualizada.`)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover"
               >
                 Guardar
               </BotonAccion>
-              <button onClick={() => setEdit(null)} className="rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+              <button onClick={() => setEdit(null)} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
             </div>
           </div>
         ) : confirmando ? (
           <div className="flex flex-col gap-2 border-t border-border-subtle pt-2">
-            <p className="text-[11px] text-text-secondary">
+            <p className="text-[12px] text-text-secondary">
               La caja deja de aparecer en la apertura de turno. Sus {num(c.totalTurnos)} turno{c.totalTurnos === 1 ? "" : "s"} e historial se conservan y puedes reactivarla después.
             </p>
             <div className="flex gap-2">
               <BotonAccion
                 icono="trash" textoCargando="Dando de baja…"
                 onClick={() => patch(c.id, { activa: false }, `Caja ${c.nombre} dada de baja.`)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-error-text px-3 py-2 text-[12px] font-semibold text-white hover:opacity-90"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-error-text px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90"
               >
                 Sí, dar de baja
               </BotonAccion>
-              <button onClick={() => setConfirmarBaja("")} className="rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+              <button onClick={() => setConfirmarBaja("")} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
             </div>
           </div>
         ) : borrando ? (
           <div className="flex flex-col gap-2 border-t border-border-subtle pt-2">
-            <p className="text-[12px] text-text-secondary">
+            <p className="text-[13px] text-text-secondary">
               ¿Eliminar <b>{c.nombre}</b> definitivamente? Nunca se usó, así que no hay arqueos ni ventas que perder.
             </p>
             <div className="flex gap-2">
               <BotonAccion
                 icono="x" textoCargando="Eliminando…"
                 onClick={() => borrarCaja(c.id, c.nombre)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-error-text px-3 py-2 text-[12px] font-semibold text-white hover:opacity-90"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-error-text px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90"
               >
                 Sí, eliminar
               </BotonAccion>
-              <button onClick={() => setConfirmarBorrado("")} className="rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
+              <button onClick={() => setConfirmarBorrado("")} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">
                 Cancelar
               </button>
             </div>
@@ -6852,10 +6886,10 @@ function AdminCajasView({ pathname }: { pathname: string }) {
           <div className="flex items-center gap-3 border-t border-border-subtle pt-2">
             {c.activa ? (
               <>
-                <button onClick={() => { setMsg(null); setConfirmarBaja(""); setEdit({ id: c.id, nombre: c.nombre, bodegaId: c.bodegaId ?? c.bodega.id, fondoBase: String(Number(c.fondoBase)) }); }} className="flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">
+                <button onClick={() => { setMsg(null); setConfirmarBaja(""); setEdit({ id: c.id, nombre: c.nombre, bodegaId: c.bodegaId ?? c.bodega.id, fondoBase: String(Number(c.fondoBase)) }); }} className="flex items-center gap-1 text-[12px] font-semibold text-brand hover:underline">
                   <Icon name="pencil" size={12} /> Editar
                 </button>
-                <button onClick={() => { setMsg(null); setEdit(null); setConfirmarBaja(c.id); }} className="flex items-center gap-1 text-[11px] font-semibold text-error-text hover:underline">
+                <button onClick={() => { setMsg(null); setEdit(null); setConfirmarBaja(c.id); }} className="flex items-center gap-1 text-[12px] font-semibold text-error-text hover:underline">
                   <Icon name="trash" size={12} /> Dar de baja
                 </button>
                 {/*
@@ -6879,14 +6913,14 @@ function AdminCajasView({ pathname }: { pathname: string }) {
                     setMsg({ ok: true, text: `Este equipo abrirá ${c.nombre} de ahora en adelante.` });
                   }}
                   disabled={terminal === c.id}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-text-secondary hover:underline disabled:opacity-45 disabled:hover:no-underline"
+                  className="flex items-center gap-1 text-[12px] font-semibold text-text-secondary hover:underline disabled:opacity-45 disabled:hover:no-underline"
                 >
                   <Icon name="wallet" size={12} /> {terminal === c.id ? "Caja de este equipo" : "Usar en este equipo"}
                 </button>
                 {c.totalTurnos === 0 && (
                   <button
                     onClick={() => { setMsg(null); setEdit(null); setConfirmarBorrado(c.id); }}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-error-text hover:underline"
+                    className="flex items-center gap-1 text-[12px] font-semibold text-error-text hover:underline"
                   >
                     <Icon name="x" size={12} /> Eliminar
                   </button>
@@ -6896,7 +6930,7 @@ function AdminCajasView({ pathname }: { pathname: string }) {
               <BotonAccion
                 icono="repeat" textoCargando="Reactivando…"
                 onClick={() => patch(c.id, { activa: true }, `Caja ${c.nombre} reactivada.`)}
-                className="flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline"
+                className="flex items-center gap-1 text-[12px] font-semibold text-brand hover:underline"
               >
                 Reactivar
               </BotonAccion>
@@ -6910,13 +6944,13 @@ function AdminCajasView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => { setOpen((v) => !v); setMsg(null); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => { setOpen((v) => !v); setMsg(null); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nueva caja"}
         </button>
       } />
 
       {open && (
-        <Card title="Nueva caja en una sede" icon="wallet">
+        <SheetCard onClose={() => setOpen(false)} title="Nueva caja en una sede" icon="wallet">
           <form onSubmit={crearCaja} className="flex flex-col gap-4 p-2 sm:flex-row sm:items-end">
             <div className="flex-1">
               <label className={LABEL}>Nombre de la caja</label>
@@ -6931,21 +6965,21 @@ function AdminCajasView({ pathname }: { pathname: string }) {
               <label className={LABEL}>Base de efectivo</label>
               <input className={FIELD} type="number" min="0" step="any" value={f.fondoBase} onChange={(e) => setF((s) => ({ ...s, fondoBase: e.target.value }))} placeholder="200000" />
             </div>
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Crear
             </button>
           </form>
-        </Card>
+        </SheetCard>
       )}
 
       {msg && (
-        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
         </div>
       )}
 
       <Card title="Cajas por sede" icon="package-check" right={
-        <span className="text-[11px] text-text-tertiary">
+        <span className="text-[12px] text-text-tertiary">
           {cajas === null ? "Contando…" : `${num(activas.length)} activa${activas.length === 1 ? "" : "s"}`}
         </span>
       }>
@@ -6953,7 +6987,7 @@ function AdminCajasView({ pathname }: { pathname: string }) {
           <div className="flex flex-col gap-4 p-1">
             {Object.values(porSede).map(({ sede, cajas }) => (
               <div key={sede.id}>
-                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-text-tertiary"><Icon name="warehouse" size={13} /> {sede.nombre}</p>
+                <p className="mb-2 flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wide text-text-tertiary"><Icon name="warehouse" size={13} /> {sede.nombre}</p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {cajas.map(ficha)}
                 </div>
@@ -6965,7 +6999,7 @@ function AdminCajasView({ pathname }: { pathname: string }) {
 
       {inactivas.length > 0 && (
         <Card title="Cajas dadas de baja" icon="folder" right={
-          <span className="text-[11px] text-text-tertiary">el historial se conserva</span>
+          <span className="text-[12px] text-text-tertiary">el historial se conserva</span>
         }>
           <div className="grid grid-cols-1 gap-2 p-1 sm:grid-cols-2 lg:grid-cols-3">
             {inactivas.map(ficha)}
@@ -7060,7 +7094,7 @@ function ConfiguracionEmpresaView({ pathname }: { pathname: string }) {
     <>
       <PageHead pathname={pathname} />
       {nueva && (
-        <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning-text">
+        <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-text">
           <Icon name="alert-triangle" size={15} className="mt-0.5 shrink-0" />
           <span>El sistema todavía no tiene los datos de la empresa. Sin razón social y NIT, las facturas salen sin emisor.</span>
         </div>
@@ -7100,16 +7134,16 @@ function ConfiguracionEmpresaView({ pathname }: { pathname: string }) {
                   {f.logoUrl
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={f.logoUrl} alt="Logo" className="max-h-14 max-w-[7rem] object-contain" />
-                    : <span className="text-[11px] text-text-tertiary">Sin logo</span>}
+                    : <span className="text-[12px] text-text-tertiary">Sin logo</span>}
                 </div>
-                <label className="cursor-pointer rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
+                <label className="cursor-pointer rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) cargarLogo(file); }} />
                   Elegir imagen
                 </label>
                 {f.logoUrl && (
-                  <button type="button" onClick={() => set({ logoUrl: "" })} className="text-[12px] font-semibold text-error-text hover:underline">Quitar</button>
+                  <button type="button" onClick={() => set({ logoUrl: "" })} className="text-[13px] font-semibold text-error-text hover:underline">Quitar</button>
                 )}
-                <span className="text-[11px] text-text-tertiary">PNG o JPG de menos de 200 KB. Se imprime en la tirilla y en la factura carta.</span>
+                <span className="text-[12px] text-text-tertiary">PNG o JPG de menos de 200 KB. Se imprime en la tirilla y en la factura carta.</span>
               </div>
             </div>
           </div>
@@ -7125,7 +7159,7 @@ function ConfiguracionEmpresaView({ pathname }: { pathname: string }) {
                 <option value="100">Al múltiplo de $100</option>
                 <option value="500">Al múltiplo de $500</option>
               </select>
-              <p className="mt-1 text-[11px] text-text-tertiary">Ajusta el faltante al peso cuando no hay moneda para dar el cambio.</p>
+              <p className="mt-1 text-[12px] text-text-tertiary">Ajusta el faltante al peso cuando no hay moneda para dar el cambio.</p>
             </div>
             <div>
               <label className={LABEL}>Báscula (etiquetas con peso)</label>
@@ -7133,7 +7167,7 @@ function ConfiguracionEmpresaView({ pathname }: { pathname: string }) {
                 <option value="0">Desactivada</option>
                 <option value="1">Activada</option>
               </select>
-              <p className="mt-1 text-[11px] text-text-tertiary">Lee el peso embebido en el código EAN-13 de la balanza.</p>
+              <p className="mt-1 text-[12px] text-text-tertiary">Lee el peso embebido en el código EAN-13 de la balanza.</p>
             </div>
             {f.basculaActiva && (
               <div className="grid grid-cols-2 gap-2">
@@ -7151,16 +7185,16 @@ function ConfiguracionEmpresaView({ pathname }: { pathname: string }) {
         </Card>
 
         <div className="flex items-center gap-3">
-          <button type="submit" disabled={busy} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
+          <button type="submit" disabled={busy} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
             {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Guardar
           </button>
           {msg && (
-            <span className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+            <span className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
               <Icon name={msg.ok ? "check" : "alert-circle"} size={14} /> {msg.text}
             </span>
           )}
         </div>
-        <p className="text-[11px] text-text-tertiary">
+        <p className="text-[12px] text-text-tertiary">
           La configuración de DIAN (proveedor, ambiente y certificados) no se edita aquí: se define en el despliegue y sus
           claves no pasan por el navegador.
         </p>
@@ -7212,7 +7246,7 @@ function ArqueoView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary">
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border-default px-3 py-1.5 text-[13px] font-semibold text-text-secondary">
           <input type="checkbox" checked={soloDescuadres} onChange={(e) => setSoloDescuadres(e.target.checked)} />
           Solo descuadrados
         </label>
@@ -7263,7 +7297,7 @@ function ArqueoView({ pathname }: { pathname: string }) {
                 rows={visibles.map((t) => {
                   const d = Number(t.diferencia);
                   return {
-                    caja: <div><span className="font-semibold text-text-primary">{t.caja.nombre}</span><span className="block text-[10px] text-text-tertiary">{t.caja.bodega.nombre}</span></div>,
+                    caja: <div><span className="font-semibold text-text-primary">{t.caja.nombre}</span><span className="block text-[11px] text-text-tertiary">{t.caja.bodega.nombre}</span></div>,
                     cajero: t.cajero.nombre,
                     cierre: fecha(t.cerradoEn),
                     teorico: money(t.totalTeorico ?? 0),
@@ -7329,10 +7363,10 @@ function SangriaForm({ turno, onHecho }: { turno: TurnoAbierto; onHecho: () => v
 
   return (
     <Card title="Registrar salida de efectivo" icon="dollar-sign" right={
-      <span className="text-[11px] text-text-tertiary">{turno.caja.nombre} · {turno.caja.bodega.nombre}</span>
+      <span className="text-[12px] text-text-tertiary">{turno.caja.nombre} · {turno.caja.bodega.nombre}</span>
     }>
       {efectivo && (
-        <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-surface-2 p-3 text-[12px] sm:grid-cols-3">
+        <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-surface-2 p-3 text-[13px] sm:grid-cols-3">
           <div><span className="text-text-tertiary">Base</span><div className="font-semibold text-text-primary">{money(efectivo.fondoInicial)}</div></div>
           <div><span className="text-text-tertiary">Ventas efectivo</span><div className="font-semibold text-text-primary">{money(efectivo.ventasEfectivo)}</div></div>
           <div><span className="text-text-tertiary">Cartera cobrada</span><div className="font-semibold text-text-primary">{money(efectivo.recaudoCartera)}</div></div>
@@ -7357,13 +7391,13 @@ function SangriaForm({ turno, onHecho }: { turno: TurnoAbierto; onHecho: () => v
           <input className={FIELD} value={justificacion} onChange={(e) => setJustificacion(e.target.value)} placeholder="Ej: consignación Bancolombia 4471" />
         </div>
       </div>
-      {err && <div className="mt-3 rounded-lg bg-error-soft px-3 py-2 text-[12px] font-semibold text-error-text">{err}</div>}
-      {ok && <div className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-[12px] font-semibold text-success-text">{ok}</div>}
+      {err && <div className="mt-3 rounded-lg bg-error-soft px-3 py-2 text-[13px] font-semibold text-error-text">{err}</div>}
+      {ok && <div className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-[13px] font-semibold text-success-text">{ok}</div>}
       <div className="mt-3 flex justify-end">
         <button
           onClick={() => void guardar()}
           disabled={guardando || !(Number(monto) > 0) || !justificacion.trim()}
-          className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {guardando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="dollar-sign" size={14} />} Registrar retiro
         </button>
@@ -7386,7 +7420,7 @@ function SangriasView({ pathname }: { pathname: string }) {
         <SangriaForm turno={turno} onHecho={() => setReload((r) => r + 1)} />
       ) : (
         <Card title="Registrar salida de efectivo" icon="dollar-sign">
-          <div className="px-3 py-6 text-[13px] text-text-secondary">
+          <div className="px-3 py-6 text-[14px] text-text-secondary">
             No tienes un turno de caja abierto. Las sangrías salen del efectivo de un turno:
             ábrelo desde el <b>POS</b> para poder registrar un retiro.
           </div>
@@ -7434,7 +7468,7 @@ function ContingenciaView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => void reintentar()} disabled={ocupado !== ""} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50">
+        <button onClick={() => void reintentar()} disabled={ocupado !== ""} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50">
           {ocupado === "todo" ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="clipboard-list" size={14} />} Reintentar todo
         </button>
       } />
@@ -7463,9 +7497,9 @@ function ContingenciaView({ pathname }: { pathname: string }) {
               horas: <span className={d.vencido ? "font-semibold text-error-text" : ""}>{d.horasSinLegalizar}h</span>,
               intentos: num(d.intentos),
               prox: d.proximoIntentoEn ? new Date(d.proximoIntentoEn).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) : "ahora",
-              error: d.mensajeError ? <span className="text-[11px] text-text-tertiary">{d.mensajeError.slice(0, 60)}</span> : "—",
+              error: d.mensajeError ? <span className="text-[12px] text-text-tertiary">{d.mensajeError.slice(0, 60)}</span> : "—",
               acc: (
-                <button onClick={() => void reintentar(d.id)} disabled={ocupado !== ""} className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand hover:underline disabled:opacity-50">
+                <button onClick={() => void reintentar(d.id)} disabled={ocupado !== ""} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline disabled:opacity-50">
                   {ocupado === d.id ? <Icon name="loader" size={13} className="animate-spin" /> : <Icon name="clipboard-list" size={13} />} Reintentar
                 </button>
               ),
@@ -7473,7 +7507,7 @@ function ContingenciaView({ pathname }: { pathname: string }) {
           />
         )}
       </Card>
-      <p className="px-1 text-[11px] text-text-tertiary">
+      <p className="px-1 text-[12px] text-text-tertiary">
         La DIAN exige legalizar los documentos emitidos en contingencia dentro de las 48 horas.
         El sistema reintenta solo, con espera creciente entre intentos; este tablero es para vigilar y forzar.
       </p>
@@ -7544,14 +7578,14 @@ function ResolucionesView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={admin && (
-        <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cancelar" : "Nueva resolución"}
         </button>
       )} />
       {err && <ErrorBox />}
 
       {data && data.length === 0 && (
-        <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-4 py-3 text-[13px] text-warning-text">
+        <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-4 py-3 text-[14px] text-warning-text">
           <Icon name="alert-triangle" size={17} className="mt-0.5 shrink-0" />
           <div>
             <span className="font-semibold">Todavía no puedes facturar.</span> Sin una resolución de
@@ -7561,7 +7595,7 @@ function ResolucionesView({ pathname }: { pathname: string }) {
       )}
 
       {open && admin && (
-        <Card title="Nueva resolución de numeración" icon="file-signature">
+        <SheetCard onClose={() => setOpen(false)} title="Nueva resolución de numeración" icon="file-signature">
           <form onSubmit={crear} className="grid gap-3 p-2 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label className={LABEL}>Tipo de documento</label>
@@ -7603,12 +7637,12 @@ function ResolucionesView({ pathname }: { pathname: string }) {
             </div>
             {msg && <div className="rounded-lg bg-error-soft px-3 py-2 text-[12.5px] text-error-text sm:col-span-2 lg:col-span-3">{msg}</div>}
             <div className="sm:col-span-2 lg:col-span-3">
-              <button type="submit" disabled={guardando} className="rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+              <button type="submit" disabled={guardando} className="rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
                 {guardando ? "Guardando…" : "Crear resolución"}
               </button>
             </div>
           </form>
-        </Card>
+        </SheetCard>
       )}
 
       <Card title="Resoluciones de numeración DIAN" icon="scroll-text">
@@ -7625,7 +7659,7 @@ function ResolucionesView({ pathname }: { pathname: string }) {
               estado: r.activa ? "Activa" : "Inactiva",
               ...(admin ? {
                 acc: (
-                  <button onClick={() => void alternar(r)} className="text-[12px] font-semibold text-brand hover:underline">
+                  <button onClick={() => void alternar(r)} className="text-[13px] font-semibold text-brand hover:underline">
                     {r.activa ? "Desactivar" : "Activar"}
                   </button>
                 ),
@@ -7656,7 +7690,7 @@ function ListasPrecioView({ pathname }: { pathname: string }) {
               lista: <span className="font-semibold text-text-primary">{l.nombre}</span>,
               default: l.esDefault ? "Sí" : "—",
               productos: num(l._count.precios),
-              ver: <span className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2.5 py-1 text-[12px] font-semibold text-brand transition-colors group-hover:bg-brand group-hover:text-white">Ver precios <Icon name="chevron-right" size={13} /></span>,
+              ver: <span className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2.5 py-1 text-[13px] font-semibold text-brand transition-colors group-hover:bg-brand group-hover:text-white">Ver precios <Icon name="chevron-right" size={13} /></span>,
             }))}
           />
         )}
@@ -7694,7 +7728,7 @@ function PreciosListaModal({ lista, onClose }: { lista: ListaPrecioLite; onClose
           <h3 className="flex min-w-0 items-center gap-2 text-[14px] font-bold text-text-primary">
             <Icon name="list-tree" size={16} className="text-brand" />
             <span className="truncate">Precios · {lista.nombre}</span>
-            {lista.esDefault && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">Por defecto</span>}
+            {lista.esDefault && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand">Por defecto</span>}
           </h3>
           <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
@@ -7706,7 +7740,7 @@ function PreciosListaModal({ lista, onClose }: { lista: ListaPrecioLite; onClose
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar producto o SKU…"
-              className="w-full bg-transparent text-[13px] outline-none placeholder:text-text-tertiary"
+              className="w-full bg-transparent text-[14px] outline-none placeholder:text-text-tertiary"
             />
           </div>
         </div>
@@ -7721,7 +7755,7 @@ function PreciosListaModal({ lista, onClose }: { lista: ListaPrecioLite; onClose
                 const pct = base > 0 ? ((pr - base) / base) * 100 : 0;
                 const tone = pct > 0 ? "text-emerald-600" : pct < 0 ? "text-rose-600" : "text-text-tertiary";
                 return {
-                  sku: <span className="font-mono text-[12px] text-text-tertiary">{p.producto.sku}</span>,
+                  sku: <span className="font-mono text-[13px] text-text-tertiary">{p.producto.sku}</span>,
                   producto: <span className="font-medium text-text-primary">{p.producto.nombre}</span>,
                   udm: p.udm.codigo,
                   base: <span className="text-text-tertiary">{money(p.producto.precioVenta)}</span>,
@@ -7733,7 +7767,7 @@ function PreciosListaModal({ lista, onClose }: { lista: ListaPrecioLite; onClose
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-4 py-2.5 text-[12px] text-text-tertiary">
+        <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-4 py-2.5 text-[13px] text-text-tertiary">
           <span>{data ? `${filtradas.length} de ${data.length} precio(s)` : "—"}</span>
           <span>Precio base = precio de mostrador del producto</span>
         </div>
@@ -7999,7 +8033,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
         actions={
           <button
             onClick={() => setVerHistorial((v) => !v)}
-            className="flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2"
+            className="flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2"
           >
             <Icon name="file-text" size={14} />
             {verHistorial ? "Ocultar notas crédito" : `Notas crédito emitidas${devos ? ` (${num(devos.length)})` : ""}`}
@@ -8007,7 +8041,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
         }
       />
       {msg && (
-        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
         </div>
       )}
@@ -8030,7 +8064,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
 
           <div className="flex flex-wrap gap-1.5">
             {qDebounced && (
-              <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-text-secondary">
+              <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[13px] font-semibold text-text-secondary">
                 Buscando en todas las fechas
               </span>
             )}
@@ -8039,7 +8073,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                 key={p.v}
                 onClick={() => setPeriodo(p.v)}
                 disabled={!!qDebounced}
-                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-40 ${
+                className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold disabled:opacity-40 ${
                   periodo === p.v && !qDebounced ? "border-brand bg-brand-soft text-brand" : "border-border-default bg-surface text-text-secondary hover:border-border-strong"
                 }`}
               >
@@ -8062,7 +8096,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                       fecha: <span title={new Date(f.creadoEn).toLocaleString("es-CO")}>{haceCuanto(f.creadoEn)}</span>,
                       total: money(f.total),
                       acc: (
-                        <button onClick={() => void elegir(f)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-brand-hover">
+                        <button onClick={() => void elegir(f)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[13px] font-semibold text-white hover:bg-brand-hover">
                           <Icon name="repeat" size={13} /> Devolver
                         </button>
                       ),
@@ -8081,19 +8115,19 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[14px] font-bold text-text-primary">{numeroFactura(sel)}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${pago.tono}`}>{pago.texto}</span>
-                      <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+                      <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${pago.tono}`}>{pago.texto}</span>
+                      <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-semibold text-text-secondary">
                         {haceCuanto(sel.creadoEn)}
                       </span>
                     </div>
-                    <p className="truncate text-[11px] text-text-tertiary">
+                    <p className="truncate text-[12px] text-text-tertiary">
                       {sel.tercero?.nombre ?? "Consumidor final"}
                       {sel.tercero?.documento ? ` · ${sel.tercero.documento}` : ""}
                       {` · ${new Date(sel.creadoEn).toLocaleDateString("es-CO")}`}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] text-text-tertiary">Total</p>
+                    <p className="text-[12px] text-text-tertiary">Total</p>
                     <p className="text-[15px] font-bold text-text-primary">{money(sel.total)}</p>
                   </div>
                   <button onClick={limpiar} title="Elegir otra factura" className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-2 hover:text-text-primary">
@@ -8101,7 +8135,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-[minmax(0,1fr)_72px_92px_150px] gap-3 border-b border-border-subtle bg-canvas px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
+                <div className="grid grid-cols-[minmax(0,1fr)_72px_92px_150px] gap-3 border-b border-border-subtle bg-canvas px-4 py-2 text-[12px] font-semibold uppercase tracking-wider text-text-tertiary">
                   <span>Ítem</span>
                   <span className="text-right">Vendido</span>
                   <span className="text-right">Devolvible</span>
@@ -8117,31 +8151,31 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                     <div key={l.id} className={`border-b border-border-subtle last:border-0 ${enBorradorEsta ? "bg-brand-soft/40" : ""} ${l.devolvible ? "" : "opacity-70"}`}>
                       <div className="grid grid-cols-[minmax(0,1fr)_72px_92px_150px] items-center gap-3 px-4 py-2.5">
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] font-semibold text-text-primary">{l.producto.nombre}</p>
-                          <p className="truncate text-[11px] text-text-tertiary">
+                          <p className="truncate text-[14px] font-semibold text-text-primary">{l.producto.nombre}</p>
+                          <p className="truncate text-[12px] text-text-tertiary">
                             {l.producto.sku}
                             {l.lote ? ` · Lote ${l.lote.codigo}` : ""}
                             {` · ${money(l.precioUnitario)} c/u`}
                           </p>
                         </div>
-                        <span className="text-right text-[13px] tabular-nums text-text-secondary">{num(l.cantidad)}</span>
-                        <span className="text-right text-[12px]">
+                        <span className="text-right text-[14px] tabular-nums text-text-secondary">{num(l.cantidad)}</span>
+                        <span className="text-right text-[13px]">
                           {l.devolvible ? (
                             <>
                               <span className="tabular-nums text-text-secondary">{num(l.maxDevolver)}</span>
                               {l.yaDevuelto > 0 && (
-                                <span className="block text-[11px] font-semibold text-warning-text">{num(l.yaDevuelto)} ya devueltas</span>
+                                <span className="block text-[12px] font-semibold text-warning-text">{num(l.yaDevuelto)} ya devueltas</span>
                               )}
                             </>
                           ) : (
-                            <span className="text-[11px] text-text-tertiary">{l.motivoNoDevolvible}</span>
+                            <span className="text-[12px] text-text-tertiary">{l.motivoNoDevolvible}</span>
                           )}
                         </span>
                         <div className="flex items-center justify-end gap-1.5">
                           {!l.devolvible ? (
-                            <span className="text-[12px] text-text-tertiary">—</span>
+                            <span className="text-[13px] text-text-tertiary">—</span>
                           ) : conSeries ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-soft px-2 py-1 text-[12px] font-semibold text-brand">
+                            <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-soft px-2 py-1 text-[13px] font-semibold text-brand">
                               <Icon name="layers" size={13} /> {marcadas.length} marcada{marcadas.length === 1 ? "" : "s"}
                             </span>
                           ) : (
@@ -8152,10 +8186,10 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                                 value={cant[l.id] ?? ""}
                                 onChange={(e) => fijarCantidad(l, e.target.value)}
                                 placeholder="0"
-                                className="w-14 rounded-md border border-border-default bg-surface px-1 py-1 text-center text-[13px] font-semibold outline-none focus:border-border-focus"
+                                className="w-14 rounded-md border border-border-default bg-surface px-1 py-1 text-center text-[14px] font-semibold outline-none focus:border-border-focus"
                               />
                               <button onClick={() => sumar(l, 1)} className="flex h-7 w-7 items-center justify-center rounded-md border border-border-default text-text-secondary hover:bg-surface-2"><Icon name="plus" size={13} /></button>
-                              <button onClick={() => fijarCantidad(l, String(l.maxDevolver))} className="rounded-md px-1.5 py-1 text-[11px] font-semibold text-brand hover:bg-brand-soft">Todo</button>
+                              <button onClick={() => fijarCantidad(l, String(l.maxDevolver))} className="rounded-md px-1.5 py-1 text-[12px] font-semibold text-brand hover:bg-brand-soft">Todo</button>
                             </>
                           )}
                         </div>
@@ -8163,7 +8197,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
 
                       {conSeries && l.devolvible && (
                         <div className="flex flex-wrap items-center gap-1.5 px-4 pb-2.5">
-                          <span className="text-[11px] text-text-tertiary">Unidades que trae el cliente:</span>
+                          <span className="text-[12px] text-text-tertiary">Unidades que trae el cliente:</span>
                           {l.series!.map((s) => {
                             const activa = marcadas.includes(s.id);
                             const estado = s.estado.toLowerCase().replace(/_/g, " ");
@@ -8173,14 +8207,14 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                                 type="button"
                                 disabled={!s.devolvible}
                                 onClick={() => toggleSerie(l.id, s.id)}
-                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] ${
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[12px] ${
                                   activa ? "border-brand bg-brand text-white" : "border-border-default bg-surface text-text-secondary hover:border-brand"
                                 } disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-canvas disabled:text-text-tertiary`}
                               >
                                 {activa && <Icon name="check" size={12} strokeWidth={3} />}
                                 <span className={s.devolvible ? "" : "line-through"}>{s.numeroSerie}</span>
                                 {/* El motivo se ESCRIBE: antes era un `title`, invisible en pantalla táctil. */}
-                                {!s.devolvible && <span className="font-sans text-[10px] font-semibold text-warning-text">· {estado}</span>}
+                                {!s.devolvible && <span className="font-sans text-[11px] font-semibold text-warning-text">· {estado}</span>}
                               </button>
                             );
                           })}
@@ -8193,16 +8227,16 @@ function DevolucionesView({ pathname }: { pathname: string }) {
 
               {otrasDelCliente.length > 0 && (
                 <section className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-                  <div className="border-b border-border-subtle px-4 py-2.5 text-[12px] font-semibold text-text-secondary">
+                  <div className="border-b border-border-subtle px-4 py-2.5 text-[13px] font-semibold text-text-secondary">
                     Otras facturas de {sel.tercero?.nombre ?? "este cliente"}
                   </div>
                   {otrasDelCliente.map((f) => (
                     <button key={f.id} onClick={() => void elegir(f)} className="flex w-full items-center gap-3 border-b border-border-subtle px-4 py-2.5 text-left last:border-0 hover:bg-surface-2">
-                      <span className="text-[13px] font-semibold text-text-primary">{numeroFactura(f)}</span>
-                      <span className="flex-1 truncate text-[12px] text-text-tertiary">
+                      <span className="text-[14px] font-semibold text-text-primary">{numeroFactura(f)}</span>
+                      <span className="flex-1 truncate text-[13px] text-text-tertiary">
                         {new Date(f.creadoEn).toLocaleDateString("es-CO")} · {haceCuanto(f.creadoEn)}
                       </span>
-                      <span className="text-[13px] tabular-nums text-text-secondary">{money(f.total)}</span>
+                      <span className="text-[14px] tabular-nums text-text-secondary">{money(f.total)}</span>
                       <Icon name="chevron-right" size={15} className="text-text-tertiary" />
                     </button>
                   ))}
@@ -8218,14 +8252,14 @@ function DevolucionesView({ pathname }: { pathname: string }) {
             <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
               <Icon name="repeat" size={16} className="text-brand" />
               <h3 className="text-[14px] font-bold text-text-primary">Nota crédito · borrador</h3>
-              <span className="ml-auto text-[11px] text-text-tertiary">
+              <span className="ml-auto text-[12px] text-text-tertiary">
                 {enBorrador.length === 0 ? "vacío" : `${enBorrador.length} ítem${enBorrador.length === 1 ? "" : "s"} · ${num(unidades)} und`}
               </span>
             </div>
 
             <div className="flex flex-col gap-3.5 p-4">
               {!sel ? (
-                <p className="py-2 text-[12px] text-text-tertiary">
+                <p className="py-2 text-[13px] text-text-tertiary">
                   Busca la factura a la izquierda para empezar. Aquí irás viendo qué se devuelve, cuánta plata sale y de dónde.
                 </p>
               ) : (
@@ -8233,26 +8267,26 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                   <div className="flex items-center gap-2 rounded-lg bg-canvas px-2.5 py-2">
                     <Icon name="contact" size={15} className="shrink-0 text-text-secondary" />
                     <div className="min-w-0">
-                      <p className="truncate text-[12px] font-semibold text-text-primary">{sel.tercero?.nombre ?? "Consumidor final"}</p>
-                      <p className="truncate text-[11px] text-text-tertiary">contra {numeroFactura(sel)}</p>
+                      <p className="truncate text-[13px] font-semibold text-text-primary">{sel.tercero?.nombre ?? "Consumidor final"}</p>
+                      <p className="truncate text-[12px] text-text-tertiary">contra {numeroFactura(sel)}</p>
                     </div>
                   </div>
 
                   {enBorrador.length === 0 ? (
-                    <p className="text-[12px] text-text-tertiary">Marca a la izquierda lo que trae el cliente.</p>
+                    <p className="text-[13px] text-text-tertiary">Marca a la izquierda lo que trae el cliente.</p>
                   ) : (
                     <div className="flex flex-col">
                       {enBorrador.map((x) => (
                         <div key={x.l.id} className="flex items-start gap-2 border-b border-border-subtle py-2 last:border-0">
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12px] font-semibold text-text-primary">{x.l.producto.nombre}</p>
-                            <p className="truncate text-[11px] text-text-tertiary">
+                            <p className="truncate text-[13px] font-semibold text-text-primary">{x.l.producto.nombre}</p>
+                            <p className="truncate text-[12px] text-text-tertiary">
                               {num(x.dev)} × {money(x.l.precioUnitario)}
                               {x.l.lote ? ` · vuelve al lote ${x.l.lote.codigo}` : ""}
                               {seriesSel[x.l.id]?.length ? ` · ${(x.l.series ?? []).filter((s) => seriesSel[x.l.id].includes(s.id)).map((s) => s.numeroSerie).join(", ")}` : ""}
                             </p>
                           </div>
-                          <span className="text-[13px] font-semibold tabular-nums text-text-primary">{money(x.valor)}</span>
+                          <span className="text-[14px] font-semibold tabular-nums text-text-primary">{money(x.valor)}</span>
                           <button onClick={() => quitar(x.l.id)} title="Quitar" className="mt-0.5 text-text-tertiary hover:text-error-text"><Icon name="x" size={13} /></button>
                         </div>
                       ))}
@@ -8260,10 +8294,10 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                   )}
 
                   <div className="flex flex-col gap-1">
-                    <div className="flex justify-between text-[12px] text-text-secondary"><span>Base gravable</span><span className="tabular-nums">{money(totBase)}</span></div>
-                    <div className="flex justify-between text-[12px] text-text-secondary"><span>Impuestos</span><span className="tabular-nums">{money(totIva)}</span></div>
+                    <div className="flex justify-between text-[13px] text-text-secondary"><span>Base gravable</span><span className="tabular-nums">{money(totBase)}</span></div>
+                    <div className="flex justify-between text-[13px] text-text-secondary"><span>Impuestos</span><span className="tabular-nums">{money(totIva)}</span></div>
                     <div className="mt-1 flex items-baseline justify-between border-t border-border-subtle pt-2">
-                      <span className="text-[13px] font-bold text-text-primary">Se le devuelve</span>
+                      <span className="text-[14px] font-bold text-text-primary">Se le devuelve</span>
                       <span className="text-[22px] font-bold tracking-tight text-text-primary">{money(totDevolver)}</span>
                     </div>
                   </div>
@@ -8275,7 +8309,7 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                         <button
                           key={m}
                           onClick={() => setMotivo(motivo === m ? "" : m)}
-                          className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold ${
+                          className={`rounded-full border px-2.5 py-1 text-[13px] font-semibold ${
                             motivo === m ? "border-brand bg-brand-soft text-brand" : "border-border-default bg-surface text-text-secondary hover:border-border-strong"
                           }`}
                         >
@@ -8301,9 +8335,9 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                           <span className="min-w-0">
                             <span className="flex items-center gap-1.5">
                               <Icon name={r.icono} size={12} className="text-text-secondary" />
-                              <span className="text-[12px] font-semibold text-text-primary">{r.label}</span>
+                              <span className="text-[13px] font-semibold text-text-primary">{r.label}</span>
                             </span>
-                            <span className="block text-[11px] leading-snug text-text-tertiary">{r.consecuencia}</span>
+                            <span className="block text-[12px] leading-snug text-text-tertiary">{r.consecuencia}</span>
                           </span>
                         </button>
                       ))}
@@ -8313,17 +8347,17 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                   {/* Estado del turno: se comprueba ANTES, no al fallar el POST. */}
                   {reembolso === "EFECTIVO" && (
                     faltaTurno ? (
-                      <div className="flex items-start gap-2 rounded-lg bg-error-soft px-2.5 py-2 text-[11px] leading-snug text-error-text">
+                      <div className="flex items-start gap-2 rounded-lg bg-error-soft px-2.5 py-2 text-[12px] leading-snug text-error-text">
                         <Icon name="alert-circle" size={15} className="mt-px shrink-0" />
                         No tienes un turno de caja abierto: ábrelo antes de devolver efectivo, o cruza la devolución contra la cartera del cliente.
                       </div>
                     ) : noAlcanza ? (
-                      <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-2.5 py-2 text-[11px] leading-snug text-warning-text">
+                      <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-2.5 py-2 text-[12px] leading-snug text-warning-text">
                         <Icon name="alert-triangle" size={15} className="mt-px shrink-0" />
                         En el cajón hay {money(disponible)} y la devolución es de {money(totDevolver)}. Devuelve por otro medio o haz entrar efectivo primero.
                       </div>
                     ) : turno ? (
-                      <div className="flex items-start gap-2 rounded-lg bg-success-soft px-2.5 py-2 text-[11px] leading-snug text-success-text">
+                      <div className="flex items-start gap-2 rounded-lg bg-success-soft px-2.5 py-2 text-[12px] leading-snug text-success-text">
                         <Icon name="check" size={15} className="mt-px shrink-0" />
                         Turno abierto en {turno.caja.nombre}
                         {efectivo ? ` · hay ${money(disponible)} en el cajón, quedarán ${money(disponible - totDevolver)}` : ""}.
@@ -8334,12 +8368,12 @@ function DevolucionesView({ pathname }: { pathname: string }) {
                   <button
                     onClick={() => setConfirmar(true)}
                     disabled={!puedeEmitir}
-                    className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-[13px] font-bold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-[14px] font-bold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Icon name="repeat" size={15} />
                     {enBorrador.length === 0 ? "Revisar y emitir" : `Revisar y emitir · ${money(totDevolver)}`}
                   </button>
-                  <p className="text-[11px] leading-snug text-text-tertiary">
+                  <p className="text-[12px] leading-snug text-text-tertiary">
                     Al emitir se manda la nota crédito a la DIAN y el stock vuelve al kardex. Verás un resumen antes de confirmar.
                   </p>
                 </>
@@ -8439,19 +8473,19 @@ function ConfirmarDevolucion({
         </div>
 
         <div className="flex flex-col gap-2 p-4">
-          <p className="text-[13px] text-text-secondary">
+          <p className="text-[14px] text-text-secondary">
             Devuelves <strong className="text-text-primary">{lineas.length} ítem{lineas.length === 1 ? "" : "s"} ({unidades} unidades)</strong> de{" "}
             <strong className="text-text-primary">{factura}</strong> · {cliente}
           </p>
 
           <div className="flex items-start gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5">
             <Icon name="banknote" size={15} className="mt-0.5 shrink-0 text-text-secondary" />
-            <p className="text-[12px] leading-snug text-text-secondary">{plata}</p>
+            <p className="text-[13px] leading-snug text-text-secondary">{plata}</p>
           </div>
 
           <div className="flex items-start gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5">
             <Icon name="package-check" size={15} className="mt-0.5 shrink-0 text-text-secondary" />
-            <div className="text-[12px] leading-snug text-text-secondary">
+            <div className="text-[13px] leading-snug text-text-secondary">
               {lineas.map((l, i) => (
                 <p key={i}>
                   Vuelven <strong className="text-text-primary">{l.cantidad} × {l.nombre}</strong>
@@ -8464,7 +8498,7 @@ function ConfirmarDevolucion({
 
           <div className="flex items-start gap-2.5 rounded-lg bg-surface-2 px-3 py-2.5">
             <Icon name="file-spreadsheet" size={15} className="mt-0.5 shrink-0 text-text-secondary" />
-            <p className="text-[12px] leading-snug text-text-secondary">
+            <p className="text-[13px] leading-snug text-text-secondary">
               Se emite la <strong className="text-text-primary">nota crédito a la DIAN</strong> contra {factura}
               {motivo ? `, con el motivo «${motivo}»` : " (sin motivo anotado)"}.
             </p>
@@ -8472,21 +8506,21 @@ function ConfirmarDevolucion({
 
           <div className="flex items-start gap-2.5 rounded-lg bg-warning-soft px-3 py-2.5">
             <Icon name="alert-triangle" size={15} className="mt-0.5 shrink-0 text-warning-text" />
-            <p className="text-[12px] leading-snug text-warning-text">
+            <p className="text-[13px] leading-snug text-warning-text">
               Esto no se deshace: la nota crédito es un documento fiscal. Para corregirla toca emitir otra.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 border-t border-border-subtle bg-canvas px-4 py-3">
-          <span className="flex-1 text-[11px] text-text-tertiary">Esc para volver</span>
-          <button onClick={onCancel} className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <span className="flex-1 text-[12px] text-text-tertiary">Esc para volver</span>
+          <button onClick={onCancel} className="rounded-lg px-3.5 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
           <BotonAccion
             onClick={onConfirm}
             cargando={busy}
             textoCargando="Emitiendo…"
             icono="check"
-            className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-60"
+            className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-60"
           >
             Emitir nota crédito
           </BotonAccion>
@@ -8686,11 +8720,11 @@ function PedidosView({ pathname }: { pathname: string }) {
         </span>
         <div className="flex flex-col">
           <h1 className="text-[22px] font-bold tracking-tight text-text-primary">Pedidos y encargos</h1>
-          <span className="min-h-[18px] text-[12px] text-text-tertiary">{hoyTexto}</span>
+          <span className="min-h-[18px] text-[13px] text-text-tertiary">{hoyTexto}</span>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {can(PERM.POS_SELL) && (
-            <button onClick={() => setNuevo(true)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover">
+            <button onClick={() => setNuevo(true)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover">
               <Icon name="plus" size={15} /> Nuevo pedido
             </button>
           )}
@@ -8699,7 +8733,7 @@ function PedidosView({ pathname }: { pathname: string }) {
 
       {err && <ErrorBox />}
       {aviso && (
-        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={aviso.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {aviso.text}
         </div>
       )}
@@ -8711,7 +8745,7 @@ function PedidosView({ pathname }: { pathname: string }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por número, cliente, NIT o producto encargado…"
-            className="w-full bg-transparent text-[13px] text-text-primary outline-none placeholder:text-text-tertiary"
+            className="w-full bg-transparent text-[14px] text-text-primary outline-none placeholder:text-text-tertiary"
           />
           {q && (
             <button onClick={() => setQ("")} aria-label="Limpiar búsqueda" className="shrink-0 text-text-tertiary hover:text-text-primary">
@@ -8731,7 +8765,7 @@ function PedidosView({ pathname }: { pathname: string }) {
           onClick={exportar}
           disabled={filtradas.length === 0}
           title="Descarga un CSV que Excel abre directo"
-          className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-40"
+          className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[14px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-40"
         >
           <Icon name="download" size={15} /> Exportar
         </button>
@@ -8776,31 +8810,31 @@ function PedidosView({ pathname }: { pathname: string }) {
                   num: (
                     <span className={`flex flex-col leading-tight ${muerto ? "opacity-60" : ""}`}>
                       <span className="font-semibold tabular-nums text-text-primary">{p.numero}</span>
-                      <span className="text-[11px] text-text-tertiary">{new Date(p.creadoEn).toLocaleDateString("es-CO", { day: "2-digit", month: "short" })}</span>
+                      <span className="text-[12px] text-text-tertiary">{new Date(p.creadoEn).toLocaleDateString("es-CO", { day: "2-digit", month: "short" })}</span>
                     </span>
                   ),
                   cliente: (
                     <span className={`flex flex-col leading-tight ${muerto ? "opacity-60" : ""}`}>
                       <span className="truncate text-text-primary">{p.cliente}</span>
-                      {p.documento && <span className="text-[11px] text-text-tertiary">{p.documento}</span>}
+                      {p.documento && <span className="text-[12px] text-text-tertiary">{p.documento}</span>}
                     </span>
                   ),
                   entrega: (
                     <span className={`flex items-center gap-2 ${muerto ? "opacity-60" : ""}`}>
                       <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${punto}`} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="text-[12px] tabular-nums text-text-secondary">{num(p.entregados)} de {num(p.items)} entregado</span>
+                        <span className="text-[13px] tabular-nums text-text-secondary">{num(p.entregados)} de {num(p.items)} entregado</span>
                         <span className="flex h-1 overflow-hidden rounded-full bg-border-subtle">
                           <span className="bg-brand" style={{ width: `${avance}%` }} />
                         </span>
-                        <span className={`truncate text-[11px] ${tono === "falta" ? "text-warning-text" : "text-text-tertiary"}`}>{nota}</span>
+                        <span className={`truncate text-[12px] ${tono === "falta" ? "text-warning-text" : "text-text-tertiary"}`}>{nota}</span>
                       </span>
                     </span>
                   ),
                   espera: muerto
                     ? <span className="text-text-tertiary">—</span>
                     : <span className={`font-semibold tabular-nums ${p.dias >= DIAS_ENCARGO_VIEJO ? "text-warning-text" : "text-text-secondary"}`}>{num(p.dias)} días</span>,
-                  estado: <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${est.clase}`}>{est.texto}</span>,
+                  estado: <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${est.clase}`}>{est.texto}</span>,
                 };
               })}
             />
@@ -8881,12 +8915,12 @@ function PanelPedido({ fila, onCerrar, onEntregar, onAnular }: {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-[16px] font-bold tracking-tight tabular-nums text-text-primary">{fila.numero}</span>
-            <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${est.clase}`}>{est.texto}</span>
+            <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${est.clase}`}>{est.texto}</span>
           </div>
-          <span className="truncate text-[12px] text-text-secondary">
+          <span className="truncate text-[13px] text-text-secondary">
             {fila.cliente}{fila.documento ? ` · ${fila.documento}` : ""}
           </span>
-          <span className="text-[11px] text-text-tertiary">
+          <span className="text-[12px] text-text-tertiary">
             Encargado el {new Date(fila.creadoEn).toLocaleDateString("es-CO", { dateStyle: "long" })}
             {abierto ? ` · lleva ${num(fila.dias)} ${fila.dias === 1 ? "día" : "días"}` : ""}
           </span>
@@ -8901,8 +8935,8 @@ function PanelPedido({ fila, onCerrar, onEntregar, onAnular }: {
           <div className="flex items-start gap-2.5 rounded-xl bg-success-soft px-3 py-2.5">
             <Icon name="package-check" size={16} className="mt-0.5 shrink-0 text-success-text" />
             <div className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="text-[12px] font-semibold text-success-text">Llegó todo lo que falta</span>
-              <span className="text-[11px] text-success-text">Se puede entregar completo: avísale al cliente que pase.</span>
+              <span className="text-[13px] font-semibold text-success-text">Llegó todo lo que falta</span>
+              <span className="text-[12px] text-success-text">Se puede entregar completo: avísale al cliente que pase.</span>
             </div>
           </div>
         )}
@@ -8910,10 +8944,10 @@ function PanelPedido({ fila, onCerrar, onEntregar, onAnular }: {
           <div className="flex items-start gap-2.5 rounded-xl bg-warning-soft px-3 py-2.5">
             <Icon name="hourglass" size={16} className="mt-0.5 shrink-0 text-warning-text" />
             <div className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="text-[12px] font-semibold text-warning-text">
+              <span className="text-[13px] font-semibold text-warning-text">
                 {num(fila.faltantes)} {fila.faltantes === 1 ? "ítem" : "ítems"} sin mercancía
               </span>
-              <span className="text-[11px] text-warning-text">
+              <span className="text-[12px] text-warning-text">
                 {fila.enCompra.length > 0
                   ? `Vienen en ${fila.enCompra.join(", ")}, todavía sin recibir.`
                   : "No están en ninguna orden de compra: nadie los ha pedido al proveedor."}
@@ -8922,22 +8956,22 @@ function PanelPedido({ fila, onCerrar, onEntregar, onAnular }: {
           </div>
         )}
         {fila.estado === "COMPLETADO" && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-success-soft px-3 py-2.5 text-[12px] text-success-text">
+          <div className="flex items-center gap-2.5 rounded-xl bg-success-soft px-3 py-2.5 text-[13px] text-success-text">
             <Icon name="check" size={16} className="shrink-0" /> Entregado completo.
           </div>
         )}
 
         {det === undefined ? <Loading /> : det === null ? <ErrorBox msg="No se pudo cargar el detalle." /> : (
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-text-tertiary">
               {num(det.resumen.items)} {det.resumen.items === 1 ? "ítem" : "ítems"} · {num(det.resumen.entregados)} entregados
             </span>
             <div className="flex flex-col gap-2">
               {det.resumen.lineas.map((l) => (
                 <div key={l.id} className="flex items-center gap-2.5">
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-text-primary" title={`${l.descripcion} · ${l.sku}`}>{l.descripcion}</span>
-                  <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">{num(l.cantidad)} {l.udm}</span>
-                  <span className={`w-[104px] shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${CHIP_LINEA[l.estadoLinea]}`}>
+                  <span className="min-w-0 flex-1 truncate text-[14px] text-text-primary" title={`${l.descripcion} · ${l.sku}`}>{l.descripcion}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-text-tertiary">{num(l.cantidad)} {l.udm}</span>
+                  <span className={`w-[104px] shrink-0 rounded-full px-2 py-0.5 text-center text-[12px] font-semibold ${CHIP_LINEA[l.estadoLinea]}`}>
                     {textoLinea(l)}
                   </span>
                 </div>
@@ -8950,8 +8984,8 @@ function PanelPedido({ fila, onCerrar, onEntregar, onAnular }: {
           <div className="flex items-center gap-2.5 rounded-xl bg-surface-2 px-3 py-2.5">
             <Icon name="contact" size={16} className="shrink-0 text-text-secondary" />
             <div className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="truncate text-[12px] font-semibold text-text-primary">{fila.cliente}</span>
-              <span className="text-[11px] tabular-nums text-text-tertiary">{fila.telefono}</span>
+              <span className="truncate text-[13px] font-semibold text-text-primary">{fila.cliente}</span>
+              <span className="text-[12px] tabular-nums text-text-tertiary">{fila.telefono}</span>
             </div>
             <button onClick={avisar} title="Avisar por WhatsApp" aria-label="Avisar por WhatsApp" className={`${iconoBtn} text-success-text`}>
               <Icon name="message-circle" size={16} />
@@ -8969,20 +9003,20 @@ function PanelPedido({ fila, onCerrar, onEntregar, onAnular }: {
             onClick={onEntregar}
             disabled={!hayListos}
             title={hayListos ? undefined : "Todavía no ha llegado nada de lo que falta"}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon name="clipboard-check" size={15} />
             {hayListos ? `Entregar ${num(fila.listos)} ${fila.listos === 1 ? "ítem listo" : "ítems listos"} en el POS` : "Nada para entregar todavía"}
           </button>
           <div className="flex items-center gap-2">
-            <button onClick={avisar} disabled={!fila.telefono} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-50">
+            <button onClick={avisar} disabled={!fila.telefono} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-50">
               <Icon name="message-circle" size={15} /> Avisar al cliente
             </button>
-            <button onClick={onAnular} className="rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-error-text transition-colors hover:bg-surface-2">
+            <button onClick={onAnular} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-error-text transition-colors hover:bg-surface-2">
               Anular
             </button>
           </div>
-          <span className="text-[11px] text-text-tertiary">
+          <span className="text-[12px] text-text-tertiary">
             Al entregar se abre el POS con las líneas del pedido; lo que no se despache sigue pendiente en este mismo encargo.
           </span>
         </div>
@@ -9004,17 +9038,17 @@ function AnularPedidoModal({ fila, onClose, onConfirmar }: {
           <button onClick={onClose} aria-label="Cerrar" className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
         <div className="space-y-3 p-4">
-          <p className="text-[12px] text-text-secondary">
+          <p className="text-[13px] text-text-secondary">
             El encargo de <b className="text-text-primary">{fila.cliente}</b> deja de estar pendiente y ya no se podrá entregar.
           </p>
-          <p className="text-[12px] text-text-tertiary">
+          <p className="text-[13px] text-text-tertiary">
             No se borra: conserva su número y sigue en la lista como <b>Anulado</b>. Si lo encargado ya está en bodega,
             queda disponible para el siguiente cliente que lo pida.
           </p>
         </div>
         <div className="flex justify-end gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
-          <button onClick={onConfirmar} className="rounded-lg bg-error px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90">Anular pedido</button>
+          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <button onClick={onConfirmar} className="rounded-lg bg-error px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90">Anular pedido</button>
         </div>
       </div>
     </div>
@@ -9106,8 +9140,8 @@ function NuevoPedidoModal({ onClose, onCreado }: { onClose: () => void; onCreado
             {clienteSel ? (
               <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                 <Icon name="user-check" size={15} className="text-brand" />
-                <span className="flex-1 text-[13px] font-semibold text-text-primary">{clienteSel.nombre}</span>
-                {clienteSel.documento && <span className="text-[11px] text-text-tertiary">{clienteSel.documento}</span>}
+                <span className="flex-1 text-[14px] font-semibold text-text-primary">{clienteSel.nombre}</span>
+                {clienteSel.documento && <span className="text-[12px] text-text-tertiary">{clienteSel.documento}</span>}
                 <button onClick={() => { setClienteSel(null); setClienteQ(""); }} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
               </div>
             ) : (
@@ -9116,11 +9150,11 @@ function NuevoPedidoModal({ onClose, onCreado }: { onClose: () => void; onCreado
                 {clienteResults.length > 0 && (
                   <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-border-subtle bg-surface shadow-lg">
                     {clienteResults.map((c) => (
-                      <li key={c.id}><button type="button" onClick={() => { setClienteSel(c); setClienteResults([]); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2"><Icon name="contact" size={14} className="text-brand" /><span className="flex-1 truncate">{c.nombre}</span>{c.documento && <span className="text-[11px] text-text-tertiary">{c.documento}</span>}</button></li>
+                      <li key={c.id}><button type="button" onClick={() => { setClienteSel(c); setClienteResults([]); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2"><Icon name="contact" size={14} className="text-brand" /><span className="flex-1 truncate">{c.nombre}</span>{c.documento && <span className="text-[12px] text-text-tertiary">{c.documento}</span>}</button></li>
                     ))}
                   </ul>
                 )}
-                <p className="mt-1 text-[11px] text-text-tertiary">El encargo requiere un cliente registrado: es a quien se le avisa cuando llegue.</p>
+                <p className="mt-1 text-[12px] text-text-tertiary">El encargo requiere un cliente registrado: es a quien se le avisa cuando llegue.</p>
               </div>
             )}
           </div>
@@ -9134,11 +9168,11 @@ function NuevoPedidoModal({ onClose, onCreado }: { onClose: () => void; onCreado
                   const hay = Number(p.stockTotal ?? 0);
                   return (
                     <li key={p.id}>
-                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
+                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
                         <Icon name="package" size={14} className="text-brand" />
                         <span className="flex-1 truncate">{p.nombre}</span>
-                        <span className="text-[11px] text-text-tertiary">{p.sku}</span>
-                        <span className={`w-[104px] shrink-0 text-right text-[11px] font-semibold ${hay > 0 ? "text-success-text" : "text-warning-text"}`}>
+                        <span className="text-[12px] text-text-tertiary">{p.sku}</span>
+                        <span className={`w-[104px] shrink-0 text-right text-[12px] font-semibold ${hay > 0 ? "text-success-text" : "text-warning-text"}`}>
                           {hay > 0 ? `${num(hay)} en bodega` : "por encargo"}
                         </span>
                       </button>
@@ -9159,13 +9193,13 @@ function NuevoPedidoModal({ onClose, onCreado }: { onClose: () => void; onCreado
                   <div key={l.producto.id} className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                     <Icon name="package" size={14} className="shrink-0 text-brand" />
                     <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                      <span className="truncate text-[13px] font-medium text-text-primary">{l.producto.nombre}</span>
-                      <span className={`text-[11px] ${falta > 0 ? "text-warning-text" : "text-success-text"}`}>
+                      <span className="truncate text-[14px] font-medium text-text-primary">{l.producto.nombre}</span>
+                      <span className={`text-[12px] ${falta > 0 ? "text-warning-text" : "text-success-text"}`}>
                         {falta > 0 ? `${num(hay)} en bodega · hay que conseguir ${num(falta)}` : `${num(hay)} en bodega · se puede entregar ya`}
                       </span>
                     </span>
-                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-20 shrink-0 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[13px] outline-none focus:border-border-focus" />
-                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="shrink-0 rounded-md border border-border-default bg-surface px-1.5 py-1 text-[11px] outline-none focus:border-border-focus">
+                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-20 shrink-0 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-border-focus" />
+                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="shrink-0 rounded-md border border-border-default bg-surface px-1.5 py-1 text-[12px] outline-none focus:border-border-focus">
                       {(l.producto.udms ?? []).map((u) => <option key={u.udm.id} value={u.udm.id}>{u.udm.codigo}</option>)}
                     </select>
                     <button onClick={() => setLineas((s) => s.filter((_, j) => j !== i))} aria-label="Quitar" className="shrink-0 text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
@@ -9176,7 +9210,7 @@ function NuevoPedidoModal({ onClose, onCreado }: { onClose: () => void; onCreado
           )}
 
           {lineas.length > 0 && (
-            <div className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[12px] text-info-text">
+            <div className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[13px] text-info-text">
               <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
               <span>
                 {porConseguir > 0
@@ -9188,15 +9222,15 @@ function NuevoPedidoModal({ onClose, onCreado }: { onClose: () => void; onCreado
           )}
 
           {msg && (
-            <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text">
+            <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text">
               <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {msg}
             </div>
           )}
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={onClose} className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
-          <button onClick={() => void crear()} disabled={busy} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+          <button onClick={onClose} className="rounded-lg px-3.5 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <button onClick={() => void crear()} disabled={busy} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
             {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Crear pedido
           </button>
         </div>
@@ -9413,12 +9447,12 @@ function CotizacionesView({ pathname }: { pathname: string }) {
         </span>
         <div className="flex flex-col">
           <h1 className="text-[22px] font-bold tracking-tight text-text-primary">Cotizaciones</h1>
-          <span className="min-h-[18px] text-[12px] text-text-tertiary">{hoyTexto}</span>
+          <span className="min-h-[18px] text-[13px] text-text-tertiary">{hoyTexto}</span>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SelectorPeriodo periodo={periodo} setPeriodo={setPeriodo} custom={custom} setCustom={setCustom} />
           {can(PERM.POS_SELL) && (
-            <button onClick={() => router.push("/pos")} className="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover">
+            <button onClick={() => router.push("/pos")} className="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover">
               <Icon name="plus" size={15} /> Cotizar en el POS
             </button>
           )}
@@ -9427,7 +9461,7 @@ function CotizacionesView({ pathname }: { pathname: string }) {
 
       {err && <ErrorBox />}
       {aviso && (
-        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${aviso.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={aviso.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {aviso.text}
         </div>
       )}
@@ -9439,7 +9473,7 @@ function CotizacionesView({ pathname }: { pathname: string }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por número, cliente, NIT o producto cotizado…"
-            className="w-full bg-transparent text-[13px] text-text-primary outline-none placeholder:text-text-tertiary"
+            className="w-full bg-transparent text-[14px] text-text-primary outline-none placeholder:text-text-tertiary"
           />
           {q && (
             <button onClick={() => setQ("")} aria-label="Limpiar búsqueda" className="shrink-0 text-text-tertiary hover:text-text-primary">
@@ -9459,14 +9493,14 @@ function CotizacionesView({ pathname }: { pathname: string }) {
           onClick={exportar}
           disabled={filtradas.length === 0}
           title="Descarga un CSV que Excel abre directo"
-          className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-40"
+          className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[14px] font-semibold text-text-secondary transition-colors hover:bg-surface-2 disabled:opacity-40"
         >
           <Icon name="download" size={15} /> Exportar
         </button>
       </div>
 
       {truncado && (
-        <div className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[12px] text-info-text">
+        <div className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[13px] text-info-text">
           <Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" />
           El período tiene más de {num(TOPE_COTIZACIONES)} cotizaciones: se muestran las {num(TOPE_COTIZACIONES)} más recientes y las cifras de arriba solo cuentan esas. Acota el rango para verlo completo.
         </div>
@@ -9510,7 +9544,7 @@ function CotizacionesView({ pathname }: { pathname: string }) {
                   num: (
                     <span className={`flex flex-col leading-tight ${muerta ? "opacity-60" : ""}`}>
                       <span className="font-semibold tabular-nums text-text-primary">{c.numero}</span>
-                      <span className="text-[11px] text-text-tertiary">{new Date(c.creadoEn).toLocaleDateString("es-CO", { day: "2-digit", month: "short" })}</span>
+                      <span className="text-[12px] text-text-tertiary">{new Date(c.creadoEn).toLocaleDateString("es-CO", { day: "2-digit", month: "short" })}</span>
                     </span>
                   ),
                   cliente: <span className={muerta ? "opacity-60" : ""}>{c.cliente}</span>,
@@ -9522,19 +9556,19 @@ function CotizacionesView({ pathname }: { pathname: string }) {
                       {c.estado === "CONVERTIDA" ? (
                         <span className="flex flex-col leading-tight">
                           <span>{c.facturaNumero ?? "Facturada"}</span>
-                          <span className="text-[11px] text-text-tertiary">convertida en venta</span>
+                          <span className="text-[12px] text-text-tertiary">convertida en venta</span>
                         </span>
                       ) : c.estado === "ANULADA" ? (
                         <span className="text-text-tertiary">—</span>
                       ) : (
                         <span className="flex flex-col leading-tight">
                           <span>{new Date(c.validaHasta).toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" })}</span>
-                          <span className="text-[11px] text-text-tertiary">{textoVigencia(dias)}</span>
+                          <span className="text-[12px] text-text-tertiary">{textoVigencia(dias)}</span>
                         </span>
                       )}
                     </span>
                   ),
-                  estado: <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${est.clase}`}>{est.texto}</span>,
+                  estado: <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${est.clase}`}>{est.texto}</span>,
                 };
               })}
             />
@@ -9635,12 +9669,12 @@ function PanelCotizacion({ fila, onCerrar, onPdf, onConvertir, onAmpliar, onAnul
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-[16px] font-bold tracking-tight tabular-nums text-text-primary">{fila.numero}</span>
-            <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${est.clase}`}>{est.texto}</span>
+            <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${est.clase}`}>{est.texto}</span>
           </div>
-          <span className="truncate text-[12px] text-text-secondary">
+          <span className="truncate text-[13px] text-text-secondary">
             {fila.cliente}{fila.documento ? ` · NIT ${fila.documento}` : ""}
           </span>
-          <span className="text-[11px] text-text-tertiary">
+          <span className="text-[12px] text-text-tertiary">
             Cotizada el {new Date(fila.creadoEn).toLocaleDateString("es-CO", { dateStyle: "long" })}
           </span>
         </div>
@@ -9654,21 +9688,21 @@ function PanelCotizacion({ fila, onCerrar, onPdf, onConvertir, onAmpliar, onAnul
           <div className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${vencida ? "bg-error-soft" : dias <= DIAS_URGENTE ? "bg-warning-soft" : "bg-surface-2"}`}>
             <Icon name="clock" size={16} className={`shrink-0 ${vencida ? "text-error-text" : dias <= DIAS_URGENTE ? "text-warning-text" : "text-text-tertiary"}`} />
             <div className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className={`text-[12px] font-semibold ${vencida ? "text-error-text" : dias <= DIAS_URGENTE ? "text-warning-text" : "text-text-secondary"}`}>
+              <span className={`text-[13px] font-semibold ${vencida ? "text-error-text" : dias <= DIAS_URGENTE ? "text-warning-text" : "text-text-secondary"}`}>
                 {vencida ? `Venció ${textoVigencia(dias)}` : `Vence ${textoVigencia(dias)}`}
               </span>
-              <span className={`text-[11px] ${vencida ? "text-error-text" : dias <= DIAS_URGENTE ? "text-warning-text" : "text-text-tertiary"}`}>
+              <span className={`text-[12px] ${vencida ? "text-error-text" : dias <= DIAS_URGENTE ? "text-warning-text" : "text-text-tertiary"}`}>
                 {new Date(fila.validaHasta).toLocaleDateString("es-CO", { dateStyle: "full" })}
               </span>
             </div>
-            <button onClick={onAmpliar} className="shrink-0 rounded-lg bg-surface px-2.5 py-1 text-[11px] font-semibold text-text-secondary hover:opacity-80">
+            <button onClick={onAmpliar} className="shrink-0 rounded-lg bg-surface px-2.5 py-1 text-[12px] font-semibold text-text-secondary hover:opacity-80">
               Ampliar validez
             </button>
           </div>
         )}
 
         {fila.estado === "CONVERTIDA" && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-info-soft px-3 py-2.5 text-[12px] text-info-text">
+          <div className="flex items-center gap-2.5 rounded-xl bg-info-soft px-3 py-2.5 text-[13px] text-info-text">
             <Icon name="check" size={16} className="shrink-0" />
             Se convirtió en la factura <b>{fila.facturaNumero ?? "de venta"}</b>.
           </div>
@@ -9677,15 +9711,15 @@ function PanelCotizacion({ fila, onCerrar, onPdf, onConvertir, onAmpliar, onAnul
         {det === undefined ? <Loading /> : det === null ? <ErrorBox msg="No se pudo cargar el detalle." /> : (
           <>
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-text-tertiary">
                 {det.resumen.lineas.length} {det.resumen.lineas.length === 1 ? "producto" : "productos"}
               </span>
               <div className="flex flex-col gap-1.5">
                 {det.resumen.lineas.map((l, i) => (
                   <div key={i} className="flex items-baseline gap-2.5">
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-text-primary" title={`${l.descripcion} · ${l.sku}`}>{l.descripcion}</span>
-                    <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">{num(l.cantidad)}</span>
-                    <span className="w-24 shrink-0 text-right text-[13px] tabular-nums text-text-secondary">{money(l.total)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-text-primary" title={`${l.descripcion} · ${l.sku}`}>{l.descripcion}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-text-tertiary">{num(l.cantidad)}</span>
+                    <span className="w-24 shrink-0 text-right text-[14px] tabular-nums text-text-secondary">{money(l.total)}</span>
                   </div>
                 ))}
               </div>
@@ -9695,24 +9729,24 @@ function PanelCotizacion({ fila, onCerrar, onPdf, onConvertir, onAmpliar, onAnul
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-baseline gap-2">
-                <span className="flex-1 text-[13px] text-text-secondary">Subtotal</span>
-                <span className="text-[13px] tabular-nums text-text-secondary">{money(det.resumen.subtotal)}</span>
+                <span className="flex-1 text-[14px] text-text-secondary">Subtotal</span>
+                <span className="text-[14px] tabular-nums text-text-secondary">{money(det.resumen.subtotal)}</span>
               </div>
               {Number(det.resumen.descuentoTotal) > 0 && (
                 <div className="flex items-baseline gap-2">
-                  <span className="flex-1 text-[13px] text-text-secondary">Descuento</span>
-                  <span className="text-[13px] tabular-nums text-text-secondary">−{money(det.resumen.descuentoTotal)}</span>
+                  <span className="flex-1 text-[14px] text-text-secondary">Descuento</span>
+                  <span className="text-[14px] tabular-nums text-text-secondary">−{money(det.resumen.descuentoTotal)}</span>
                 </div>
               )}
               <div className="flex items-baseline gap-2">
-                <span className="flex-1 text-[13px] text-text-secondary">IVA</span>
-                <span className="text-[13px] tabular-nums text-text-secondary">{money(det.resumen.ivaTotal)}</span>
+                <span className="flex-1 text-[14px] text-text-secondary">IVA</span>
+                <span className="text-[14px] tabular-nums text-text-secondary">{money(det.resumen.ivaTotal)}</span>
               </div>
               <div className="flex items-baseline gap-2 pt-1">
-                <span className="flex-1 text-[13px] font-semibold text-text-primary">Total</span>
+                <span className="flex-1 text-[14px] font-semibold text-text-primary">Total</span>
                 <span className="text-[19px] font-bold tracking-tight tabular-nums text-text-primary">{money(det.total)}</span>
               </div>
-              <span className="text-[11px] text-text-tertiary">
+              <span className="text-[12px] text-text-tertiary">
                 Precios e IVA de referencia. La liquidación fiscal se hace al facturar, con los precios de ese día.
               </span>
             </div>
@@ -9722,17 +9756,17 @@ function PanelCotizacion({ fila, onCerrar, onPdf, onConvertir, onAmpliar, onAnul
 
       <div className="flex flex-col gap-1.5 border-t border-border-subtle px-4 py-2.5">
         {envio && (
-          <span className={`text-[11px] ${envio.ok ? "font-semibold text-success-text" : "text-text-secondary"}`}>
+          <span className={`text-[12px] ${envio.ok ? "font-semibold text-success-text" : "text-text-secondary"}`}>
             {envio.ok ? "✓ " : ""}{envio.text}
           </span>
         )}
         {viva && (
-          <button onClick={onConvertir} className="flex items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover">
+          <button onClick={onConvertir} className="flex items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover">
             <Icon name="repeat" size={15} /> Convertir en venta
           </button>
         )}
         <div className="flex items-center gap-2">
-          <button onClick={onPdf} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary transition-colors hover:bg-surface-2">
+          <button onClick={onPdf} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary transition-colors hover:bg-surface-2">
             <Icon name="file-text" size={15} /> Ver PDF
           </button>
           <button onClick={() => void enviar("whatsapp")} disabled={!det || enviando !== ""} title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp" className={`${iconoBtn} text-success-text`}>
@@ -9792,7 +9826,7 @@ function CotizacionPdfModal({ cotizacionId, onClose }: { cotizacionId: string; o
             <button
               onClick={() => { const w = iframeRef.current?.contentWindow; if (w) { w.focus(); w.print(); } }}
               disabled={!url}
-              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               <Icon name="download" size={14} /> Imprimir / Guardar
             </button>
@@ -9823,7 +9857,7 @@ function AmpliarValidezModal({ numero, onClose, onConfirmar }: { numero: string;
           <button onClick={onClose} aria-label="Cerrar" className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
         <div className="space-y-3 p-4">
-          <p className="text-[12px] text-text-secondary">
+          <p className="text-[13px] text-text-secondary">
             La nueva vigencia se cuenta <b>desde hoy</b>. El número y los precios de la cotización no cambian:
             si el cliente ya la tiene en la mano, le sigue sirviendo.
           </p>
@@ -9832,7 +9866,7 @@ function AmpliarValidezModal({ numero, onClose, onConfirmar }: { numero: string;
               <button
                 key={d}
                 onClick={() => setDias(d)}
-                className={`rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+                className={`rounded-lg border px-3 py-1.5 text-[14px] font-semibold transition-colors ${
                   dias === d ? "border-brand bg-brand text-white" : "border-border-default text-text-secondary hover:bg-surface-2"
                 }`}
               >
@@ -9840,13 +9874,13 @@ function AmpliarValidezModal({ numero, onClose, onConfirmar }: { numero: string;
               </button>
             ))}
           </div>
-          <p className="text-[12px] text-text-tertiary">
+          <p className="text-[13px] text-text-tertiary">
             Vencerá el {new Date(Date.now() + dias * 86_400_000).toLocaleDateString("es-CO", { dateStyle: "long" })}.
           </p>
         </div>
         <div className="flex justify-end gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
-          <button onClick={() => onConfirmar(dias)} className="rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover">
+          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <button onClick={() => onConfirmar(dias)} className="rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-hover">
             Ampliar validez
           </button>
         </div>
@@ -9875,19 +9909,19 @@ function AnularCotizacionModal({ fila, onClose, onConfirmar }: {
           <button onClick={onClose} aria-label="Cerrar" className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
         <div className="space-y-3 p-4">
-          <p className="text-[12px] text-text-secondary">
+          <p className="text-[13px] text-text-secondary">
             La cotización de <b className="text-text-primary">{fila.cliente}</b> por <b className="text-text-primary">{money(fila.total)}</b> deja
             de poder convertirse en venta.
           </p>
-          <p className="text-[12px] text-text-tertiary">
+          <p className="text-[13px] text-text-tertiary">
             No se borra: conserva su número y sigue en la lista como <b>Anulada</b>, porque la numeración es
             correlativa y el PDF ya está en manos del cliente. <b className="text-text-secondary">No se puede deshacer</b> —
             si el cliente vuelve, se cotiza de nuevo.
           </p>
         </div>
         <div className="flex justify-end gap-2 border-t border-border-subtle px-4 py-3">
-          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
-          <button onClick={onConfirmar} className="rounded-lg bg-error px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90">
+          <button onClick={onClose} className="rounded-lg border border-border-default px-3 py-2 text-[14px] font-semibold text-text-secondary hover:bg-surface-2">Cancelar</button>
+          <button onClick={onConfirmar} className="rounded-lg bg-error px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90">
             Anular cotización
           </button>
         </div>
@@ -10124,10 +10158,10 @@ function FacturaModal({ facturaId, onClose }: { facturaId: string; onClose: () =
           <div className="flex items-center gap-2">
             <div className="flex rounded-lg border border-border-default p-0.5">
               {(["carta", "tirilla"] as const).map((f) => (
-                <button key={f} onClick={() => setFormato(f)} className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${formato === f ? "bg-brand text-white" : "text-text-secondary hover:bg-surface-2"}`}>{f === "carta" ? "Carta" : "Tirilla 80mm"}</button>
+                <button key={f} onClick={() => setFormato(f)} className={`rounded-md px-2.5 py-1 text-[13px] font-semibold transition-colors ${formato === f ? "bg-brand text-white" : "text-text-secondary hover:bg-surface-2"}`}>{f === "carta" ? "Carta" : "Tirilla 80mm"}</button>
               ))}
             </div>
-            <button onClick={imprimir} disabled={!data} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"><Icon name="download" size={14} /> Imprimir / PDF</button>
+            <button onClick={imprimir} disabled={!data} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"><Icon name="download" size={14} /> Imprimir / PDF</button>
             <button onClick={onClose} className="text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
           </div>
         </div>
@@ -10138,16 +10172,16 @@ function FacturaModal({ facturaId, onClose }: { facturaId: string; onClose: () =
         </div>
         {data && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle px-4 py-2.5">
-            <span className="text-[11px] text-text-tertiary">
+            <span className="text-[12px] text-text-tertiary">
               {envio
                 ? <span className={envio.tone === "ok" ? "font-semibold text-success-text" : "text-text-secondary"}>{envio.tone === "ok" ? "✓ " : ""}{envio.text}</span>
                 : <>Enviar al cliente{data.adquiriente.telefono ? ` · Tel ${data.adquiriente.telefono}` : ""}{data.adquiriente.email ? ` · ${data.adquiriente.email}` : ""}</>}
             </span>
             <div className="flex items-center gap-2">
-              <button onClick={() => void enviar("whatsapp")} disabled={enviando !== ""} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-50">
+              <button onClick={() => void enviar("whatsapp")} disabled={enviando !== ""} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-50">
                 {enviando === "whatsapp" ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="message-circle" size={14} className="text-success-text" />} WhatsApp
               </button>
-              <button onClick={() => void enviar("email")} disabled={enviando !== ""} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-50">
+              <button onClick={() => void enviar("email")} disabled={enviando !== ""} className="flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-50">
                 {enviando === "email" ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="mail" size={14} className="text-brand" />} Correo
               </button>
             </div>
@@ -10196,7 +10230,7 @@ function TelefonoWhatsapp({ usuario, onGuardado }: { usuario: UsuarioRow; onGuar
     return (
       <button
         onClick={() => { setValor(usuario.telefonoWhatsapp ?? ""); setEditando(true); }}
-        className="text-[12px] text-brand hover:underline"
+        className="text-[13px] text-brand hover:underline"
         title="Vincular este usuario con el bot de WhatsApp"
       >
         {usuario.telefonoWhatsapp ?? "Vincular"}
@@ -10217,16 +10251,16 @@ function TelefonoWhatsapp({ usuario, onGuardado }: { usuario: UsuarioRow; onGuar
             if (e.key === "Escape") setEditando(false);
           }}
           placeholder="573001234567"
-          className="w-36 rounded-md border border-border-default bg-surface px-2 py-1 text-[12px] outline-none focus:border-border-focus"
+          className="w-36 rounded-md border border-border-default bg-surface px-2 py-1 text-[13px] outline-none focus:border-border-focus"
         />
-        <BotonAccion onClick={guardar} className="rounded-md border border-border px-2 py-1 text-[11px] hover:bg-surface-2">
+        <BotonAccion onClick={guardar} className="rounded-md border border-border px-2 py-1 text-[12px] hover:bg-surface-2">
           Guardar
         </BotonAccion>
         <button onClick={() => { setEditando(false); setError(null); }} className="text-text-tertiary hover:text-text-primary">
           <Icon name="x" size={14} />
         </button>
       </div>
-      {error && <span className="text-[11px] text-error-text">{error}</span>}
+      {error && <span className="text-[12px] text-error-text">{error}</span>}
     </div>
   );
 }
@@ -10284,12 +10318,12 @@ function UsuariosView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "user-plus"} size={14} /> {open ? "Cerrar" : "Nuevo usuario"}
         </button>
       } />
       {open && (
-        <Card title="Nuevo usuario" icon="user-plus">
+        <SheetCard onClose={() => setOpen(false)} title="Nuevo usuario" icon="user-plus">
           <form onSubmit={crear} className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -10313,7 +10347,7 @@ function UsuariosView({ pathname }: { pathname: string }) {
               <div className="sm:col-span-2">
                 <label className={LABEL}>WhatsApp (opcional)</label>
                 <input className={FIELD} inputMode="tel" value={f.telefonoWhatsapp} onChange={set("telefonoWhatsapp")} placeholder="573001234567" />
-                <p className="mt-1 text-[11px] text-text-tertiary">
+                <p className="mt-1 text-[12px] text-text-tertiary">
                   Vincula este usuario con el bot: escribiendo desde ese número atiende con SUS permisos.
                   Sin teléfono, quien escriba entra como invitado de solo consulta.
                 </p>
@@ -10321,7 +10355,7 @@ function UsuariosView({ pathname }: { pathname: string }) {
             </div>
             {esCajero && (
               <div className="rounded-lg border border-border-subtle bg-canvas p-3">
-                <p className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary"><Icon name="wallet" size={14} className="text-brand" /> Caja que abrirá este cajero</p>
+                <p className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary"><Icon name="wallet" size={14} className="text-brand" /> Caja que abrirá este cajero</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className={LABEL}>Caja asignada</label>
@@ -10335,27 +10369,27 @@ function UsuariosView({ pathname }: { pathname: string }) {
                     <input className={FIELD} type="number" min="0" step="any" value={f.fondoBase} onChange={set("fondoBase")} placeholder={cajaSel ? String(Number(cajaSel.fondoBase)) : "200000"} disabled={!f.cajaAsignadaId} />
                   </div>
                 </div>
-                <p className="mt-2 text-[11px] text-text-tertiary">El cajero solo podrá abrir esta caja, con esta base. No podrá elegir otra ni cambiar el monto.</p>
+                <p className="mt-2 text-[12px] text-text-tertiary">El cajero solo podrá abrir esta caja, con esta base. No podrá elegir otra ni cambiar el monto.</p>
               </div>
             )}
-            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Crear usuario
             </button>
           </form>
-        </Card>
+        </SheetCard>
       )}
       <Card title="Usuarios" icon="users">
         {!usuarios ? <Loading /> : usuarios.length === 0 ? <Empty text="Sin usuarios." /> : (
           <Table
             cols={[{ key: "nombre", label: "Usuario" }, { key: "rol", label: "Rol" }, { key: "caja", label: "Caja asignada" }, { key: "wa", label: "WhatsApp" }, { key: "estado", label: "Estado", badge: true }, { key: "acc", label: "", align: "right" }]}
             rows={usuarios.map((u) => ({
-              nombre: <div><span className="font-semibold text-text-primary">{u.nombre}</span><span className="block text-[11px] text-text-tertiary">{u.email}</span></div>,
+              nombre: <div><span className="font-semibold text-text-primary">{u.nombre}</span><span className="block text-[12px] text-text-tertiary">{u.email}</span></div>,
               rol: (u.roles[0] ?? "—"),
               caja: u.cajaAsignada ? `${u.cajaAsignada.nombre} · ${money(u.cajaAsignada.fondoBase)}` : "—",
               wa: <TelefonoWhatsapp usuario={u} onGuardado={() => setReload((n) => n + 1)} />,
               estado: u.activo ? "Activo" : "Inactivo",
-              acc: <button onClick={() => void toggleActivo(u)} className="text-[11px] font-semibold text-brand hover:underline">{u.activo ? "Desactivar" : "Activar"}</button>,
+              acc: <button onClick={() => void toggleActivo(u)} className="text-[12px] font-semibold text-brand hover:underline">{u.activo ? "Desactivar" : "Activar"}</button>,
             }))}
           />
         )}
@@ -10431,19 +10465,19 @@ function SaludView({ pathname }: { pathname: string }) {
   return (
     <div className="space-y-4">
       <PageHead pathname={pathname} actions={
-        <button onClick={cargar} disabled={cargando} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+        <button onClick={cargar} disabled={cargando} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
           {cargando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="repeat" size={14} />} Revisar ahora
         </button>
       } />
 
-      {err === 403 && <div className="rounded-lg bg-warning-soft px-4 py-3 text-[13px] text-warning-text">Esta pantalla requiere el permiso <b>config.administrar</b>.</div>}
-      {err !== null && err !== 403 && <div className="rounded-lg bg-error-soft px-4 py-3 text-[13px] text-error-text">No se pudo consultar el estado del sistema.</div>}
+      {err === 403 && <div className="rounded-lg bg-warning-soft px-4 py-3 text-[14px] text-warning-text">Esta pantalla requiere el permiso <b>config.administrar</b>.</div>}
+      {err !== null && err !== 403 && <div className="rounded-lg bg-error-soft px-4 py-3 text-[14px] text-error-text">No se pudo consultar el estado del sistema.</div>}
 
       {!data && err === null && <Loading />}
 
       {data && ui && (
         <>
-          <div className={`flex items-start gap-3 rounded-xl px-4 py-3.5 text-[13px] ${ui.chip}`}>
+          <div className={`flex items-start gap-3 rounded-xl px-4 py-3.5 text-[14px] ${ui.chip}`}>
             <Icon name={ui.icon} size={19} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">{ui.texto}</p>
@@ -10468,19 +10502,19 @@ function SaludView({ pathname }: { pathname: string }) {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-[13px] font-bold text-text-primary">{c.titulo}</h3>
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${cu.chip}`}>{c.nivel}</span>
+                        <h3 className="text-[14px] font-bold text-text-primary">{c.titulo}</h3>
+                        <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase ${cu.chip}`}>{c.nivel}</span>
                       </div>
-                      <p className="mt-1 text-[12px] leading-relaxed text-text-secondary">{c.resumen}</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">{c.resumen}</p>
                       {tieneDetalle && (
-                        <button onClick={() => setAbierto(abierto === c.clave ? null : c.clave)} className="mt-2 text-[11px] font-semibold text-brand hover:underline">
+                        <button onClick={() => setAbierto(abierto === c.clave ? null : c.clave)} className="mt-2 text-[12px] font-semibold text-brand hover:underline">
                           {abierto === c.clave ? "Ocultar detalle" : "Ver detalle"}
                         </button>
                       )}
                     </div>
                   </div>
                   {tieneDetalle && abierto === c.clave && (
-                    <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-canvas p-2.5 text-[11px] leading-relaxed text-text-secondary">
+                    <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-canvas p-2.5 text-[12px] leading-relaxed text-text-secondary">
                       {JSON.stringify(c.detalle, null, 2)}
                     </pre>
                   )}
@@ -10620,20 +10654,20 @@ function WhatsappView({ pathname }: { pathname: string }) {
   return (
     <div className="space-y-4">
       <PageHead pathname={pathname} actions={
-        <button onClick={cargar} disabled={cargando} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+        <button onClick={cargar} disabled={cargando} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
           {cargando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="repeat" size={14} />} Actualizar
         </button>
       } />
 
-      {err === 403 && <div className="rounded-lg bg-warning-soft px-4 py-3 text-[13px] text-warning-text">Esta pantalla requiere el permiso <b>config.administrar</b>.</div>}
-      {err === 503 && <div className="rounded-lg bg-warning-soft px-4 py-3 text-[13px] text-warning-text">El agente no está configurado: falta <b>OPENAI_API_KEY</b> en el servidor.</div>}
-      {err !== null && err !== 403 && err !== 503 && <div className="rounded-lg bg-error-soft px-4 py-3 text-[13px] text-error-text">No se pudo consultar el estado del agente.</div>}
+      {err === 403 && <div className="rounded-lg bg-warning-soft px-4 py-3 text-[14px] text-warning-text">Esta pantalla requiere el permiso <b>config.administrar</b>.</div>}
+      {err === 503 && <div className="rounded-lg bg-warning-soft px-4 py-3 text-[14px] text-warning-text">El agente no está configurado: falta <b>OPENAI_API_KEY</b> en el servidor.</div>}
+      {err !== null && err !== 403 && err !== 503 && <div className="rounded-lg bg-error-soft px-4 py-3 text-[14px] text-error-text">No se pudo consultar el estado del agente.</div>}
 
       {!estado && err === null && <Loading />}
 
       {estado && (
         <>
-          <div className={`flex items-start gap-3 rounded-xl px-4 py-3.5 text-[13px] ${vivo ? "bg-success-soft text-success-text" : "bg-warning-soft text-warning-text"}`}>
+          <div className={`flex items-start gap-3 rounded-xl px-4 py-3.5 text-[14px] ${vivo ? "bg-success-soft text-success-text" : "bg-warning-soft text-warning-text"}`}>
             <Icon name={vivo ? "check" : "alert-triangle"} size={19} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">{vivo ? "El agente está contestando" : "El agente no puede contestar"}</p>
@@ -10655,10 +10689,10 @@ function WhatsappView({ pathname }: { pathname: string }) {
                   <Icon name="sparkles" size={17} />
                 </span>
                 <div>
-                  <h3 className="text-[13px] font-bold text-text-primary">Modelo</h3>
-                  <p className="text-[12px] text-text-tertiary">{estado.provider.model}</p>
+                  <h3 className="text-[14px] font-bold text-text-primary">Modelo</h3>
+                  <p className="text-[13px] text-text-tertiary">{estado.provider.model}</p>
                 </div>
-                <span className={`ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${estado.provider.ready ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+                <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase ${estado.provider.ready ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                   {estado.provider.ready ? "listo" : "sin credencial"}
                 </span>
               </div>
@@ -10671,15 +10705,15 @@ function WhatsappView({ pathname }: { pathname: string }) {
                     <Icon name="message-circle" size={17} />
                   </span>
                   <div>
-                    <h3 className="text-[13px] font-bold text-text-primary">Transporte · {t.name}</h3>
-                    <p className="text-[12px] text-text-tertiary">Canal por el que entran y salen los mensajes</p>
+                    <h3 className="text-[14px] font-bold text-text-primary">Transporte · {t.name}</h3>
+                    <p className="text-[13px] text-text-tertiary">Canal por el que entran y salen los mensajes</p>
                   </div>
-                  <span className={`ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${t.ready ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+                  <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase ${t.ready ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                     {t.ready ? "conectado" : "sin credenciales"}
                   </span>
                 </div>
                 {t.detail && Object.keys(t.detail).length > 0 && (
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-border-subtle pt-3 text-[12px]">
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-border-subtle pt-3 text-[13px]">
                     {Object.entries(t.detail).map(([k, v]) => (
                       <div key={k} className="flex items-center justify-between gap-2">
                         <dt className="text-text-tertiary">{DETALLE_WA[k] ?? k}</dt>
@@ -10698,7 +10732,7 @@ function WhatsappView({ pathname }: { pathname: string }) {
               oficial no hay nada que vincular y el bloque no se pinta. */}
           {estado.connection && (
             <Card title={`Vinculación · ${estado.connection.transport}`} icon="phone">
-              <div className="flex flex-col items-center gap-3 p-3 text-[13px] text-text-secondary">
+              <div className="flex flex-col items-center gap-3 p-3 text-[14px] text-text-secondary">
                 {estado.connection.connected
                   ? <p className="flex items-center gap-2 font-semibold text-success-text"><Icon name="check" size={16} /> Teléfono vinculado.</p>
                   : estado.connection.qrDataUrl
@@ -10718,16 +10752,16 @@ function WhatsappView({ pathname }: { pathname: string }) {
                 <label className={lblCls}>Mensaje</label>
                 <input className={inpCls} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="✅ Mensaje de prueba del agente de WhatsApp." />
               </div>
-              <button type="submit" disabled={enviando || !vivo} className="flex h-[42px] items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+              <button type="submit" disabled={enviando || !vivo} className="flex h-[42px] items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
                 {enviando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="send" size={14} />} Enviar
               </button>
-              <p className="text-[11px] leading-relaxed text-text-tertiary sm:col-span-3">
+              <p className="text-[12px] leading-relaxed text-text-tertiary sm:col-span-3">
                 Esto manda un mensaje SUELTO por el número de la empresa; no abre una conversación con el agente.
                 WhatsApp solo acepta texto libre dentro de las 24 h siguientes al último mensaje de esa persona:
                 fuera de esa ventana hace falta una plantilla aprobada.
               </p>
               {envio && (
-                <div className={`rounded-lg px-3 py-2 text-[12px] sm:col-span-3 ${envio.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+                <div className={`rounded-lg px-3 py-2 text-[13px] sm:col-span-3 ${envio.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                   {envio.text}
                 </div>
               )}
@@ -10737,11 +10771,11 @@ function WhatsappView({ pathname }: { pathname: string }) {
           <Card
             title="Actividad reciente"
             icon="history"
-            right={<span className="text-[11px] text-text-tertiary">Auditoría · entidad whatsapp</span>}
+            right={<span className="text-[12px] text-text-tertiary">Auditoría · entidad whatsapp</span>}
           >
             {eventos === null && <Loading />}
             {eventos?.length === 0 && (
-              <p className="px-3 py-6 text-[13px] text-text-tertiary">
+              <p className="px-3 py-6 text-[14px] text-text-tertiary">
                 Todavía no hay movimiento. Escríbele al número de la ferretería y vuelve a pulsar Actualizar.
               </p>
             )}
@@ -10756,10 +10790,10 @@ function WhatsappView({ pathname }: { pathname: string }) {
                         <Icon name={ui.icon} size={14} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] text-text-primary">{v.titulo}</p>
-                        <p className="text-[11px] text-text-tertiary">{v.pie}</p>
+                        <p className="truncate text-[14px] text-text-primary">{v.titulo}</p>
+                        <p className="text-[12px] text-text-tertiary">{v.pie}</p>
                       </div>
-                      <span className="shrink-0 text-[11px] text-text-tertiary">
+                      <span className="shrink-0 text-[12px] text-text-tertiary">
                         {new Date(e.creadoEn).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </li>
@@ -10801,17 +10835,17 @@ function AuditoriaView({ pathname }: { pathname: string }) {
     <>
       <PageHead pathname={pathname} actions={
         <div className="flex items-center gap-2">
-          <button onClick={() => setReload((n) => n + 1)} className="flex items-center gap-1.5 rounded-lg border border-border-subtle px-3 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">
+          <button onClick={() => setReload((n) => n + 1)} className="flex items-center gap-1.5 rounded-lg border border-border-subtle px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:bg-surface-2">
             <Icon name="clipboard-list" size={14} /> Actualizar
           </button>
-          <button onClick={() => void verificar()} disabled={verificando} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+          <button onClick={() => void verificar()} disabled={verificando} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
             {verificando ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="shield-check" size={14} />} Verificar integridad
           </button>
         </div>
       } />
 
       {verif && (
-        <div className={`flex items-start gap-2 rounded-lg px-4 py-3 text-[13px] ${verif.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`flex items-start gap-2 rounded-lg px-4 py-3 text-[14px] ${verif.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           <Icon name={verif.ok ? "shield-check" : "alert-triangle"} size={17} className="mt-0.5 shrink-0" />
           <div>
             {verif.ok ? (
@@ -10835,7 +10869,7 @@ function AuditoriaView({ pathname }: { pathname: string }) {
               {ACCIONES_FILTRO.map((a) => <option key={a || "todas"} value={a}>{a || "Todas"}</option>)}
             </select>
           </div>
-          {data && <span className="pb-2 text-[12px] text-text-tertiary">{data.total} registro{data.total === 1 ? "" : "s"}</span>}
+          {data && <span className="pb-2 text-[13px] text-text-tertiary">{data.total} registro{data.total === 1 ? "" : "s"}</span>}
         </div>
         {!data ? <Loading /> : data.items.length === 0 ? <Empty text="Sin registros para el filtro." /> : (
           <Table
@@ -10850,12 +10884,12 @@ function AuditoriaView({ pathname }: { pathname: string }) {
             rows={data.items.map((it) => ({
               fecha: <span className="whitespace-nowrap text-text-secondary">{new Date(it.creadoEn).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "medium" })}</span>,
               usuario: it.usuarioEmail
-                ? <div><span className="font-semibold text-text-primary">{it.usuarioNombre ?? it.usuarioEmail}</span><span className="block text-[11px] text-text-tertiary">{it.usuarioEmail}</span></div>
+                ? <div><span className="font-semibold text-text-primary">{it.usuarioNombre ?? it.usuarioEmail}</span><span className="block text-[12px] text-text-tertiary">{it.usuarioEmail}</span></div>
                 : <span className="text-text-tertiary">—</span>,
-              accion: <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${accionTone(it.accion)}`}>{it.accion}</span>,
-              entidad: <div><span className="font-semibold text-text-secondary">{it.entidad}</span>{it.entidadId && <span className="block font-mono text-[10px] text-text-tertiary">{it.entidadId.slice(-8)}</span>}</div>,
-              detalle: <span className="text-[12px] text-text-tertiary">{it.detalle?.motivo ?? it.detalle?.ruta ?? it.detalle?.email ?? "—"}</span>,
-              ip: <span className="font-mono text-[11px] text-text-tertiary">{(it.ip ?? "—").replace(/^::ffff:/, "")}</span>,
+              accion: <span className={`inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${accionTone(it.accion)}`}>{it.accion}</span>,
+              entidad: <div><span className="font-semibold text-text-secondary">{it.entidad}</span>{it.entidadId && <span className="block font-mono text-[11px] text-text-tertiary">{it.entidadId.slice(-8)}</span>}</div>,
+              detalle: <span className="text-[13px] text-text-tertiary">{it.detalle?.motivo ?? it.detalle?.ruta ?? it.detalle?.email ?? "—"}</span>,
+              ip: <span className="font-mono text-[12px] text-text-tertiary">{(it.ip ?? "—").replace(/^::ffff:/, "")}</span>,
             }))}
           />
         )}
@@ -10915,18 +10949,18 @@ function SeguridadView({ pathname }: { pathname: string }) {
       <PageHead pathname={pathname} />
       <Card title="Verificación en dos pasos (2FA)" icon="shield-check">
         <div className="flex flex-col gap-4 p-2">
-          <div className="flex items-center gap-2 text-[13px]">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-success-soft text-success-text" : "bg-surface-2 text-text-secondary"}`}>
+          <div className="flex items-center gap-2 text-[14px]">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${activo ? "bg-success-soft text-success-text" : "bg-surface-2 text-text-secondary"}`}>
               <Icon name={activo ? "shield-check" : "shield-alert"} size={13} /> {activo === null ? "Cargando…" : activo ? "Activo" : "Inactivo"}
             </span>
             <span className="text-text-tertiary">Protege tu cuenta con un código temporal de tu teléfono, además de la contraseña.</span>
           </div>
 
-          {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+          {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
 
           {/* INACTIVO: activar */}
           {activo === false && !setup && (
-            <button onClick={() => void iniciar()} disabled={busy} className="flex items-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            <button onClick={() => void iniciar()} disabled={busy} className="flex items-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="shield-check" size={15} />} Activar 2FA
             </button>
           )}
@@ -10937,17 +10971,17 @@ function SeguridadView({ pathname }: { pathname: string }) {
               <div className="flex flex-col items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={qrUrl} alt="Código QR 2FA" width={180} height={180} className="rounded-lg bg-white p-2" />
-                <span className="text-[10px] text-text-tertiary">Escanéalo con tu app</span>
+                <span className="text-[11px] text-text-tertiary">Escanéalo con tu app</span>
               </div>
               <div className="flex-1">
-                <p className="text-[12px] font-semibold text-text-secondary">1. Escanea el QR</p>
-                <p className="mt-0.5 text-[11px] text-text-tertiary">Con Google Authenticator, Authy o Microsoft Authenticator.</p>
-                <p className="mt-2 text-[12px] font-semibold text-text-secondary">O ingresa la clave manualmente:</p>
-                <code className="mt-1 block break-all rounded bg-surface-2 px-2 py-1 font-mono text-[11px] text-text-primary">{setup.secret}</code>
-                <p className="mt-3 text-[12px] font-semibold text-text-secondary">2. Ingresa el código que muestra la app</p>
+                <p className="text-[13px] font-semibold text-text-secondary">1. Escanea el QR</p>
+                <p className="mt-0.5 text-[12px] text-text-tertiary">Con Google Authenticator, Authy o Microsoft Authenticator.</p>
+                <p className="mt-2 text-[13px] font-semibold text-text-secondary">O ingresa la clave manualmente:</p>
+                <code className="mt-1 block break-all rounded bg-surface-2 px-2 py-1 font-mono text-[12px] text-text-primary">{setup.secret}</code>
+                <p className="mt-3 text-[13px] font-semibold text-text-secondary">2. Ingresa el código que muestra la app</p>
                 <div className="mt-1 flex items-center gap-2">
                   <input value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))} maxLength={6} inputMode="numeric" placeholder="123456" className={`${FIELD} max-w-[140px] tracking-[0.3em]`} />
-                  <button onClick={() => void activar()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+                  <button onClick={() => void activar()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
                     {busy ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="check" size={14} />} Confirmar
                   </button>
                 </div>
@@ -10958,10 +10992,10 @@ function SeguridadView({ pathname }: { pathname: string }) {
           {/* ACTIVO: desactivar */}
           {activo === true && (
             <div className="rounded-lg border border-border-subtle bg-canvas p-4">
-              <p className="text-[12px] text-text-secondary">Para desactivar el 2FA, ingresa un código actual de tu app.</p>
+              <p className="text-[13px] text-text-secondary">Para desactivar el 2FA, ingresa un código actual de tu app.</p>
               <div className="mt-2 flex items-center gap-2">
                 <input value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))} maxLength={6} inputMode="numeric" placeholder="123456" className={`${FIELD} max-w-[140px] tracking-[0.3em]`} />
-                <button onClick={() => void desactivar()} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-error/40 bg-error-soft px-3 py-2 text-[12px] font-semibold text-error-text hover:bg-error-soft/70 disabled:opacity-60">
+                <button onClick={() => void desactivar()} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-error/40 bg-error-soft px-3 py-2 text-[13px] font-semibold text-error-text hover:bg-error-soft/70 disabled:opacity-60">
                   {busy ? <Icon name="loader" size={14} className="animate-spin" /> : <Icon name="shield-alert" size={14} />} Desactivar 2FA
                 </button>
               </div>
@@ -11011,12 +11045,12 @@ function TomaFisicaView({ pathname }: { pathname: string }) {
       <PageHead pathname={pathname} actions={
         <div className="flex items-center gap-2">
           <CampoBodega label={null} className={`${FIELD} max-w-[160px]`} bodegas={bodegas} value={bodegaId} onChange={setBodegaId} etiqueta={(b) => `${b.nombre} (${b.codigo})`} />
-          <button onClick={() => void crear()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+          <button onClick={() => void crear()} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
             <Icon name={busy ? "loader" : "clipboard-list"} size={14} className={busy ? "animate-spin" : ""} /> Nueva toma
           </button>
         </div>
       } />
-      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
       <Card title="Tomas físicas" icon="clipboard-list">
         {!data ? <Loading /> : data.length === 0 ? <Empty text="Sin tomas. Genera una planilla con «Nueva toma»." /> : (
           <Table
@@ -11026,7 +11060,7 @@ function TomaFisicaView({ pathname }: { pathname: string }) {
               bodega: t.bodega, items: t.items,
               fecha: new Date(t.creadoEn).toLocaleDateString("es-CO"),
               estado: t.estado,
-              acc: <button onClick={() => void api<TomaDetalle>(`/inventario/tomas/${t.id}`).then(setSel)} className="text-[11px] font-semibold text-brand hover:underline">{t.estado === "POSTEADA" ? "Ver" : "Contar"}</button>,
+              acc: <button onClick={() => void api<TomaDetalle>(`/inventario/tomas/${t.id}`).then(setSel)} className="text-[12px] font-semibold text-brand hover:underline">{t.estado === "POSTEADA" ? "Ver" : "Contar"}</button>,
             }))}
           />
         )}
@@ -11071,15 +11105,15 @@ function TomaContarModal({ toma, onClose, onChange }: { toma: TomaDetalle; onClo
         <div className="flex items-center gap-2">
           <Icon name="clipboard-list" size={16} className="text-brand" />
           <h3 className="text-[15px] font-bold text-text-primary">Toma {toma.numero}</h3>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeTone(toma.estado)}`}>{toma.estado}</span>
-          <span className="text-[12px] text-text-tertiary">· {toma.bodega.nombre}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeTone(toma.estado)}`}>{toma.estado}</span>
+          <span className="text-[13px] text-text-tertiary">· {toma.bodega.nombre}</span>
           <button onClick={onClose} className="ml-auto text-text-tertiary hover:text-text-primary"><Icon name="x" size={18} /></button>
         </div>
-        {!posteada && <p className="text-[11px] text-text-tertiary">Ingresa la cantidad física contada. Al postear, cada diferencia genera un ajuste en el kardex. Congela la bodega mientras cuentas.</p>}
+        {!posteada && <p className="text-[12px] text-text-tertiary">Ingresa la cantidad física contada. Al postear, cada diferencia genera un ajuste en el kardex. Congela la bodega mientras cuentas.</p>}
         <input className={FIELD} value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Filtrar por nombre o SKU…" />
         <div className="max-h-[50vh] overflow-auto rounded-lg border border-border-subtle">
-          <table className="w-full text-[13px]">
-            <thead className="sticky top-0 bg-surface-2"><tr className="text-left text-[11px] uppercase tracking-wide text-text-tertiary">
+          <table className="w-full text-[14px]">
+            <thead className="sticky top-0 bg-surface-2"><tr className="text-left text-[12px] uppercase tracking-wide text-text-tertiary">
               <th className="px-2 py-1.5">Producto</th><th className="px-2 py-1.5 text-right">Sistema</th><th className="px-2 py-1.5 text-right">Contado</th><th className="px-2 py-1.5 text-right">Dif.</th>
             </tr></thead>
             <tbody>
@@ -11088,7 +11122,7 @@ function TomaContarModal({ toma, onClose, onChange }: { toma: TomaDetalle; onClo
                 const dif = c === "" ? null : Number(c) - Number(l.cantidadSistema);
                 return (
                   <tr key={l.id} className="border-t border-border-subtle">
-                    <td className="px-2 py-1.5"><span className="font-medium text-text-primary">{l.producto.nombre}</span><span className="block font-mono text-[10px] text-text-tertiary">{l.producto.sku}</span></td>
+                    <td className="px-2 py-1.5"><span className="font-medium text-text-primary">{l.producto.nombre}</span><span className="block font-mono text-[11px] text-text-tertiary">{l.producto.sku}</span></td>
                     <td className="px-2 py-1.5 text-right text-text-secondary">{Number(l.cantidadSistema)}</td>
                     <td className="px-2 py-1.5 text-right">
                       {posteada ? (l.cantidadContada != null ? Number(l.cantidadContada) : "—") : (
@@ -11102,13 +11136,13 @@ function TomaContarModal({ toma, onClose, onChange }: { toma: TomaDetalle; onClo
             </tbody>
           </table>
         </div>
-        {msg && <div className={`rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>{msg.text}</div>}
+        {msg && <div className={`rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>{msg.text}</div>}
         {!posteada && (
           <div className="flex items-center gap-2">
-            <span className="text-[12px] text-text-tertiary">{conDif} con diferencia</span>
+            <span className="text-[13px] text-text-tertiary">{conDif} con diferencia</span>
             <div className="ml-auto flex gap-2">
-              <button onClick={() => void guardar(false)} disabled={busy} className="rounded-lg border border-border-default px-3 py-2 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-60">Guardar conteo</button>
-              <button onClick={() => void guardar(true)} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"><Icon name={busy ? "loader" : "check"} size={14} className={busy ? "animate-spin" : ""} /> Postear ajustes</button>
+              <button onClick={() => void guardar(false)} disabled={busy} className="rounded-lg border border-border-default px-3 py-2 text-[13px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-60">Guardar conteo</button>
+              <button onClick={() => void guardar(true)} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"><Icon name={busy ? "loader" : "check"} size={14} className={busy ? "animate-spin" : ""} /> Postear ajustes</button>
             </div>
           </div>
         )}
@@ -11170,12 +11204,12 @@ function MermasView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Registrar merma"}
         </button>
       } />
       {open && (
-        <Card title="Registrar merma / avería" icon="package-x">
+        <SheetCard onClose={() => setOpen(false)} title="Registrar merma / avería" icon="package-x">
           <div className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <CampoBodega label="Bodega *" bodegas={bodegas} value={bodegaId} onChange={setBodegaId} etiqueta={(b) => `${b.nombre} (${b.codigo})`} />
@@ -11188,7 +11222,7 @@ function MermasView({ pathname }: { pathname: string }) {
               {results.length > 0 && (
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                   {results.map((p) => (
-                    <li key={p.id}><button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2"><Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[11px] text-text-tertiary">{p.sku}</span></button></li>
+                    <li key={p.id}><button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2"><Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[12px] text-text-tertiary">{p.sku}</span></button></li>
                   ))}
                 </ul>
               )}
@@ -11198,9 +11232,9 @@ function MermasView({ pathname }: { pathname: string }) {
                 {lineas.map((l, i) => (
                   <div key={l.producto.id} className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                     <Icon name="package-x" size={14} className="text-error-text" />
-                    <span className="flex-1 truncate text-[13px] font-medium text-text-primary">{l.producto.nombre}</span>
-                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-20 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[13px] outline-none focus:border-border-focus" />
-                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="rounded-md border border-border-default bg-surface px-1.5 py-1 text-[11px] outline-none focus:border-border-focus">
+                    <span className="flex-1 truncate text-[14px] font-medium text-text-primary">{l.producto.nombre}</span>
+                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-20 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-border-focus" />
+                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="rounded-md border border-border-default bg-surface px-1.5 py-1 text-[12px] outline-none focus:border-border-focus">
                       {(l.producto.udms ?? []).map((u) => <option key={u.udm.id} value={u.udm.id}>{u.udm.codigo}</option>)}
                     </select>
                     <button onClick={() => setLineas((s) => s.filter((_, j) => j !== i))} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
@@ -11208,12 +11242,12 @@ function MermasView({ pathname }: { pathname: string }) {
                 ))}
               </div>
             )}
-            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
-            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-error-text px-4 py-2.5 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60">
+            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-error-text px-4 py-2.5 text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="package-x" size={15} />} Dar de baja (merma)
             </button>
           </div>
-        </Card>
+        </SheetCard>
       )}
       <Card title="Mermas registradas" icon="package-x">
         {!data ? <Loading /> : data.length === 0 ? <Empty text="Sin mermas registradas." /> : (
@@ -11299,12 +11333,12 @@ function PromocionesView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nueva promoción"}
         </button>
       } />
       {open && (
-        <Card title="Nueva promoción" icon="gift">
+        <SheetCard onClose={() => setOpen(false)} title="Nueva promoción" icon="gift">
           <div className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><label className={LABEL}>Nombre *</label><input className={FIELD} value={f.nombre} onChange={set("nombre")} placeholder="Ej. Cemento 10% por volumen" /></div>
@@ -11321,22 +11355,22 @@ function PromocionesView({ pathname }: { pathname: string }) {
               {results.length > 0 && (
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                   {results.map((p) => (
-                    <li key={p.id}><button type="button" onClick={() => { if (!prods.some((x) => x.id === p.id)) setProds((s) => [...s, p]); setQ(""); setResults([]); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2"><Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[11px] text-text-tertiary">{p.sku}</span></button></li>
+                    <li key={p.id}><button type="button" onClick={() => { if (!prods.some((x) => x.id === p.id)) setProds((s) => [...s, p]); setQ(""); setResults([]); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2"><Icon name="package" size={14} className="text-brand" /><span className="flex-1 truncate">{p.nombre}</span><span className="text-[12px] text-text-tertiary">{p.sku}</span></button></li>
                   ))}
                 </ul>
               )}
               {prods.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {prods.map((p) => <span key={p.id} className="flex items-center gap-1 rounded-full bg-surface-2 px-2 py-1 text-[11px]">{p.nombre}<button onClick={() => setProds((s) => s.filter((x) => x.id !== p.id))} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={12} /></button></span>)}
+                  {prods.map((p) => <span key={p.id} className="flex items-center gap-1 rounded-full bg-surface-2 px-2 py-1 text-[12px]">{p.nombre}<button onClick={() => setProds((s) => s.filter((x) => x.id !== p.id))} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={12} /></button></span>)}
                 </div>
               )}
             </div>
-            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
-            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+            <button onClick={() => void crear()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="check" size={15} />} Crear promoción
             </button>
           </div>
-        </Card>
+        </SheetCard>
       )}
       <Card title="Promociones" icon="gift">
         {!data ? <Loading /> : data.length === 0 ? <Empty text="Sin promociones. Crea una con «Nueva promoción»." /> : (
@@ -11344,12 +11378,12 @@ function PromocionesView({ pathname }: { pathname: string }) {
             cols={[{ key: "nombre", label: "Promoción" }, { key: "tipo", label: "Tipo" }, { key: "regla", label: "Regla" }, { key: "objetivo", label: "Aplica a" }, { key: "vig", label: "Vigencia" }, { key: "estado", label: "Estado", badge: true }, { key: "acc", label: "", align: "right" }]}
             rows={data.map((p) => ({
               nombre: <span className="font-semibold text-text-primary">{p.nombre}</span>,
-              tipo: <span className="text-[12px] text-text-secondary">{p.tipo}</span>,
-              regla: <span className="text-[12px] text-text-tertiary">{p.tipo === "NXM" ? `${p.cantidadMinima}x${p.cantidadPaga}` : p.tipo === "VOLUMEN" ? `≥${p.cantidadMinima} → ${p.porcentaje}%` : `${p.porcentaje}%`}</span>,
-              objetivo: <span className="text-[12px] text-text-tertiary">{p.objetivo}</span>,
-              vig: <span className="text-[11px] text-text-tertiary">{new Date(p.vigenteDesde).toLocaleDateString("es-CO")} – {new Date(p.vigenteHasta).toLocaleDateString("es-CO")}</span>,
+              tipo: <span className="text-[13px] text-text-secondary">{p.tipo}</span>,
+              regla: <span className="text-[13px] text-text-tertiary">{p.tipo === "NXM" ? `${p.cantidadMinima}x${p.cantidadPaga}` : p.tipo === "VOLUMEN" ? `≥${p.cantidadMinima} → ${p.porcentaje}%` : `${p.porcentaje}%`}</span>,
+              objetivo: <span className="text-[13px] text-text-tertiary">{p.objetivo}</span>,
+              vig: <span className="text-[12px] text-text-tertiary">{new Date(p.vigenteDesde).toLocaleDateString("es-CO")} – {new Date(p.vigenteHasta).toLocaleDateString("es-CO")}</span>,
               estado: p.vigente ? "Vigente" : p.activa ? "Activa (fuera de fecha)" : "Inactiva",
-              acc: <button onClick={() => void toggle(p)} className="text-[11px] font-semibold text-brand hover:underline">{p.activa ? "Desactivar" : "Activar"}</button>,
+              acc: <button onClick={() => void toggle(p)} className="text-[12px] font-semibold text-brand hover:underline">{p.activa ? "Desactivar" : "Activar"}</button>,
             }))}
           />
         )}
@@ -11398,7 +11432,7 @@ function RangoControl({ desde, hasta, onChange }: { desde: string; hasta: string
       </div>
       <div className="flex gap-1 pb-0.5">
         {[["7d", 7], ["30d", 30], ["90d", 90]].map(([l, d]) => (
-          <button key={l} onClick={() => preset(d as number)} className="rounded-md border border-border-subtle px-2 py-1.5 text-[11px] font-semibold text-text-secondary hover:bg-surface-2">{l}</button>
+          <button key={l} onClick={() => preset(d as number)} className="rounded-md border border-border-subtle px-2 py-1.5 text-[12px] font-semibold text-text-secondary hover:bg-surface-2">{l}</button>
         ))}
       </div>
     </div>
@@ -11440,7 +11474,7 @@ function BarChart({ data }: { data: { label: string; value: number }[] }) {
 function ReporteError({ err }: { err: string }) {
   const sinPermiso = err === "403";
   return (
-    <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-4 py-3 text-[13px] text-warning-text">
+    <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-4 py-3 text-[14px] text-warning-text">
       <Icon name="alert-triangle" size={16} className="mt-0.5 shrink-0" />
       {sinPermiso ? "No tienes permiso para ver reportes (requiere el permiso reportes.leer)." : "No se pudo cargar el reporte."}
     </div>
@@ -11457,7 +11491,7 @@ function BotonExportar({ nombre, cols, filas }: { nombre: string; cols: string[]
       onClick={() => descargarArchivo(nombre, aCsv(cols, filas))}
       disabled={filas.length === 0}
       title="Descarga un CSV que Excel abre directo"
-      className="flex items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-40"
+      className="flex items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 py-1 text-[12px] font-semibold text-text-secondary hover:bg-surface-2 disabled:opacity-40"
     >
       <Icon name="download" size={13} /> Excel
     </button>
@@ -11554,7 +11588,7 @@ function ReportesMargenView({ pathname }: { pathname: string }) {
                 { key: "margen", label: "Margen", align: "right" }, { key: "pct", label: "%", align: "right" },
               ]}
               rows={data.items.map((i) => ({
-                sku: <span className="font-mono text-[11px] text-text-tertiary">{i.sku}</span>,
+                sku: <span className="font-mono text-[12px] text-text-tertiary">{i.sku}</span>,
                 nombre: <span className="font-semibold text-text-primary">{i.nombre}</span>,
                 und: nfMil.format(i.unidades),
                 ingreso: money(i.ingreso),
@@ -11595,7 +11629,7 @@ function ReportesTopView({ pathname }: { pathname: string }) {
               cols={[{ key: "pos", label: "#" }, { key: "nombre", label: "Producto" }, { key: "und", label: "Unidades", align: "right" }, { key: "tickets", label: "Tickets", align: "right" }, { key: "ingreso", label: "Ingreso", align: "right" }]}
               rows={data.items.map((i, idx) => ({
                 pos: <span className="font-mono text-text-tertiary">{idx + 1}</span>,
-                nombre: <div><span className="font-semibold text-text-primary">{i.nombre}</span><span className="block font-mono text-[10px] text-text-tertiary">{i.sku}</span><span className="mt-1 block h-1 rounded-full bg-brand" style={{ width: `${Math.max((i.ingreso / maxIng) * 100, 3)}%` }} /></div>,
+                nombre: <div><span className="font-semibold text-text-primary">{i.nombre}</span><span className="block font-mono text-[11px] text-text-tertiary">{i.sku}</span><span className="mt-1 block h-1 rounded-full bg-brand" style={{ width: `${Math.max((i.ingreso / maxIng) * 100, 3)}%` }} /></div>,
                 und: nfMil.format(i.unidades),
                 tickets: nfMil.format(i.tickets),
                 ingreso: <span className="font-semibold">{money(i.ingreso)}</span>,
@@ -11633,12 +11667,12 @@ function ReportesCarteraView({ pathname }: { pathname: string }) {
             <div className="flex flex-col gap-2 p-2">
               {data.porTramo.map((tr) => (
                 <div key={tr.tramo} className="flex items-center gap-3">
-                  <span className="w-20 shrink-0 text-[12px] font-semibold text-text-secondary">{tr.tramo === "corriente" ? "Corriente" : `${tr.tramo} días`}</span>
+                  <span className="w-20 shrink-0 text-[13px] font-semibold text-text-secondary">{tr.tramo === "corriente" ? "Corriente" : `${tr.tramo} días`}</span>
                   <div className="h-5 flex-1 overflow-hidden rounded bg-surface-2">
                     <div className={`h-full ${tramoTone[tr.tramo] ?? "bg-brand"}`} style={{ width: `${Math.max((tr.saldo / maxTramo) * 100, tr.saldo > 0 ? 3 : 0)}%` }} />
                   </div>
-                  <span className="w-28 shrink-0 text-right text-[12px] font-semibold text-text-primary">{money(tr.saldo)}</span>
-                  <span className="w-16 shrink-0 text-right text-[11px] text-text-tertiary">{tr.cuentas} ctas</span>
+                  <span className="w-28 shrink-0 text-right text-[13px] font-semibold text-text-primary">{money(tr.saldo)}</span>
+                  <span className="w-16 shrink-0 text-right text-[12px] text-text-tertiary">{tr.cuentas} ctas</span>
                 </div>
               ))}
             </div>
@@ -11650,7 +11684,7 @@ function ReportesCarteraView({ pathname }: { pathname: string }) {
               <Table
                 cols={[{ key: "nombre", label: "Cliente" }, { key: "ctas", label: "Facturas", align: "right" }, { key: "saldo", label: "Saldo", align: "right" }]}
                 rows={data.deudores.map((d) => ({
-                  nombre: <div><span className="font-semibold text-text-primary">{d.nombre}</span><span className="block font-mono text-[10px] text-text-tertiary">{d.documento}</span></div>,
+                  nombre: <div><span className="font-semibold text-text-primary">{d.nombre}</span><span className="block font-mono text-[11px] text-text-tertiary">{d.documento}</span></div>,
                   ctas: nfMil.format(d.cuentas),
                   saldo: <span className="font-semibold">{money(d.saldo)}</span>,
                 }))}
@@ -11728,11 +11762,11 @@ function RecibirPanel({ orden, onCancel, onDone }: { orden: OcDetalle; onCancel:
   }
 
   return (
-    <Card title={`Recibir mercancía · ${orden.numero}`} icon="package-check" right={<button onClick={onCancel} className="text-[11px] font-semibold text-text-tertiary hover:text-brand">Cerrar</button>}>
+    <Card title={`Recibir mercancía · ${orden.numero}`} icon="package-check" right={<button onClick={onCancel} className="text-[12px] font-semibold text-text-tertiary hover:text-brand">Cerrar</button>}>
       <div className="flex flex-col gap-3 p-2">
         <div className="flex items-center justify-between">
-          <p className="text-[12px] text-text-secondary">Proveedor: <span className="font-semibold text-text-primary">{orden.proveedor.nombre}</span></p>
-          <button type="button" onClick={() => setCant(Object.fromEntries(pendientes.map((l) => [l.id, l.pendiente])))} className="text-[11px] font-semibold text-brand hover:underline">Recibir todo lo pendiente</button>
+          <p className="text-[13px] text-text-secondary">Proveedor: <span className="font-semibold text-text-primary">{orden.proveedor.nombre}</span></p>
+          <button type="button" onClick={() => setCant(Object.fromEntries(pendientes.map((l) => [l.id, l.pendiente])))} className="text-[12px] font-semibold text-brand hover:underline">Recibir todo lo pendiente</button>
         </div>
         <div className="flex flex-col gap-2">
           {pendientes.length === 0 ? <Empty text="No hay unidades pendientes por recibir." /> : pendientes.map((l) => {
@@ -11742,13 +11776,13 @@ function RecibirPanel({ orden, onCancel, onDone }: { orden: OcDetalle; onCancel:
               <div key={l.id} className="rounded-lg border border-border-subtle bg-canvas px-3 py-2.5">
                 <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold text-text-primary">{l.nombre}</p>
-                    <p className="text-[11px] text-text-tertiary">{l.sku} · pendiente {num(l.pendiente)} {l.udm} · costo {money(l.costoUnitario)}/{l.udm}</p>
+                    <p className="truncate text-[14px] font-semibold text-text-primary">{l.nombre}</p>
+                    <p className="text-[12px] text-text-tertiary">{l.sku} · pendiente {num(l.pendiente)} {l.udm} · costo {money(l.costoUnitario)}/{l.udm}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[11px] text-text-tertiary">Recibir</span>
-                    <input type="number" min="0" max={Number(l.pendiente)} step="any" value={cant[l.id] ?? ""} onChange={(e) => setCant((s) => ({ ...s, [l.id]: e.target.value }))} placeholder="0" className="w-20 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[13px] outline-none focus:border-border-focus" />
-                    <span className="w-10 text-[11px] text-text-tertiary">{l.udm}</span>
+                    <span className="text-[12px] text-text-tertiary">Recibir</span>
+                    <input type="number" min="0" max={Number(l.pendiente)} step="any" value={cant[l.id] ?? ""} onChange={(e) => setCant((s) => ({ ...s, [l.id]: e.target.value }))} placeholder="0" className="w-20 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-border-focus" />
+                    <span className="w-10 text-[12px] text-text-tertiary">{l.udm}</span>
                   </div>
                 </div>
 
@@ -11806,20 +11840,20 @@ function RecibirPanel({ orden, onCancel, onDone }: { orden: OcDetalle; onCancel:
             <input type="number" min="0" step="any" className={FIELD} value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="0" />
           </div>
         </div>
-        <label className="flex items-center gap-2 text-[13px] text-text-secondary">
+        <label className="flex items-center gap-2 text-[14px] text-text-secondary">
           <input type="checkbox" checked={credito} onChange={(e) => setCredito(e.target.checked)} className="h-4 w-4 rounded border-border-default" />
           Compra a crédito — generar cuenta por pagar
           {credito && (
-            <span className="ml-2 flex items-center gap-1 text-[12px] text-text-tertiary">plazo
-              <input type="number" min="0" value={dias} onChange={(e) => setDias(e.target.value)} className="w-16 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[12px] outline-none focus:border-border-focus" /> días
+            <span className="ml-2 flex items-center gap-1 text-[13px] text-text-tertiary">plazo
+              <input type="number" min="0" value={dias} onChange={(e) => setDias(e.target.value)} className="w-16 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[13px] outline-none focus:border-border-focus" /> días
             </span>
           )}
         </label>
-        {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
-        <button onClick={() => void submit()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
+        {err && <div className="flex items-start gap-2 rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text"><Icon name="alert-circle" size={15} className="mt-0.5 shrink-0" /> {err}</div>}
+        <button onClick={() => void submit()} disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
           {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="package-check" size={15} />} Registrar recepción
         </button>
-        <p className="text-[11px] text-text-tertiary">Cada recepción postea una ENTRADA al kardex y recalcula el costo promedio ponderado. Puedes recibir en varias entregas (backorder). Los productos con lote o serie se registran aquí mismo: así el FEFO del POS sabe de qué lote despachar y cada unidad queda identificada desde que entra.</p>
+        <p className="text-[12px] text-text-tertiary">Cada recepción postea una ENTRADA al kardex y recalcula el costo promedio ponderado. Puedes recibir en varias entregas (backorder). Los productos con lote o serie se registran aquí mismo: así el FEFO del POS sabe de qué lote despachar y cada unidad queda identificada desde que entra.</p>
       </div>
     </Card>
   );
@@ -11890,14 +11924,14 @@ function ComprasView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => { setOpen((v) => !v); setRecibir(null); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => { setOpen((v) => !v); setRecibir(null); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nueva orden"}
         </button>
       } />
-      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
 
       {open && (
-        <Card title="Nueva orden de compra" icon="clipboard-list">
+        <SheetCard onClose={() => setOpen(false)} title="Nueva orden de compra" icon="clipboard-list">
           <form onSubmit={crearOC} className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -11916,10 +11950,10 @@ function ComprasView({ pathname }: { pathname: string }) {
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                   {results.map((p) => (
                     <li key={p.id}>
-                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
+                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
                         <Icon name="package" size={14} className="text-brand" />
                         <span className="font-medium text-text-primary">{p.nombre}</span>
-                        <span className="ml-auto text-[11px] text-text-tertiary">{p.sku}</span>
+                        <span className="ml-auto text-[12px] text-text-tertiary">{p.sku}</span>
                       </button>
                     </li>
                   ))}
@@ -11931,35 +11965,35 @@ function ComprasView({ pathname }: { pathname: string }) {
                 {lineas.map((l, i) => (
                   <div key={l.producto.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                     <Icon name="package" size={14} className="text-brand" />
-                    <span className="min-w-[8rem] flex-1 truncate text-[13px] font-medium text-text-primary">{l.producto.nombre}</span>
+                    <span className="min-w-[8rem] flex-1 truncate text-[14px] font-medium text-text-primary">{l.producto.nombre}</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-text-tertiary">Cant</span>
-                      <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-20 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[13px] outline-none focus:border-border-focus" />
+                      <span className="text-[12px] text-text-tertiary">Cant</span>
+                      <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-20 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[14px] outline-none focus:border-border-focus" />
                     </div>
-                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="rounded-lg border border-border-default bg-surface px-2 py-1.5 text-[12px] outline-none focus:border-border-focus">
+                    <select value={l.udmId} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, udmId: e.target.value } : x))} className="rounded-lg border border-border-default bg-surface px-2 py-1.5 text-[13px] outline-none focus:border-border-focus">
                       {(l.producto.udms ?? []).map((u) => <option key={u.udm.id} value={u.udm.id}>{u.udm.codigo}{u.esBase ? " (base)" : ""}</option>)}
                     </select>
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-text-tertiary">Costo</span>
-                      <input type="number" min="0" step="any" value={l.costo} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, costo: e.target.value } : x))} placeholder="0" className="w-24 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[13px] outline-none focus:border-border-focus" />
+                      <span className="text-[12px] text-text-tertiary">Costo</span>
+                      <input type="number" min="0" step="any" value={l.costo} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, costo: e.target.value } : x))} placeholder="0" className="w-24 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[14px] outline-none focus:border-border-focus" />
                     </div>
-                    <span className="w-24 text-right text-[12px] font-semibold text-text-secondary">{money((Number(l.cantidad) || 0) * (Number(l.costo) || 0))}</span>
+                    <span className="w-24 text-right text-[13px] font-semibold text-text-secondary">{money((Number(l.cantidad) || 0) * (Number(l.costo) || 0))}</span>
                     <button type="button" onClick={() => setLineas((s) => s.filter((_, j) => j !== i))} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
                   </div>
                 ))}
-                <div className="flex items-center justify-end gap-2 px-1 text-[13px]"><span className="text-text-tertiary">Total orden:</span> <span className="font-bold text-text-primary">{money(totalOC)}</span></div>
+                <div className="flex items-center justify-end gap-2 px-1 text-[14px]"><span className="text-text-tertiary">Total orden:</span> <span className="font-bold text-text-primary">{money(totalOC)}</span></div>
               </div>
             )}
             {msg && open && (
-              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+              <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
                 <Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}
               </div>
             )}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="clipboard-list" size={15} />} Crear orden de compra
             </button>
           </form>
-        </Card>
+        </SheetCard>
       )}
 
       {recibir && <RecibirPanel orden={recibir} onCancel={() => setRecibir(null)} onDone={(text) => { setRecibir(null); setMsg({ ok: true, text }); setReload((n) => n + 1); }} />}
@@ -11976,8 +12010,8 @@ function ComprasView({ pathname }: { pathname: string }) {
               total: money(o.total),
               estado: estadoOcLabel(o.estado),
               acc: (o.estado === "RECIBIDA" || o.estado === "ANULADA")
-                ? <span className="text-[11px] text-text-tertiary">—</span>
-                : <button onClick={() => void abrirRecibir(o.id)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-brand-hover"><Icon name="package-check" size={13} /> Recibir</button>,
+                ? <span className="text-[12px] text-text-tertiary">—</span>
+                : <button onClick={() => void abrirRecibir(o.id)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[13px] font-semibold text-white hover:bg-brand-hover"><Icon name="package-check" size={13} /> Recibir</button>,
             }))}
           />
         )}
@@ -12025,7 +12059,7 @@ function CxpView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} />
-      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
       {data && (
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat icon="hand-coins" label="CxP total" value={money(total)} tone="warning" />
@@ -12047,21 +12081,21 @@ function CxpView({ pathname }: { pathname: string }) {
                 dias: c.diasVencido > 0 ? `+${c.diasVencido}` : "—",
                 estado: c.estado === "PAGADA" ? "Pagada" : c.estado === "PARCIAL" ? "Parcial" : c.diasVencido > 0 ? "Vencida" : "Pendiente",
                 acc: c.estado === "PAGADA"
-                  ? <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text"><Icon name="check" size={13} /> Pagada</span>
-                  : <button onClick={() => abrirPago(c)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-brand-hover"><Icon name="hand-coins" size={13} /> Pagar</button>,
+                  ? <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-success-text"><Icon name="check" size={13} /> Pagada</span>
+                  : <button onClick={() => abrirPago(c)} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[13px] font-semibold text-white hover:bg-brand-hover"><Icon name="hand-coins" size={13} /> Pagar</button>,
               };
               if (payId !== c.id) return [fila];
               const formRow = {
                 prov: (
                   <div className="flex flex-wrap items-center gap-2 py-1">
-                    <div className="flex items-center gap-1"><span className="text-[11px] text-text-tertiary">Monto</span>
-                      <input type="number" min="0" step="any" value={monto} onChange={(e) => setMonto(e.target.value)} className="w-28 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[13px] outline-none focus:border-border-focus" /></div>
-                    <select value={metodo} onChange={(e) => setMetodo(e.target.value)} className="rounded-md border border-border-default bg-surface px-2 py-1 text-[12px] outline-none focus:border-border-focus">
+                    <div className="flex items-center gap-1"><span className="text-[12px] text-text-tertiary">Monto</span>
+                      <input type="number" min="0" step="any" value={monto} onChange={(e) => setMonto(e.target.value)} className="w-28 rounded-md border border-border-default bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-border-focus" /></div>
+                    <select value={metodo} onChange={(e) => setMetodo(e.target.value)} className="rounded-md border border-border-default bg-surface px-2 py-1 text-[13px] outline-none focus:border-border-focus">
                       <option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option><option value="CHEQUE">Cheque</option><option value="DATAFONO">Datáfono</option><option value="OTRO">Otro</option>
                     </select>
-                    <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Referencia (opc.)" className="w-40 rounded-md border border-border-default bg-surface px-2 py-1 text-[12px] outline-none focus:border-border-focus" />
-                    <button onClick={() => void pagar(c.id)} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{busy ? <Icon name="loader" size={13} className="animate-spin" /> : <Icon name="check" size={13} />} Confirmar</button>
-                    <button onClick={() => setPayId("")} className="text-[11px] font-semibold text-text-tertiary hover:text-brand">Cancelar</button>
+                    <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Referencia (opc.)" className="w-40 rounded-md border border-border-default bg-surface px-2 py-1 text-[13px] outline-none focus:border-border-focus" />
+                    <button onClick={() => void pagar(c.id)} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{busy ? <Icon name="loader" size={13} className="animate-spin" /> : <Icon name="check" size={13} />} Confirmar</button>
+                    <button onClick={() => setPayId("")} className="text-[12px] font-semibold text-text-tertiary hover:text-brand">Cancelar</button>
                   </div>
                 ),
                 oc: "", monto: "", saldo: "", vence: "", dias: "", estado: "", acc: "",
@@ -12134,14 +12168,14 @@ function DevolucionProveedorView({ pathname }: { pathname: string }) {
   return (
     <>
       <PageHead pathname={pathname} actions={
-        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover">
+        <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover">
           <Icon name={open ? "x" : "plus"} size={14} /> {open ? "Cerrar" : "Nueva devolución"}
         </button>
       } />
-      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
+      {msg && <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}><Icon name={msg.ok ? "check" : "alert-circle"} size={15} className="mt-0.5 shrink-0" /> {msg.text}</div>}
 
       {open && (
-        <Card title="Devolver mercancía a un proveedor" icon="repeat">
+        <SheetCard onClose={() => setOpen(false)} title="Devolver mercancía a un proveedor" icon="repeat">
           <form onSubmit={(e) => { e.preventDefault(); void generar(); }} className="flex flex-col gap-4 p-2">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -12160,10 +12194,10 @@ function DevolucionProveedorView({ pathname }: { pathname: string }) {
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-lg">
                   {results.map((p) => (
                     <li key={p.id}>
-                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-surface-2">
+                      <button type="button" onClick={() => addLinea(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] hover:bg-surface-2">
                         <Icon name="package" size={14} className="text-brand" />
                         <span className="font-medium text-text-primary">{p.nombre}</span>
-                        <span className="ml-auto text-[11px] text-text-tertiary">{p.sku}</span>
+                        <span className="ml-auto text-[12px] text-text-tertiary">{p.sku}</span>
                       </button>
                     </li>
                   ))}
@@ -12175,9 +12209,9 @@ function DevolucionProveedorView({ pathname }: { pathname: string }) {
                 {lineas.map((l, i) => (
                   <div key={l.producto.id} className="flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2">
                     <Icon name="package" size={14} className="text-brand" />
-                    <span className="flex-1 truncate text-[13px] font-medium text-text-primary">{l.producto.nombre}</span>
-                    <span className="text-[11px] text-text-tertiary">Devolver (UDM base)</span>
-                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-24 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[13px] outline-none focus:border-border-focus" />
+                    <span className="flex-1 truncate text-[14px] font-medium text-text-primary">{l.producto.nombre}</span>
+                    <span className="text-[12px] text-text-tertiary">Devolver (UDM base)</span>
+                    <input type="number" min="0" step="any" value={l.cantidad} onChange={(e) => setLineas((s) => s.map((x, j) => j === i ? { ...x, cantidad: e.target.value } : x))} className="w-24 rounded-lg border border-border-default bg-surface px-2 py-1.5 text-right text-[14px] outline-none focus:border-border-focus" />
                     <button type="button" onClick={() => setLineas((s) => s.filter((_, j) => j !== i))} className="text-text-tertiary hover:text-error-text"><Icon name="x" size={15} /></button>
                   </div>
                 ))}
@@ -12187,12 +12221,12 @@ function DevolucionProveedorView({ pathname }: { pathname: string }) {
               <label className={LABEL}>Motivo</label>
               <input className={FIELD} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Producto averiado, no conforme, vencido…" />
             </div>
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 self-start rounded-lg bg-brand px-4 py-2.5 text-[14px] font-bold text-white hover:bg-brand-hover disabled:opacity-50">
               {busy ? <Icon name="loader" size={15} className="animate-spin" /> : <Icon name="repeat" size={15} />} Generar nota débito
             </button>
-            <p className="text-[11px] text-text-tertiary">Descuenta el stock del kardex (con costo promedio) y emite la nota débito electrónica al proveedor.</p>
+            <p className="text-[12px] text-text-tertiary">Descuenta el stock del kardex (con costo promedio) y emite la nota débito electrónica al proveedor.</p>
           </form>
-        </Card>
+        </SheetCard>
       )}
 
       <Card title="Devoluciones a proveedor emitidas" icon="file-text">
@@ -12335,7 +12369,7 @@ function RetencionesView({ pathname }: { pathname: string }) {
     <>
       <PageHead pathname={pathname} />
 
-      <div className="flex items-start gap-2 rounded-lg bg-surface-2 px-3 py-2 text-[12px] text-text-secondary">
+      <div className="flex items-start gap-2 rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-text-secondary">
         <Icon name="info" size={15} className="mt-0.5 shrink-0" />
         <span>
           Estas retenciones las practica <strong>el cliente</strong> cuando nos paga. Solo se aplican
@@ -12345,14 +12379,14 @@ function RetencionesView({ pathname }: { pathname: string }) {
       </div>
 
       {data.avisos.map((a) => (
-        <div key={a} className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning-text">
+        <div key={a} className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-text">
           <Icon name="alert-triangle" size={15} className="mt-0.5 shrink-0" />
           <span>{a}</span>
         </div>
       ))}
 
       {msg && (
-        <div className={`rounded-lg px-3 py-2 text-[12px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
+        <div className={`rounded-lg px-3 py-2 text-[13px] ${msg.ok ? "bg-success-soft text-success-text" : "bg-error-soft text-error-text"}`}>
           {msg.text}
         </div>
       )}
@@ -12362,12 +12396,12 @@ function RetencionesView({ pathname }: { pathname: string }) {
         icon="percent"
         right={
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-text-tertiary">
+            <span className="text-[12px] text-text-tertiary">
               {num(activos)} activo{activos === 1 ? "" : "s"}
             </span>
             <button
               onClick={() => { setCreando(true); setEditando(null); }}
-              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-hover"
+              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-hover"
             >
               <Icon name="plus" size={14} /> Nuevo concepto
             </button>
@@ -12375,7 +12409,7 @@ function RetencionesView({ pathname }: { pathname: string }) {
         }
       >
         {data.conceptos.length === 0 ? (
-          <div className="px-3 py-6 text-center text-[12px] text-text-tertiary">
+          <div className="px-3 py-6 text-center text-[13px] text-text-tertiary">
             Todavía no hay conceptos. Mientras esta lista esté vacía todas las facturas salen con
             retención en cero, que es como venía funcionando el sistema.
           </div>
@@ -12394,7 +12428,7 @@ function RetencionesView({ pathname }: { pathname: string }) {
               nombre: (
                 <div>
                   <div className="font-medium text-text-primary">{c.nombre}</div>
-                  {c.codigoDian && <div className="text-[11px] text-text-tertiary">Código DIAN {c.codigoDian}</div>}
+                  {c.codigoDian && <div className="text-[12px] text-text-tertiary">Código DIAN {c.codigoDian}</div>}
                 </div>
               ),
               tipo: c.tipo,
@@ -12406,13 +12440,13 @@ function RetencionesView({ pathname }: { pathname: string }) {
                 <div className="flex justify-end gap-1.5">
                   <button
                     onClick={() => { setEditando(c); setCreando(false); }}
-                    className="rounded-lg border border-border px-2 py-1 text-[11px] hover:bg-surface-2"
+                    className="rounded-lg border border-border px-2 py-1 text-[12px] hover:bg-surface-2"
                   >
                     Editar
                   </button>
                   <BotonAccion
                     onClick={() => alternar(c)}
-                    className="rounded-lg border border-border px-2 py-1 text-[11px] hover:bg-surface-2"
+                    className="rounded-lg border border-border px-2 py-1 text-[12px] hover:bg-surface-2"
                   >
                     {c.activo ? "Desactivar" : "Activar"}
                   </BotonAccion>
@@ -12420,7 +12454,7 @@ function RetencionesView({ pathname }: { pathname: string }) {
                     <BotonAccion
                       onClick={() => eliminar(c)}
                       textoCargando="Eliminando…"
-                      className="rounded-lg border border-border px-2 py-1 text-[11px] text-error hover:bg-error-soft"
+                      className="rounded-lg border border-border px-2 py-1 text-[12px] text-error hover:bg-error-soft"
                     >
                       Eliminar
                     </BotonAccion>
@@ -12447,13 +12481,13 @@ function RetencionesView({ pathname }: { pathname: string }) {
 
       <Card title="UVT por año" icon="calendar">
         <div className="flex flex-col gap-3 p-2">
-          <p className="text-[12px] text-text-secondary">
+          <p className="text-[13px] text-text-secondary">
             La base mínima de un concepto se expresa en UVT, así que sin el UVT del año ese concepto
             <strong> no retiene</strong> (y sale avisado arriba). El valor lo publica la DIAN cada
             diciembre para el año siguiente.
           </p>
           {!uvtDelAnio && (
-            <div className="rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning-text">
+            <div className="rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-text">
               No está cargado el UVT de {anioActual}.
             </div>
           )}
@@ -12471,7 +12505,7 @@ function RetencionesView({ pathname }: { pathname: string }) {
               icono="save"
               textoCargando="Guardando…"
               disabled={!uvtValor.trim()}
-              className="rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+              className="rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               Guardar UVT
             </BotonAccion>
@@ -12565,7 +12599,7 @@ function FormularioConcepto({
             <option value="RETEIVA">RETEIVA</option>
             <option value="RETEICA">RETEICA</option>
           </select>
-          <p className="mt-1 text-[11px] text-text-tertiary">Se calcula sobre el {BASE_DE[tipo]}.</p>
+          <p className="mt-1 text-[12px] text-text-tertiary">Se calcula sobre el {BASE_DE[tipo]}.</p>
         </div>
         <div>
           <label className={LABEL}>Nombre</label>
@@ -12574,12 +12608,12 @@ function FormularioConcepto({
         <div>
           <label className={LABEL}>Tarifa (%)</label>
           <input className={FIELD} inputMode="decimal" value={tarifa} onChange={(e) => setTarifa(e.target.value)} placeholder="2.5" />
-          <p className="mt-1 text-[11px] text-text-tertiary">En porcentaje: escribe 2.5 para el 2,5 %.</p>
+          <p className="mt-1 text-[12px] text-text-tertiary">En porcentaje: escribe 2.5 para el 2,5 %.</p>
         </div>
         <div>
           <label className={LABEL}>Base mínima (UVT)</label>
           <input className={FIELD} inputMode="decimal" value={baseUvt} onChange={(e) => setBaseUvt(e.target.value)} placeholder="27" />
-          <p className="mt-1 text-[11px] text-text-tertiary">0 = se retiene desde el primer peso.</p>
+          <p className="mt-1 text-[12px] text-text-tertiary">0 = se retiene desde el primer peso.</p>
         </div>
         <div>
           <label className={LABEL}>Código DIAN</label>
@@ -12590,13 +12624,13 @@ function FormularioConcepto({
           <input className={FIELD} value={cuentaPuc} onChange={(e) => setCuentaPuc(e.target.value)} placeholder="236540" />
         </div>
         {error && (
-          <div className="rounded-lg bg-error-soft px-3 py-2 text-[12px] text-error-text sm:col-span-2">{error}</div>
+          <div className="rounded-lg bg-error-soft px-3 py-2 text-[13px] text-error-text sm:col-span-2">{error}</div>
         )}
         <div className="flex gap-2 sm:col-span-2">
-          <BotonAccion type="submit" icono="save" textoCargando="Guardando…" className="rounded-lg bg-brand px-3 py-2 text-[12px] font-semibold text-white hover:bg-brand-hover">
+          <BotonAccion type="submit" icono="save" textoCargando="Guardando…" className="rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-hover">
             Guardar
           </BotonAccion>
-          <button type="button" onClick={onCerrar} className="rounded-lg border border-border px-3 py-2 text-[12px] hover:bg-surface-2">
+          <button type="button" onClick={onCerrar} className="rounded-lg border border-border px-3 py-2 text-[13px] hover:bg-surface-2">
             Cancelar
           </button>
         </div>

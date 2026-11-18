@@ -297,7 +297,7 @@ export function Tablero({ nombre }: { nombre: string }) {
   const panelTop: Caja = (ancho) => (
     <ChartCard
       key="top" className={ancho} title="Productos que más venden" subtitle="Por ingreso en el período"
-      right={<Link href="/reportes/top" className="text-[12px] font-semibold text-brand hover:underline">Ver reporte</Link>}
+      right={<Link href="/reportes/top" className="text-[13px] font-semibold text-brand hover:underline">Ver reporte</Link>}
       vacio={top && !top.length ? "Sin ventas en el período." : undefined}
     >
       {top ? <BarrasHorizontales datos={top.map((t) => ({ nombre: t.nombre, valor: t.ingreso }))} /> : <Esqueleto alto={240} />}
@@ -306,7 +306,7 @@ export function Tablero({ nombre }: { nombre: string }) {
   const panelTramos: Caja = (ancho) => (
     <ChartCard
       key="tramos" className={ancho} title="Cartera por antigüedad" subtitle="Lo que deben los clientes, por tramo de mora"
-      right={<Link href="/clientes/cartera" className="text-[12px] font-semibold text-brand hover:underline">Ver cartera</Link>}
+      right={<Link href="/clientes/cartera" className="text-[13px] font-semibold text-brand hover:underline">Ver cartera</Link>}
       vacio={cartera && cartera.totales.total === 0 ? "Nadie debe nada ahora mismo." : undefined}
     >
       {cartera ? (
@@ -391,13 +391,13 @@ export function Tablero({ nombre }: { nombre: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[15px] font-bold text-text-primary">Cómo va el negocio</h2>
-          <p className="text-[12px] text-text-tertiary">Últimos {DIAS} días · {nombre}</p>
+          <p className="text-[13px] text-text-tertiary">Últimos {DIAS} días · {nombre}</p>
         </div>
         <div className="flex rounded-lg border border-border-subtle bg-surface p-0.5">
           {([["resumen", "Resumen"], ["ventas", "Ventas"], ["cartera", "Cartera"]] as const).map(([k, etq]) => (
             <button
               key={k} onClick={() => setVista(k)} aria-pressed={vista === k}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                 vista === k ? "bg-brand text-white" : "text-text-secondary hover:bg-surface-2"
               }`}
             >
@@ -409,15 +409,15 @@ export function Tablero({ nombre }: { nombre: string }) {
 
       {incoherencias.length > 0 && (
         <div className="flex flex-col gap-1 rounded-xl border border-error-text/20 bg-error-soft px-4 py-3">
-          <p className="flex items-center gap-1.5 text-[13px] font-bold text-error-text">
+          <p className="flex items-center gap-1.5 text-[14px] font-bold text-error-text">
             <Icon name="alert-circle" size={15} /> Estas cifras no cuadran entre sí
           </p>
-          {incoherencias.map((i) => <p key={i} className="text-[12px] text-error-text">{i}</p>)}
+          {incoherencias.map((i) => <p key={i} className="text-[13px] text-error-text">{i}</p>)}
         </div>
       )}
 
       {fallos.length > 0 && (
-        <div className="rounded-xl border border-warning/20 bg-warning-soft px-4 py-3 text-[12px] text-warning-text">
+        <div className="rounded-xl border border-warning/20 bg-warning-soft px-4 py-3 text-[13px] text-warning-text">
           No se pudo traer todo: {fallos.join(" · ")}
         </div>
       )}

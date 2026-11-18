@@ -7,7 +7,7 @@ import type {
 
 /** Estilo base compartido por todos los controles de formulario. */
 const control =
-  "w-full rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] text-text-primary shadow-sm outline-none transition-colors placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-brand/25";
+  "w-full rounded-lg border border-border-default bg-surface px-3 py-2 text-[14px] text-text-primary shadow-sm outline-none transition-colors placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-brand/25";
 
 export function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${control} ${className}`} {...props} />;
@@ -60,16 +60,16 @@ export function Field({
   return (
     <div>
       {label && (
-        <label className="mb-1 block text-[11px] font-semibold text-text-tertiary">
+        <label className="mb-1 block text-[12px] font-semibold text-text-tertiary">
           {label}
           {required && " *"}
         </label>
       )}
       {children}
       {error ? (
-        <span className="mt-1 block text-[11px] text-error-text">{error}</span>
+        <span className="mt-1 block text-[12px] text-error-text">{error}</span>
       ) : hint ? (
-        <span className="mt-1 block text-[11px] text-text-tertiary">{hint}</span>
+        <span className="mt-1 block text-[12px] text-text-tertiary">{hint}</span>
       ) : null}
     </div>
   );

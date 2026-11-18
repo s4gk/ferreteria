@@ -101,10 +101,10 @@ export function StatTile({
       </p>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <p className={`text-[12px] ${destacada ? "text-white/80" : "text-text-tertiary"}`}>{label}</p>
+        <p className={`text-[13px] ${destacada ? "text-white/80" : "text-text-tertiary"}`}>{label}</p>
         {hayDelta && (
           <span
-            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${
+            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[12px] font-semibold tabular-nums ${
               destacada
                 ? "bg-white/20 text-white"
                 : bueno
@@ -126,7 +126,7 @@ export function StatTile({
         )}
       </div>
       {pie && (
-        <p className={`mt-1 text-[11px] ${destacada ? "text-white/70" : "text-text-tertiary"}`}>{pie}</p>
+        <p className={`mt-1 text-[12px] ${destacada ? "text-white/70" : "text-text-tertiary"}`}>{pie}</p>
       )}
     </div>
   );
@@ -149,11 +149,11 @@ export function FichaDeRenglones({
 }) {
   return (
     <div className={`flex flex-col rounded-xl border border-border-subtle bg-surface p-4 ${className}`}>
-      <p className="mb-1 text-[12px] font-semibold text-text-secondary">{titulo}</p>
+      <p className="mb-1 text-[13px] font-semibold text-text-secondary">{titulo}</p>
       <div className="flex flex-1 flex-col divide-y divide-border-subtle">
         {filas.map((f) => (
           <div key={f.label} className="flex flex-1 items-center justify-between gap-3 py-1.5">
-            <span className="text-[12px] text-text-tertiary">{f.label}</span>
+            <span className="text-[13px] text-text-tertiary">{f.label}</span>
             <span className="text-[14px] font-bold tabular-nums text-text-primary">{f.value}</span>
           </div>
         ))}

@@ -15,7 +15,7 @@ export function Sparkline({
 }) {
   if (!values || values.length < 2) {
     return (
-      <div className="flex h-16 items-center justify-center text-[11px] text-text-tertiary">
+      <div className="flex h-16 items-center justify-center text-[12px] text-text-tertiary">
         Sin suficientes datos para la tendencia.
       </div>
     );

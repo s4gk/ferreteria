@@ -106,7 +106,7 @@ export function CommandPalette() {
             placeholder="Buscar módulos y páginas…"
             className="h-12 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-tertiary"
           />
-          <kbd className="rounded border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-text-tertiary">
+          <kbd className="rounded border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold text-text-tertiary">
             ESC
           </kbd>
         </div>
@@ -114,7 +114,7 @@ export function CommandPalette() {
         {/* results */}
         <div className="max-h-[46vh] overflow-y-auto p-2">
           {results.length === 0 ? (
-            <p className="px-3 py-8 text-center text-[13px] text-text-tertiary">
+            <p className="px-3 py-8 text-center text-[14px] text-text-tertiary">
               Sin resultados para “{query}”.
             </p>
           ) : (
@@ -132,10 +132,10 @@ export function CommandPalette() {
                   size={16}
                   className={it.href ? "text-text-secondary" : "text-text-tertiary"}
                 />
-                <span className="flex-1 text-[13px] font-medium text-text-primary">
+                <span className="flex-1 text-[14px] font-medium text-text-primary">
                   {it.label}
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary">
+                <span className="text-[12px] font-medium uppercase tracking-wide text-text-tertiary">
                   {it.section.toLowerCase()}
                 </span>
                 {i === cursor && (
@@ -151,7 +151,7 @@ export function CommandPalette() {
         </div>
 
         {/* footer — atajos de teclado, ocultos en móvil */}
-        <div className="hidden items-center gap-4 border-t border-border-subtle px-4 py-2.5 text-[11px] text-text-tertiary sm:flex">
+        <div className="hidden items-center gap-4 border-t border-border-subtle px-4 py-2.5 text-[12px] text-text-tertiary sm:flex">
           <span className="flex items-center gap-1">
             <kbd className="rounded border border-border-subtle bg-surface-2 px-1 py-0.5">↑↓</kbd>
             navegar

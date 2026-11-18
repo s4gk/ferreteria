@@ -6,8 +6,8 @@ import { useAuth } from "@/context/AuthProvider";
 import { apiCambiarPassword, getTokenFromCookie } from "@/lib/auth";
 
 const FIELD =
-  "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[13px] text-text-primary outline-none focus:border-border-focus";
-const LABEL = "mb-1.5 block text-[12px] font-semibold text-text-secondary";
+  "w-full rounded-lg border border-border-default bg-canvas px-3 py-2.5 text-[14px] text-text-primary outline-none focus:border-border-focus";
+const LABEL = "mb-1.5 block text-[13px] font-semibold text-text-secondary";
 
 /**
  * Barrera de clave provisional.
@@ -84,7 +84,7 @@ export function CambiarPasswordGate() {
               required
               minLength={10}
             />
-            <p className="mt-1 text-[11px] text-text-tertiary">
+            <p className="mt-1 text-[12px] text-text-tertiary">
               Mínimo 10 caracteres, con letras y números.
             </p>
           </div>
@@ -110,7 +110,7 @@ export function CambiarPasswordGate() {
           <button
             type="submit"
             disabled={guardando}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
           >
             {guardando && <Icon name="loader" size={15} className="animate-spin" />}
             Guardar y continuar
